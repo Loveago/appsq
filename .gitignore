@@ -78,3 +78,7 @@ build/
 *.sqlite
 *.sqlite3
 *.db
+
+
+# AI agent files
+.agents/
