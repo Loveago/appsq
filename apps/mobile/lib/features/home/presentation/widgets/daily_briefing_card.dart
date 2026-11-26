@@ -35,10 +35,10 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkSurface : Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-            width: 0.8,
+            width: 1,
           ),
         ),
         padding: const EdgeInsets.all(16),
@@ -54,31 +54,32 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 4,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: isDark ? AppColors.emerald : const Color(0xFF059669),
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 7),
                       Flexible(
                         child: Text(
                           'AI SYNTHESIS',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 1.2,
-                            color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.9,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.textSecondary,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                // Subtle dismiss affordance
                 GestureDetector(
                   onTap: () => setState(() => _isDismissed = true),
                   behavior: HitTestBehavior.opaque,
@@ -97,12 +98,13 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
             const SizedBox(height: 10),
 
             Text(
-              widget.headline ?? 'Welcome to VyNotes! Your Second Brain is ready.',
+              widget.headline ??
+                  'Welcome to VyNotes! Your Second Brain is ready.',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
-                letterSpacing: -0.2,
+                letterSpacing: -0.25,
                 color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
               ),
             ),
@@ -110,25 +112,30 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
             const SizedBox(height: 4),
 
             Text(
-              widget.insight ?? 'Capture a quick thought or audio note below to populate your daily executive brief.',
+              widget.insight ??
+                  'Capture a quick thought or audio note below to populate your daily executive brief.',
               style: TextStyle(
-                fontSize: 12,
-                height: 1.35,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                fontSize: 12.5,
+                height: 1.45,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.textSecondary,
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
 
             // Minimalist Audio Scrubber
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                color: isDark
+                    ? AppColors.darkSurfaceSubtle
+                    : AppColors.surfaceSubtle,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-                  width: 0.6,
+                  width: 1,
                 ),
               ),
               child: Row(
@@ -138,27 +145,47 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                       setState(() => _isPlaying = !_isPlaying);
                       widget.onPlayAudio?.call();
                     },
-                    child: Icon(
-                      _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                      size: 18,
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.textPrimary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _isPlaying
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        size: 15,
+                        color: isDark
+                            ? AppColors.darkBackground
+                            : Colors.white,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [4, 8, 14, 7, 12, 17, 10, 15, 6, 12, 9, 14, 7, 10, 4].map((h) {
-                        final dynamicHeight = _isPlaying ? (h * 1.15).clamp(4.0, 20.0) : h.toDouble();
+                      children: [
+                        4, 8, 13, 7, 11, 15, 9, 13, 6, 11, 8, 12, 6, 9, 4,
+                      ].map((h) {
+                        final dynamicHeight = _isPlaying
+                            ? (h * 1.15).clamp(4.0, 18.0)
+                            : h.toDouble();
                         return AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
+                          duration: const Duration(milliseconds: 220),
                           width: 2,
                           height: dynamicHeight,
                           decoration: BoxDecoration(
                             color: h > 10
-                                ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-                                : (isDark ? AppColors.darkTextMuted : AppColors.surfaceBorder),
-                            borderRadius: BorderRadius.circular(1),
+                                ? AppColors.primary
+                                : (isDark
+                                    ? AppColors.darkTextMuted.withValues(alpha: 0.45)
+                                    : AppColors.surfaceBorder),
+                            borderRadius: BorderRadius.circular(1.5),
                           ),
                         );
                       }).toList(),
@@ -169,9 +196,11 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                     _isPlaying ? '00:58 / 01:45' : '00:42 / 01:45',
                     style: TextStyle(
                       fontFamily: 'monospace',
-                      fontSize: 9.5,
+                      fontSize: 10,
                       fontWeight: FontWeight.w500,
-                      color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      color: isDark
+                          ? AppColors.darkTextMuted
+                          : AppColors.textMuted,
                     ),
                   ),
                 ],
@@ -180,14 +209,22 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
 
             const SizedBox(height: 12),
 
-            // Modern Action Row
-            GestureDetector(
+            // Editorial Action Link
+            PressableScale(
               onTap: widget.onViewBriefing,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6.5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: isDark
+                      ? AppColors.darkSurfaceElevated
+                      : AppColors.textPrimary,
                   borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isDark
+                        ? AppColors.darkBorderHighlight
+                        : Colors.transparent,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -195,16 +232,20 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                     Text(
                       'Open Full Brief',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.black : Colors.white,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : Colors.white,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 5),
                     Icon(
                       Icons.arrow_forward_rounded,
-                      size: 13,
-                      color: isDark ? Colors.black : Colors.white,
+                      size: 12.5,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : Colors.white,
                     ),
                   ],
                 ),

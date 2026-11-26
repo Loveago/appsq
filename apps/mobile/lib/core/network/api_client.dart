@@ -67,7 +67,7 @@ class ApiClient {
 
   String get currentBaseUrl => _currentBaseUrl;
   String get authToken => _authToken;
-  bool get _isTesting => Platform.environment.containsKey('FLUTTER_TEST');
+  bool get _isTesting => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
 
   void setAuthToken(String token) {
     _authToken = token;
@@ -1230,7 +1230,7 @@ class ApiClient {
     }
 
     try {
-      final plat = platform ?? (Platform.isIOS ? 'ios' : 'android');
+      final plat = platform ?? (!kIsWeb && Platform.isIOS ? 'ios' : 'android');
       final response = await _dio.get(
         '/billing/public-config',
         queryParameters: {'platform': plat},
@@ -1288,7 +1288,7 @@ class ApiClient {
     }
 
     try {
-      final plat = platform ?? (Platform.isIOS ? 'ios' : 'android');
+      final plat = platform ?? (!kIsWeb && Platform.isIOS ? 'ios' : 'android');
       final response = await _dio.get(
         '/ads/public-config',
         queryParameters: {'platform': plat},

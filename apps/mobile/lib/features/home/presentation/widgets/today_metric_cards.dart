@@ -34,13 +34,18 @@ class TodayMetricCards extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'PULSE METRICS',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              Flexible(
+                child: Text(
+                  'PULSE METRICS',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.0,
+                    color:
+                        isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -53,8 +58,10 @@ class TodayMetricCards extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -72,17 +79,22 @@ class TodayMetricCards extends StatelessWidget {
                     label: 'Actions',
                     status: '2 due today',
                     icon: Icons.check_circle_outline_rounded,
+                    accentColor: AppColors.emerald,
                     isDark: isDark,
                     onTap: onTapActions,
                     bottomWidget: ClipRRect(
                       borderRadius: BorderRadius.circular(100),
                       child: SizedBox(
-                        height: 2,
+                        height: 3,
                         child: LinearProgressIndicator(
                           value: 0.67,
-                          backgroundColor: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                          backgroundColor: isDark
+                              ? AppColors.darkSurfaceElevated
+                              : AppColors.surfaceSubtle,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            isDark ? AppColors.emerald : const Color(0xFF059669),
+                            isDark
+                                ? AppColors.emerald
+                                : const Color(0xFF1F825C),
                           ),
                         ),
                       ),
@@ -99,19 +111,25 @@ class TodayMetricCards extends StatelessWidget {
                     label: 'Audio',
                     status: 'Live Audio',
                     icon: Icons.graphic_eq_rounded,
+                    accentColor: AppColors.phosphorCyan,
                     isDark: isDark,
                     onTap: onTapAudio,
                     bottomWidget: Row(
-                      children: [4, 7, 12, 7, 4]
-                          .map((h) => Container(
-                                width: 2,
-                                height: h.toDouble(),
-                                margin: const EdgeInsets.only(right: 2.5),
-                                decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
-                                  borderRadius: BorderRadius.circular(1),
-                                ),
-                              ))
+                      children: [3, 6, 9, 5, 8, 4]
+                          .map(
+                            (h) => Container(
+                              width: 2,
+                              height: h.toDouble(),
+                              margin: const EdgeInsets.only(right: 3),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? AppColors.phosphorCyan
+                                        .withValues(alpha: 0.7)
+                                    : AppColors.primary,
+                                borderRadius: BorderRadius.circular(1.5),
+                              ),
+                            ),
+                          )
                           .toList(),
                     ),
                   ),
@@ -126,16 +144,19 @@ class TodayMetricCards extends StatelessWidget {
                     label: 'Synapse',
                     status: '14 sources',
                     icon: Icons.hub_outlined,
+                    accentColor: AppColors.electricViolet,
                     isDark: isDark,
                     onTap: onTapSynapse,
                     bottomWidget: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 4,
-                          height: 4,
+                          width: 4.5,
+                          height: 4.5,
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.emerald : const Color(0xFF059669),
+                            color: isDark
+                                ? AppColors.emerald
+                                : const Color(0xFF1F825C),
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -147,8 +168,10 @@ class TodayMetricCards extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 9.5,
-                              fontWeight: FontWeight.w400,
-                              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                              fontWeight: FontWeight.w500,
+                              color: isDark
+                                  ? AppColors.darkTextMuted
+                                  : AppColors.textMuted,
                             ),
                           ),
                         ),
@@ -170,78 +193,78 @@ class TodayMetricCards extends StatelessWidget {
     required String label,
     required String status,
     required IconData icon,
+    required Color accentColor,
     required bool isDark,
     Widget? bottomWidget,
     VoidCallback? onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-              width: 0.6,
-            ),
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(
+            color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+            width: 1,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
-                      ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.textSecondary,
                     ),
                   ),
-                  Icon(
-                    icon,
-                    size: 13,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 7),
-              Text(
-                countDisplay,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  height: 1.1,
-                  letterSpacing: -0.4,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                status,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w400,
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                Icon(
+                  icon,
+                  size: 13.5,
+                  color: accentColor,
                 ),
-              ),
-              if (bottomWidget != null) ...[
-                const SizedBox(height: 7),
-                bottomWidget,
               ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              countDisplay,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                height: 1.1,
+                letterSpacing: -0.6,
+                color:
+                    isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              status,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w500,
+                color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              ),
+            ),
+            if (bottomWidget != null) ...[
+              const SizedBox(height: 8),
+              bottomWidget,
             ],
-          ),
+          ],
         ),
       ),
     );

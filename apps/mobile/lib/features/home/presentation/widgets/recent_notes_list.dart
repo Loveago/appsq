@@ -47,36 +47,44 @@ class _RecentNotesListView extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'INDEXED NOTES',
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              Flexible(
+                child: Text(
+                  'INDEXED NOTES',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.0,
+                    color:
+                        isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: onSeeAll,
                 child: Text(
                   'View all →',
                   style: TextStyle(
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    color: isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.textSecondary,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkSurface : Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(13),
               border: Border.all(
                 color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-                width: 0.6,
+                width: 1,
               ),
             ),
             child: notes.isEmpty
@@ -87,7 +95,9 @@ class _RecentNotesListView extends ConsumerWidget {
                         'No notes captured yet',
                         style: TextStyle(
                           fontSize: 12,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          color: isDark
+                              ? AppColors.darkTextMuted
+                              : AppColors.textMuted,
                         ),
                       ),
                     ),
@@ -99,8 +109,10 @@ class _RecentNotesListView extends ConsumerWidget {
                     itemCount: notes.length,
                     separatorBuilder: (context, index) => Divider(
                       height: 1,
-                      thickness: 0.5,
-                      color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                      thickness: 0.8,
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.surfaceBorder,
                     ),
                     itemBuilder: (context, index) {
                       final note = notes[index];
@@ -111,24 +123,47 @@ class _RecentNotesListView extends ConsumerWidget {
                           child: InkWell(
                             onTap: () => onNoteTap?.call(note.id),
                             borderRadius: index == 0
-                                ? const BorderRadius.vertical(top: Radius.circular(14))
+                                ? const BorderRadius.vertical(
+                                    top: Radius.circular(13),
+                                  )
                                 : index == notes.length - 1
-                                    ? const BorderRadius.vertical(bottom: Radius.circular(14))
+                                    ? const BorderRadius.vertical(
+                                        bottom: Radius.circular(13),
+                                      )
                                     : BorderRadius.zero,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Icon(
-                                    note.icon,
-                                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                                    size: 16,
+                                  Container(
+                                    width: 32,
+                                    height: 32,
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? AppColors.darkSurfaceElevated
+                                          : AppColors.surfaceSubtle,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? AppColors.darkBorder
+                                            : AppColors.surfaceBorder,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      note.icon,
+                                      color: note.tagColor,
+                                      size: 15,
+                                    ),
                                   ),
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           children: [
@@ -138,10 +173,13 @@ class _RecentNotesListView extends ConsumerWidget {
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
-                                                  fontSize: 13,
+                                                  fontSize: 13.5,
                                                   fontWeight: FontWeight.w600,
                                                   letterSpacing: -0.2,
-                                                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                                                  color: isDark
+                                                      ? AppColors
+                                                          .darkTextPrimary
+                                                      : AppColors.textPrimary,
                                                 ),
                                               ),
                                             ),
@@ -150,21 +188,23 @@ class _RecentNotesListView extends ConsumerWidget {
                                               note.date,
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                fontWeight: FontWeight.w400,
-                                                color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                                fontWeight: FontWeight.w500,
+                                                color: isDark
+                                                    ? AppColors.darkTextMuted
+                                                    : AppColors.textMuted,
                                               ),
                                             ),
                                           ],
                                         ),
-                                        const SizedBox(height: 2),
+                                        const SizedBox(height: 3),
                                         Row(
                                           children: [
                                             Text(
                                               note.tag,
                                               style: TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w500,
-                                                color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: note.tagColor,
                                               ),
                                             ),
                                             if (note.imagePaths.isNotEmpty) ...[
@@ -172,34 +212,43 @@ class _RecentNotesListView extends ConsumerWidget {
                                                 ' · ',
                                                 style: TextStyle(
                                                   fontSize: 11,
-                                                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                                  color: isDark
+                                                      ? AppColors.darkTextMuted
+                                                      : AppColors.textMuted,
                                                 ),
                                               ),
                                               Icon(
                                                 Icons.image_outlined,
                                                 size: 11,
-                                                color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                                color: isDark
+                                                    ? AppColors.darkTextMuted
+                                                    : AppColors.textMuted,
                                               ),
                                             ],
-                                            if (note.audioPath != null && note.audioPath!.isNotEmpty) ...[
+                                            if (note.audioPath != null &&
+                                                note.audioPath!.isNotEmpty) ...[
                                               Text(
                                                 ' · ',
                                                 style: TextStyle(
                                                   fontSize: 11,
-                                                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                                  color: isDark
+                                                      ? AppColors.darkTextMuted
+                                                      : AppColors.textMuted,
                                                 ),
                                               ),
                                               const Icon(
                                                 Icons.mic_rounded,
                                                 size: 11,
-                                                color: AppColors.electricViolet,
+                                                color: AppColors.primary,
                                               ),
                                             ],
                                             Text(
                                               ' · ',
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                                color: isDark
+                                                    ? AppColors.darkTextMuted
+                                                    : AppColors.textMuted,
                                               ),
                                             ),
                                             Expanded(
@@ -209,7 +258,10 @@ class _RecentNotesListView extends ConsumerWidget {
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
                                                   fontSize: 11.5,
-                                                  color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                                                  color: isDark
+                                                      ? AppColors
+                                                          .darkTextSecondary
+                                                      : AppColors.textSecondary,
                                                 ),
                                               ),
                                             ),

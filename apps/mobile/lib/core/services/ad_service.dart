@@ -44,7 +44,7 @@ class AdService {
       return _cachedConfig ?? {
         'isEnabled': false,
         'testMode': true,
-        'defaultBannerUnitId': Platform.isIOS ? kGoogleTestBannerIos : kGoogleTestBannerAndroid,
+        'defaultBannerUnitId': !kIsWeb && Platform.isIOS ? kGoogleTestBannerIos : kGoogleTestBannerAndroid,
         'placements': {
           'home_dashboard': {'enabled': false, 'adUnitId': ''},
           'notes_list': {'enabled': false, 'adUnitId': ''},
@@ -56,6 +56,7 @@ class AdService {
 
   /// Initialize MobileAds SDK if user is eligible (FREE plan only) and ads are enabled
   Future<void> initialize({bool isPro = false}) async {
+    if (kIsWeb) return;
     // Hard guard: Pro subscribers and active trials are 100% immune
     if (isPro) {
       debugPrint('AdService: User is Pro/Trial subscriber. Suppressing MobileAds initialization.');
@@ -102,7 +103,7 @@ class AdService {
 
   /// Resolve the operational banner ad unit ID for a specific placement
   String getPlacementUnitId(String placementKey) {
-    final defaultFallback = Platform.isIOS ? kGoogleTestBannerIos : kGoogleTestBannerAndroid;
+    final defaultFallback = !kIsWeb && Platform.isIOS ? kGoogleTestBannerIos : kGoogleTestBannerAndroid;
 
     if (_cachedConfig == null) return defaultFallback;
 

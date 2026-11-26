@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -127,7 +128,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       final googleSignIn = GoogleSignIn(
         scopes: ['email', 'profile'],
         serverClientId: (serverClientId != null && serverClientId.isNotEmpty) ? serverClientId : null,
-        clientId: (Platform.isIOS && iosClientId != null && iosClientId.isNotEmpty) ? iosClientId : null,
+        clientId: (!kIsWeb && Platform.isIOS && iosClientId != null && iosClientId.isNotEmpty) ? iosClientId : null,
       );
       final account = await googleSignIn.signIn();
       if (account == null) {
@@ -380,52 +381,50 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: FadeSlideIn(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Top Logo & Branding
-                    Center(
-                      child: Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF141722) : Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
-                            width: 0.8,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.08),
-                              blurRadius: 20,
-                              offset: const Offset(0, 8),
+      body: AmbientBackgroundGlow(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: FadeSlideIn(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Top Logo & Branding
+                      Center(
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: isDark ? AppColors.darkSurface : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isDark
+                                  ? AppColors.darkBorderHighlight
+                                  : AppColors.surfaceBorder,
+                              width: 1,
                             ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.psychology_rounded,
-                          size: 32,
-                          color: AppColors.primary,
+                          ),
+                          child: Icon(
+                            Icons.psychology_rounded,
+                            size: 28,
+                            color: isDark
+                                ? AppColors.darkTextPrimary
+                                : AppColors.textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     Center(
                       child: Text(
                         'VYNOTES',
                         style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 2.5,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.8,
                           color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
                         ),
                       ),
@@ -742,25 +741,26 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Quick Demo / Skip as Guest
-                    TextButton(
-                      onPressed: () async {
-                        try {
-                          await ApiClient.instance.loginAsGuest();
-                        } catch (_) {}
-                        if (context.mounted) {
-                          widget.onAuthSuccess();
-                        }
-                      },
-                      child: Text(
-                        'Continue as Guest / Offline Demo →',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      // Quick Demo / Skip as Guest
+                      TextButton(
+                        onPressed: () async {
+                          try {
+                            await ApiClient.instance.loginAsGuest();
+                          } catch (_) {}
+                          if (context.mounted) {
+                            widget.onAuthSuccess();
+                          }
+                        },
+                        child: Text(
+                          'Continue as Guest / Offline Demo →',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

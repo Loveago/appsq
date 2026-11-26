@@ -16,26 +16,31 @@ class QuickCaptureBar extends StatelessWidget {
         id: 'write',
         icon: Icons.edit_note_rounded,
         label: 'Write',
+        accent: AppColors.pillWriteTextDark,
       ),
       (
         id: 'voice',
         icon: Icons.mic_rounded,
         label: 'Voice',
+        accent: AppColors.pillVoiceTextDark,
       ),
       (
         id: 'scan',
         icon: Icons.document_scanner_rounded,
         label: 'Scan',
+        accent: AppColors.pillScanTextDark,
       ),
       (
         id: 'photo',
         icon: Icons.camera_alt_rounded,
         label: 'Photo',
+        accent: AppColors.pillPhotoTextDark,
       ),
       (
         id: 'list',
         icon: Icons.checklist_rounded,
         label: 'List',
+        accent: AppColors.pillListTextDark,
       ),
     ];
 
@@ -49,28 +54,30 @@ class QuickCaptureBar extends StatelessWidget {
             style: TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              letterSpacing: 1.2,
+              letterSpacing: 1.0,
               color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
             ),
           ),
         ),
         SizedBox(
-          height: 38,
+          height: 40,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             physics: const BouncingScrollPhysics(),
             itemCount: items.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 7),
+            separatorBuilder: (context, index) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
               final item = items[index];
               return FadeSlideIn(
-                offset: const Offset(0.04, 0),
+                offset: const Offset(0.03, 0),
                 child: _buildPill(
                   context,
                   icon: item.icon,
                   title: item.label,
+                  accent: item.accent,
                   isDark: isDark,
+                  isHighlighted: item.id == 'voice',
                   onTap: () => onCaptureSelected?.call(item.id),
                 ),
               );
@@ -85,44 +92,50 @@ class QuickCaptureBar extends StatelessWidget {
     BuildContext context, {
     required IconData icon,
     required String title,
+    required Color accent,
     required bool isDark,
+    required bool isHighlighted,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-              width: 0.6,
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+        decoration: BoxDecoration(
+          color: isDark
+              ? (isHighlighted
+                  ? AppColors.darkSurfaceElevated
+                  : AppColors.darkSurface)
+              : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isDark
+                ? (isHighlighted
+                    ? AppColors.darkBorderHighlight
+                    : AppColors.darkBorder)
+                : AppColors.surfaceBorder,
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: accent,
+              size: 15,
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                size: 15,
+            const SizedBox(width: 7),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.15,
+                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
               ),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -0.1,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

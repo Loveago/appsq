@@ -1199,46 +1199,35 @@ export default function AdminDashboard() {
   // ------------------------------------------
   if (!authToken) {
     return (
-      <div className="min-h-screen bg-[#05070D] flex items-center justify-center p-6 text-slate-100 font-sans relative overflow-hidden bg-mesh-glow">
-        {/* Animated background ambient spheres */}
-        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-purple-600/20 rounded-full blur-[120px] pointer-events-none animate-pulse-slow"></div>
-        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-pink-600/15 rounded-full blur-[120px] pointer-events-none animate-pulse-slow" style={{ animationDelay: "2s" }}></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none"></div>
-
+      <div className="min-h-screen bg-[#0A0A0C] flex items-center justify-center p-6 text-[#F3F4F6] font-sans relative overflow-hidden bg-mesh-glow">
         <div className="w-full max-w-md relative z-10">
-          {/* Glowing Aura Frame */}
-          <div className="glass-panel border-white/10 rounded-[32px] p-8 md:p-10 shadow-2xl shadow-purple-950/50 space-y-7 relative backdrop-blur-2xl">
+          <div className="glass-panel rounded-2xl p-8 md:p-9 shadow-2xl space-y-6 relative">
             {/* Top Brand Banner */}
             <div className="flex flex-col items-center text-center space-y-3">
-              <div className="relative">
-                <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-[#7C3AED] via-[#A855F7] to-[#EC4899] flex items-center justify-center text-white shadow-xl shadow-purple-600/40 animate-glow">
-                  <BrainCircuit className="w-8 h-8" />
-                </div>
-                <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#05070D] flex items-center justify-center">
-                  <Sparkles className="w-2.5 h-2.5 text-white" />
-                </div>
+              <div className="w-12 h-12 rounded-xl bg-[#17181C] border border-white/10 flex items-center justify-center text-[#F3F4F6]">
+                <BrainCircuit className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-2xl font-black text-white tracking-tight flex items-center justify-center gap-2">
-                  Mindora <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-purple-950/80 border border-purple-500/30 text-purple-300">HQ</span>
+                <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight flex items-center justify-center gap-2">
+                  VyNotes <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[#9CA0AB]">ADMIN</span>
                 </h1>
-                <p className="text-xs text-slate-400 font-medium mt-1">Second Brain Operations Console</p>
+                <p className="text-xs text-[#9CA0AB] mt-1">Second Brain Operations Console</p>
               </div>
             </div>
 
             {/* Security Badge */}
-            <div className="p-3.5 bg-gradient-to-r from-purple-950/40 to-slate-900/60 rounded-2xl border border-purple-500/20 text-xs text-slate-300 flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 shrink-0">
+            <div className="p-3 bg-[#17181C] rounded-xl border border-white/[0.08] text-xs text-[#9CA0AB] flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-white/[0.05] text-[#F3F4F6] shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="leading-tight">
-                <div className="font-semibold text-white text-[11px]">Server-Side RBAC Guard</div>
-                <div className="text-[10px] text-slate-400">Restricted to Super Admin credentials</div>
+                <div className="font-medium text-[#F3F4F6] text-[11px]">Server-Side RBAC Guard</div>
+                <div className="text-[10px] text-[#666A75]">Restricted to Super Admin credentials</div>
               </div>
             </div>
 
             {errorMsg && (
-              <div className="p-3.5 bg-red-950/60 border border-red-500/40 rounded-2xl text-xs text-red-200 flex items-center gap-2.5 animate-in fade-in">
+              <div className="p-3 bg-red-950/40 border border-red-500/30 rounded-xl text-xs text-red-200 flex items-center gap-2.5">
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
                 <span className="font-medium">{errorMsg}</span>
               </div>
@@ -1246,7 +1235,7 @@ export default function AdminDashboard() {
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">Admin Email</label>
+                <label className="block text-xs font-medium text-[#9CA0AB]">Admin Email</label>
                 <div className="relative">
                   <input
                     type="email"
@@ -1254,13 +1243,13 @@ export default function AdminDashboard() {
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="admin@mindora.ai"
-                    className="w-full px-4 py-3 bg-[#080C16] border border-white/10 rounded-2xl text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all font-mono"
+                    className="w-full px-3.5 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-xl text-[#F3F4F6] text-xs placeholder:text-[#666A75] focus:outline-none focus:border-[#5E6AD2] transition-colors font-mono"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">Password</label>
+                <label className="block text-xs font-medium text-[#9CA0AB]">Password</label>
                 <div className="relative">
                   <input
                     type="password"
@@ -1268,7 +1257,7 @@ export default function AdminDashboard() {
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full px-4 py-3 bg-[#080C16] border border-white/10 rounded-2xl text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all font-mono"
+                    className="w-full px-3.5 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-xl text-[#F3F4F6] text-xs placeholder:text-[#666A75] focus:outline-none focus:border-[#5E6AD2] transition-colors font-mono"
                   />
                 </div>
               </div>
@@ -1276,24 +1265,24 @@ export default function AdminDashboard() {
               <button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full py-3.5 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] hover:opacity-95 text-white font-bold text-xs rounded-2xl transition-all flex items-center justify-center gap-2 shadow-xl shadow-purple-600/30 disabled:opacity-50 hover:shadow-purple-600/50 hover:scale-[1.01] active:scale-[0.99]"
+                className="w-full py-3 bg-[#F3F4F6] hover:bg-white text-[#0A0A0C] font-semibold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isLoggingIn ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                     <span>Verifying Session...</span>
                   </>
                 ) : (
                   <>
                     <span>Enter Command Center</span>
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-3.5 h-3.5" />
                   </>
                 )}
               </button>
             </form>
 
-            <div className="text-center text-[11px] text-slate-500 font-mono">
-              Mindora AI Core • Edge v2.4
+            <div className="text-center text-[11px] text-[#666A75] font-mono">
+              VyNotes Core • v2.4
             </div>
           </div>
         </div>
@@ -1302,42 +1291,42 @@ export default function AdminDashboard() {
   }
 
   // ------------------------------------------
-  // AUTHENTICATED REDESIGNED ADMIN CONSOLE
+  // AUTHENTICATED EDITORIAL ADMIN CONSOLE
   // ------------------------------------------
   return (
-    <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col font-sans">
+    <div className="h-screen overflow-hidden bg-[#0A0A0C] text-[#F3F4F6] flex flex-col font-sans">
       {/* Toast Notification */}
       {successToast && (
-        <div className="fixed top-5 right-5 z-50 bg-emerald-950/90 border border-emerald-600 text-emerald-200 px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs font-medium animate-in fade-in slide-in-from-top-4 backdrop-blur-md">
+        <div className="fixed top-5 right-5 z-50 bg-[#17181C] border border-white/15 text-[#F3F4F6] px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-medium">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{successToast}</span>
         </div>
       )}
 
-      {/* TOP HEADER BAR - GLASSMORPHIC NEON */}
-      <header className="h-18 glass-panel border-b border-white/5 px-6 lg:px-8 flex items-center justify-between sticky top-0 z-40 backdrop-blur-2xl">
-        {/* Left: Brand Identity with live pulse indicator */}
-        <div className="flex items-center gap-3.5">
-          <div className="relative group cursor-pointer" onClick={() => setActiveTab("overview")}>
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#7C3AED] via-[#9333EA] to-[#EC4899] flex items-center justify-center text-white shadow-lg shadow-purple-600/30 group-hover:scale-105 transition-transform animate-glow">
-              <BrainCircuit className="w-5 h-5" />
+      {/* TOP HEADER BAR — EDITORIAL PRECISION */}
+      <header className="h-16 bg-[#0A0A0C]/90 border-b border-white/[0.08] px-6 lg:px-8 flex items-center justify-between sticky top-0 z-40 backdrop-blur-md">
+        {/* Left: Brand Identity */}
+        <div className="flex items-center gap-3">
+          <div className="relative cursor-pointer" onClick={() => setActiveTab("overview")}>
+            <div className="w-9 h-9 rounded-xl bg-[#17181C] border border-white/10 flex items-center justify-center text-[#F3F4F6]">
+              <BrainCircuit className="w-4 h-4" />
             </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-[#05070D]"></span>
+            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#0A0A0C]"></span>
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-base font-black text-white tracking-tight">Mindora</span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-300 border border-purple-500/30">
-                PRO HQ
+              <span className="text-sm font-semibold text-[#F3F4F6] tracking-tight">VyNotes</span>
+              <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-white/[0.06] text-[#9CA0AB] border border-white/10">
+                CONSOLE
               </span>
             </div>
-            <div className="text-[11px] text-slate-400 font-medium tracking-wide">Autonomous Second Brain Console</div>
+            <div className="text-[11px] text-[#666A75]">Second Brain Administration</div>
           </div>
         </div>
 
-        {/* Center: Omni Search & Quick Commands */}
+        {/* Center: Omni Search */}
         <div className="relative hidden md:flex items-center">
-          <Search className="w-4 h-4 text-purple-400 absolute left-4 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-[#666A75] absolute left-3.5 pointer-events-none" />
           <input
             type="text"
             placeholder="Search users, notes, entities, providers..."
@@ -1349,80 +1338,76 @@ export default function AdminDashboard() {
                 handleSearchUsers();
               }
             }}
-            className="bg-[#080C16]/90 border border-white/10 rounded-full pl-11 pr-16 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 w-80 lg:w-[440px] transition-all shadow-inner"
+            className="bg-[#121316] border border-white/[0.08] rounded-lg pl-9 pr-14 py-2 text-xs text-[#F3F4F6] placeholder:text-[#666A75] focus:outline-none focus:border-white/25 w-80 lg:w-[400px] transition-colors"
           />
-          <div className="absolute right-3.5 flex items-center gap-1 pointer-events-none">
-            <span className="text-[10px] font-mono text-purple-300 bg-purple-950/80 px-2 py-0.5 rounded-md border border-purple-500/30">
-              ⌘ K
+          <div className="absolute right-2.5 flex items-center gap-1 pointer-events-none">
+            <span className="text-[10px] font-mono text-[#666A75] bg-[#17181C] px-1.5 py-0.5 rounded border border-white/[0.08]">
+              ⌘K
             </span>
           </div>
         </div>
 
-        {/* Right: Quick Metrics Pill, Refresh, Notifications, Profile */}
-        <div className="flex items-center gap-3">
-          {/* Live Sync Pulse Button */}
+        {/* Right: Quick Controls */}
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => {
               refreshData();
               showToast("Command center synchronized with Neon DB");
             }}
-            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 text-purple-300 text-xs font-semibold transition-all hover:scale-105 active:scale-95"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121316] hover:bg-[#17181C] border border-white/[0.08] text-[#9CA0AB] hover:text-[#F3F4F6] text-xs font-medium transition-colors"
             title="Refresh All Server Data"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            <span className="text-[11px]">Sync Core</span>
+            <span className="text-[11px]">Sync</span>
           </button>
 
-          {/* Notifications Button */}
           <button
             onClick={() => showToast("Edge Gateway: 100% operational • 0 critical errors")}
-            className="w-10 h-10 rounded-2xl glass-panel hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-all relative group"
+            className="w-9 h-9 rounded-lg bg-[#121316] hover:bg-[#17181C] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB] hover:text-[#F3F4F6] transition-colors relative"
             title="System Alerts"
           >
-            <Bell className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-pink-500 ring-2 ring-[#05070D] animate-ping"></span>
-            <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-pink-500 ring-2 ring-[#05070D]"></span>
+            <Bell className="w-4 h-4" />
+            <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#5E6AD2]"></span>
           </button>
 
           {/* Profile Dropdown */}
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="glass-panel hover:bg-white/10 rounded-2xl pl-2 pr-3.5 py-1.5 flex items-center gap-2.5 border-white/10 hover:border-purple-500/40 transition-all text-left"
+              className="bg-[#121316] hover:bg-[#17181C] rounded-lg pl-2 pr-3 py-1.5 flex items-center gap-2 border border-white/[0.08] transition-colors text-left"
             >
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-500 via-pink-500 to-amber-500 flex items-center justify-center text-xs font-black text-white shadow-md shadow-pink-500/30">
+              <div className="w-7 h-7 rounded-md bg-[#1E2026] border border-white/10 flex items-center justify-center text-[11px] font-semibold text-[#F3F4F6]">
                 EA
               </div>
               <div className="hidden sm:block">
-                <div className="text-xs font-bold text-white leading-tight flex items-center gap-1.5">
-                  Emmanuel Ago <Sparkles className="w-3 h-3 text-amber-400 fill-amber-400" />
+                <div className="text-xs font-medium text-[#F3F4F6] leading-tight">
+                  Emmanuel Ago
                 </div>
-                <div className="text-[10px] text-purple-400 font-mono font-medium">Super Admin</div>
+                <div className="text-[10px] text-[#666A75] font-mono">Super Admin</div>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+              <ChevronDown className="w-3.5 h-3.5 text-[#666A75] hidden sm:block" />
             </button>
 
             {showProfileMenu && (
-              <div className="absolute right-0 mt-2 w-56 glass-dropdown rounded-2xl p-2 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2">
-                <div className="px-3 py-2.5 border-b border-white/10 text-xs">
-                  <div className="font-bold text-white">Emmanuel Ago</div>
-                  <div className="text-[11px] text-purple-400 font-mono truncate">admin@mindora.ai</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">Authoritative Controller</div>
+              <div className="absolute right-0 mt-2 w-56 glass-dropdown rounded-xl p-1.5 z-50">
+                <div className="px-3 py-2 border-b border-white/[0.08] text-xs">
+                  <div className="font-semibold text-[#F3F4F6]">Emmanuel Ago</div>
+                  <div className="text-[11px] text-[#9CA0AB] font-mono truncate">admin@mindora.ai</div>
                 </div>
-                <div className="p-1 space-y-1">
+                <div className="p-1 space-y-0.5">
                   <button
                     onClick={() => {
                       setActiveTab("settings");
                       setShowProfileMenu(false);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-[#9CA0AB] hover:text-[#F3F4F6] hover:bg-white/[0.06] rounded-lg transition-colors"
                   >
-                    <Settings className="w-3.5 h-3.5 text-purple-400" />
+                    <Settings className="w-3.5 h-3.5" />
                     Console Settings
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-950/40 rounded-xl transition-all font-semibold"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-950/30 rounded-lg transition-colors font-medium"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     Sign Out
@@ -1435,7 +1420,7 @@ export default function AdminDashboard() {
       </header>
 
       {/* MOBILE HORIZONTAL NAVIGATION PILLS */}
-      <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 bg-[#0B0F19] border-b border-slate-800/80 scrollbar-none sticky top-16 z-30">
+      <div className="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 bg-[#0A0A0C] border-b border-white/[0.08] scrollbar-none sticky top-16 z-30">
         {[
           { id: "overview", label: "Dashboard" },
           { id: "users", label: "Users" },
@@ -1457,10 +1442,10 @@ export default function AdminDashboard() {
               setActiveTab(item.id as Tab);
               setSelectedUser(null);
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
               activeTab === item.id
-                ? "bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white font-semibold shadow-sm"
-                : "bg-[#111827] text-slate-400 hover:text-white"
+                ? "bg-[#F3F4F6] text-[#0A0A0C] font-semibold"
+                : "bg-[#121316] text-[#9CA0AB] hover:text-[#F3F4F6] border border-white/[0.06]"
             }`}
           >
             {item.label}
@@ -1472,21 +1457,21 @@ export default function AdminDashboard() {
       {/* MAIN SHELL LAYOUT */}
       <div className="flex-1 flex overflow-hidden">
         {/* LEFT NAVIGATION SIDEBAR */}
-        <aside className="w-64 glass-panel border-r border-white/5 p-4 flex flex-col justify-between shrink-0 hidden md:flex backdrop-blur-2xl">
-          <div className="space-y-6">
+        <aside className="w-60 bg-[#0A0A0C] border-r border-white/[0.08] p-3.5 flex flex-col justify-between shrink-0 hidden md:flex">
+          <div className="space-y-4">
             {/* Quick System Badge */}
-            <div className="px-3 py-2.5 rounded-2xl bg-gradient-to-r from-purple-950/40 via-slate-900/40 to-pink-950/30 border border-purple-500/20 flex items-center justify-between">
+            <div className="px-3 py-2 rounded-lg bg-[#121316] border border-white/[0.08] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span className="text-[11px] font-mono font-bold text-slate-300">Live Server Engine</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span className="text-[11px] font-mono font-medium text-[#9CA0AB]">Server Engine</span>
               </div>
-              <span className="text-[10px] font-mono text-purple-400 bg-purple-950/80 px-2 py-0.5 rounded-md border border-purple-500/30">
-                ACTIVE
+              <span className="text-[10px] font-mono text-[#9CA0AB] bg-white/[0.05] px-1.5 py-0.5 rounded border border-white/[0.08]">
+                ONLINE
               </span>
             </div>
 
             {/* Navigation links */}
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {[
                 { id: "overview", label: "Dashboard HQ", icon: Activity, badge: "Live" },
                 { id: "users", label: "User Directory", icon: Users, badge: metrics?.users?.total ? String(metrics.users.total) : undefined },
@@ -1511,21 +1496,21 @@ export default function AdminDashboard() {
                       setActiveTab(item.id as Tab);
                       setSelectedUser(null);
                     }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs transition-all group ${
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors group ${
                       isActive
-                        ? "bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] text-white font-bold shadow-lg shadow-purple-600/30 scale-[1.02]"
-                        : "text-slate-400 hover:bg-white/5 hover:text-white font-medium"
+                        ? "bg-[#1E2026] text-[#F3F4F6] font-semibold border border-white/10"
+                        : "text-[#9CA0AB] hover:bg-[#121316] hover:text-[#F3F4F6] font-medium border border-transparent"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`w-4 h-4 transition-transform group-hover:scale-110 ${isActive ? "text-white" : "text-slate-400 group-hover:text-purple-400"}`} />
+                    <div className="flex items-center gap-2.5">
+                      <Icon className={`w-4 h-4 ${isActive ? "text-[#F3F4F6]" : "text-[#666A75] group-hover:text-[#9CA0AB]"}`} />
                       <span>{item.label}</span>
                     </div>
                     {item.badge && (
-                      <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-bold ${
+                      <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-medium ${
                         isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-slate-900/90 text-purple-300 border border-purple-500/20 group-hover:border-purple-500/40"
+                          ? "bg-white/10 text-[#F3F4F6]"
+                          : "bg-[#121316] text-[#666A75] border border-white/[0.06]"
                       }`}>
                         {item.badge}
                       </span>
@@ -1537,25 +1522,25 @@ export default function AdminDashboard() {
           </div>
 
           {/* Bottom Diagnostics Card */}
-          <div className="glass-panel p-3.5 rounded-2xl border-white/5 space-y-2.5 bg-gradient-to-br from-[#0c1222] to-[#121930]">
+          <div className="p-3 rounded-xl bg-[#121316] border border-white/[0.08] space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <div className="w-6 h-6 rounded-md bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB]">
                   <Zap className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white leading-tight">Neon AWS Pool</div>
+                  <div className="text-xs font-medium text-[#F3F4F6] leading-tight">Neon AWS Pool</div>
                   <div className="text-[10px] text-emerald-400 font-mono">18ms latency</div>
                 </div>
               </div>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             </div>
-            <div className="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
-              <div className="bg-gradient-to-r from-cyan-500 to-purple-500 h-full w-[94%] rounded-full animate-pulse-slow"></div>
+            <div className="w-full bg-[#0A0A0C] rounded-full h-1 overflow-hidden">
+              <div className="bg-[#5E6AD2] h-full w-[94%] rounded-full"></div>
             </div>
-            <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+            <div className="flex justify-between text-[10px] text-[#666A75] font-mono">
               <span>99.99% Uptime</span>
-              <span className="text-purple-400">Edge v2.4</span>
+              <span>Edge v2.4</span>
             </div>
           </div>
         </aside>
@@ -1563,7 +1548,7 @@ export default function AdminDashboard() {
         {/* CONTENT PANE */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 max-w-7xl mx-auto w-full">
           {errorMsg && (
-            <div className="p-4 bg-red-950/60 border border-red-800 rounded-2xl text-xs text-red-200 flex items-center justify-between backdrop-blur-sm">
+            <div className="p-3.5 bg-red-950/40 border border-red-500/30 rounded-xl text-xs text-red-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
                 <span>{errorMsg}</span>
@@ -1573,37 +1558,34 @@ export default function AdminDashboard() {
           )}
 
           {/* ========================================================= */}
-          {/* 1. EXECUTIVE DASHBOARD TAB - SEXY NEON BENTO REDESIGN */}
+          {/* 1. EXECUTIVE DASHBOARD TAB — EDITORIAL BENTO REDESIGN */}
           {activeTab === "overview" && (
-            <div className="space-y-7 animate-in fade-in duration-300">
-              {/* Top Hero Banner with Dynamic Gradient Aura */}
-              <div className="relative rounded-[32px] p-7 md:p-9 overflow-hidden glass-panel border-white/10 shadow-2xl shadow-purple-950/40 bg-gradient-to-r from-[#0C1222]/95 via-[#131B33]/90 to-[#1A163B]/90">
-                <div className="absolute top-0 right-0 w-[420px] h-full bg-gradient-to-l from-purple-600/20 via-pink-600/15 to-transparent pointer-events-none blur-3xl"></div>
-                <div className="absolute -bottom-8 -left-8 w-48 h-48 bg-cyan-600/15 rounded-full pointer-events-none blur-2xl"></div>
-
+            <div className="space-y-6 animate-in fade-in duration-200">
+              {/* Top Hero Banner */}
+              <div className="relative rounded-2xl p-6 md:p-7 overflow-hidden glass-panel">
                 <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                  <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold">
-                      <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-[#9CA0AB] text-[11px] font-medium">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#5E6AD2]"></span>
                       <span>Live Intelligence Stream</span>
                     </div>
-                    <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight">
-                      Good morning, <span className="gradient-text-vibrant">Emmanuel</span> 👋
+                    <h1 className="text-2xl md:text-3xl font-bold text-[#F3F4F6] tracking-tight">
+                      Good morning, Emmanuel
                     </h1>
-                    <p className="text-xs md:text-sm text-slate-300 max-w-xl font-normal leading-relaxed">
-                      All Mindora second brain services, pgvector embeddings, and audio transcription engines are online and operating normally.
+                    <p className="text-xs md:text-sm text-[#9CA0AB] max-w-xl leading-relaxed">
+                      All VyNotes second brain services, pgvector embeddings, and audio transcription engines are online and operating normally.
                     </p>
                   </div>
 
                   {/* Hero Right Action Badges */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="glass-panel px-4 py-2.5 rounded-2xl border-white/10 flex items-center gap-2 text-xs font-mono text-slate-300">
-                      <Calendar className="w-4 h-4 text-purple-400" />
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="px-3.5 py-2 rounded-lg bg-[#17181C] border border-white/[0.08] flex items-center gap-2 text-xs font-mono text-[#9CA0AB]">
+                      <Calendar className="w-3.5 h-3.5 text-[#666A75]" />
                       <span>{new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
                     </div>
 
-                    <div className="px-4 py-2.5 rounded-2xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2 shadow-lg shadow-emerald-950/40">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <div className="px-3.5 py-2 rounded-lg bg-emerald-950/30 border border-emerald-500/25 text-emerald-300 text-xs font-mono font-medium flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
                       <span>All Systems Operational</span>
                     </div>
 
@@ -1612,7 +1594,7 @@ export default function AdminDashboard() {
                         refreshData();
                         showToast("Overview metrics refreshed");
                       }}
-                      className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#EC4899] text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-purple-600/30 hover:opacity-95 hover:scale-105 active:scale-95 transition-all"
+                      className="px-3.5 py-2 rounded-lg bg-[#F3F4F6] hover:bg-white text-[#0A0A0C] text-xs font-semibold flex items-center gap-1.5 transition-colors"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
                       <span>Sync</span>
@@ -1621,31 +1603,30 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Bento Grid Row 1: 4 Sexy Stat Cards with Hover Glow */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {/* Bento Grid Row 1: 4 Editorial Metric Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* 1. Total Registered Users */}
                 <div
                   onClick={() => setActiveTab("users")}
-                  className="glass-panel glass-panel-hover p-6 rounded-[28px] border-white/10 flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
+                  className="glass-panel glass-panel-hover p-5 rounded-2xl border-white/[0.07] flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Registered Brains</span>
-                    <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
-                      <Users className="w-5 h-5" />
+                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">Registered Brains</span>
+                    <div className="w-8 h-8 rounded-lg bg-[#1C1D22] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB] group-hover:text-white transition-colors">
+                      <Users className="w-4 h-4" />
                     </div>
                   </div>
                   <div>
-                    <div className="text-4xl font-black text-white tracking-tight">
+                    <div className="text-3xl font-bold text-[#F3F4F6] tracking-tight font-mono">
                       {metrics?.users?.total ?? 47}
                     </div>
-                    <div className="text-xs text-emerald-400 font-semibold mt-1.5 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <div className="text-xs text-emerald-400 font-medium mt-1.5 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                       <span>{metrics?.users?.activeToday ?? 47} active today</span>
                     </div>
                   </div>
-                  {/* Purple Sparkline Wave */}
-                  <div className="pt-2">
-                    <svg className="w-full h-9 text-[#A855F7]" fill="none" viewBox="0 0 100 24" stroke="currentColor" strokeWidth="2.5">
+                  <div className="pt-1">
+                    <svg className="w-full h-7 text-indigo-400/80" fill="none" viewBox="0 0 100 24" stroke="currentColor" strokeWidth="1.75">
                       <path d="M0 16 Q20 22 40 12 T80 8 T100 14" strokeLinecap="round" />
                     </svg>
                   </div>
@@ -1654,29 +1635,28 @@ export default function AdminDashboard() {
                 {/* 2. Monthly Revenue */}
                 <div
                   onClick={() => setActiveTab("plans-limits")}
-                  className="glass-panel glass-panel-hover p-6 rounded-[28px] border-white/10 flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
+                  className="glass-panel glass-panel-hover p-5 rounded-2xl border-white/[0.07] flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Monthly MRR</span>
-                    <div className="w-10 h-10 rounded-2xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 group-hover:scale-110 transition-transform">
-                      <CreditCard className="w-5 h-5" />
+                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">Monthly MRR</span>
+                    <div className="w-8 h-8 rounded-lg bg-[#1C1D22] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB] group-hover:text-white transition-colors">
+                      <CreditCard className="w-4 h-4" />
                     </div>
                   </div>
                   <div>
-                    <div className="text-4xl font-black text-white tracking-tight">
+                    <div className="text-3xl font-bold text-[#F3F4F6] tracking-tight font-mono">
                       ${metrics?.revenue?.mrr ? metrics.revenue.mrr.toFixed(2) : "5.99"}
                     </div>
-                    <div className="text-xs text-pink-400 font-semibold mt-1.5">
+                    <div className="text-xs text-[#9CA0AB] font-medium mt-1.5">
                       {metrics?.users?.pro ?? 1} Pro subs ({metrics?.users?.conversionRate ?? "2.1%"} conversion)
                     </div>
                   </div>
-                  {/* Mini animated pink/purple bars */}
-                  <div className="pt-2 flex items-end justify-between h-9 gap-1.5 px-1">
+                  <div className="pt-1 flex items-end justify-between h-7 gap-1.5 px-0.5">
                     {[35, 60, 45, 80, 50, 75, 95, 65, 85, 100, 80, 95].map((h, i) => (
                       <div
                         key={i}
-                        className="w-1.5 bg-gradient-to-t from-purple-500 to-pink-500 rounded-t-sm transition-all"
-                        style={{ height: `${h * 0.32}px`, opacity: i > 7 ? 1 : 0.55 }}
+                        className="w-1.5 bg-indigo-400 rounded-t-[2px] transition-all"
+                        style={{ height: `${h * 0.26}px`, opacity: i > 7 ? 0.85 : 0.35 }}
                       />
                     ))}
                   </div>
@@ -1685,25 +1665,24 @@ export default function AdminDashboard() {
                 {/* 3. AI Tokens Processed */}
                 <div
                   onClick={() => setActiveTab("ai-providers")}
-                  className="glass-panel glass-panel-hover p-6 rounded-[28px] border-white/10 flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
+                  className="glass-panel glass-panel-hover p-5 rounded-2xl border-white/[0.07] flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">AI Tokens Consumed</span>
-                    <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
-                      <Cpu className="w-5 h-5" />
+                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">AI Tokens Consumed</span>
+                    <div className="w-8 h-8 rounded-lg bg-[#1C1D22] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB] group-hover:text-white transition-colors">
+                      <Cpu className="w-4 h-4" />
                     </div>
                   </div>
                   <div>
-                    <div className="text-4xl font-black text-white tracking-tight">
+                    <div className="text-3xl font-bold text-[#F3F4F6] tracking-tight font-mono">
                       {metrics?.ai?.totalTokens ? Math.round(metrics.ai.totalTokens / 1000) + "k" : "12.8k"}
                     </div>
-                    <div className="text-xs text-cyan-400 font-semibold mt-1.5">
+                    <div className="text-xs text-[#9CA0AB] font-medium mt-1.5">
                       ModelFlare Gateway • 100% routed
                     </div>
                   </div>
-                  {/* Cyan Wave */}
-                  <div className="pt-2">
-                    <svg className="w-full h-9 text-[#06B6D4]" fill="none" viewBox="0 0 100 24" stroke="currentColor" strokeWidth="2.5">
+                  <div className="pt-1">
+                    <svg className="w-full h-7 text-emerald-400/80" fill="none" viewBox="0 0 100 24" stroke="currentColor" strokeWidth="1.75">
                       <path d="M0 18 Q25 24 50 14 T75 6 T100 12" strokeLinecap="round" />
                     </svg>
                   </div>
@@ -1712,25 +1691,24 @@ export default function AdminDashboard() {
                 {/* 4. Total Content & Brain Entities */}
                 <div
                   onClick={() => setActiveTab("notes")}
-                  className="glass-panel glass-panel-hover p-6 rounded-[28px] border-white/10 flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
+                  className="glass-panel glass-panel-hover p-5 rounded-2xl border-white/[0.07] flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Brain Artifacts</span>
-                    <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
-                      <BrainCircuit className="w-5 h-5" />
+                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">Brain Artifacts</span>
+                    <div className="w-8 h-8 rounded-lg bg-[#1C1D22] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB] group-hover:text-white transition-colors">
+                      <BrainCircuit className="w-4 h-4" />
                     </div>
                   </div>
                   <div>
-                    <div className="text-4xl font-black text-white tracking-tight">
+                    <div className="text-3xl font-bold text-[#F3F4F6] tracking-tight font-mono">
                       {(metrics?.product?.notes ?? metrics?.content?.notes ?? 0) + (metrics?.product?.meetings ?? metrics?.content?.meetings ?? 0) + (metrics?.product?.tasks ?? metrics?.content?.tasks ?? 0)}
                     </div>
-                    <div className="text-xs text-amber-300 font-semibold mt-1.5 truncate">
+                    <div className="text-xs text-[#9CA0AB] font-medium mt-1.5 truncate">
                       {metrics?.product?.notes ?? metrics?.content?.notes ?? 0} notes • {metrics?.product?.meetings ?? metrics?.content?.meetings ?? 0} meetings • {metrics?.product?.tasks ?? metrics?.content?.tasks ?? 0} tasks
                     </div>
                   </div>
-                  {/* Magenta Wave */}
-                  <div className="pt-2">
-                    <svg className="w-full h-9 text-[#F59E0B]" fill="none" viewBox="0 0 100 24" stroke="currentColor" strokeWidth="2.5">
+                  <div className="pt-1">
+                    <svg className="w-full h-7 text-amber-400/80" fill="none" viewBox="0 0 100 24" stroke="currentColor" strokeWidth="1.75">
                       <path d="M0 14 Q30 8 60 18 T100 10" strokeLinecap="round" />
                     </svg>
                   </div>
@@ -1738,43 +1716,42 @@ export default function AdminDashboard() {
               </div>
 
               {/* Bento Row 2: Revenue Trend Area Chart + Recent Live Events + Quick Action Matrix */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Revenue Overview Chart (5 Cols) */}
-                <div className="lg:col-span-5 glass-panel p-6 rounded-[30px] border-white/10 space-y-5 flex flex-col justify-between">
+                <div className="lg:col-span-5 glass-panel p-6 rounded-2xl border-white/[0.07] space-y-5 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-purple-500/10 text-purple-400 rounded-2xl border border-purple-500/20">
-                        <TrendingUp className="w-5 h-5" />
+                      <div className="p-2 bg-[#1C1D22] text-[#F3F4F6] rounded-lg border border-white/[0.08]">
+                        <TrendingUp className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-white">MRR Growth Trajectory</h3>
-                        <p className="text-[11px] text-slate-400">Pro subscription renewals and new converts</p>
+                        <h3 className="text-sm font-semibold text-[#F3F4F6]">MRR Growth Trajectory</h3>
+                        <p className="text-[11px] text-[#9CA0AB]">Pro subscription renewals and new converts</p>
                       </div>
                     </div>
-                    <div className="glass-panel border-white/10 text-[11px] font-mono text-purple-300 px-3 py-1 rounded-xl">
-                      Last 30 Days
+                    <div className="bg-[#1C1D22] border border-white/[0.08] text-[11px] font-mono text-[#9CA0AB] px-2.5 py-1 rounded-lg">
+                      30d
                     </div>
                   </div>
 
                   {/* SVG Gradient Spline Chart */}
                   <div className="relative pt-6 pb-2">
-                    {/* Floating callout pin */}
-                    <div className="absolute top-2 left-[62%] -translate-x-1/2 glass-dropdown text-[10px] text-white px-3 py-1.5 rounded-xl flex flex-col items-center z-10 animate-bounce">
-                      <span className="text-slate-400 text-[9px] font-mono">Oct Peak</span>
-                      <span className="font-black text-pink-300 font-mono">${metrics?.revenue?.mrr ? metrics.revenue.mrr.toFixed(2) : "5.99"}</span>
+                    <div className="absolute top-1 left-[60%] -translate-x-1/2 bg-[#1C1D22] border border-white/10 text-[10px] text-[#F3F4F6] px-2.5 py-1 rounded-lg flex items-center gap-1.5 z-10 shadow-lg">
+                      <span className="text-[#9CA0AB] font-mono">Peak</span>
+                      <span className="font-semibold text-indigo-300 font-mono">${metrics?.revenue?.mrr ? metrics.revenue.mrr.toFixed(2) : "5.99"}</span>
                     </div>
 
                     <svg className="w-full h-40 overflow-visible" viewBox="0 0 300 100" preserveAspectRatio="none">
                       <defs>
                         <linearGradient id="sexyRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#EC4899" stopOpacity="0.45" />
-                          <stop offset="50%" stopColor="#7C3AED" stopOpacity="0.2" />
-                          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.0" />
+                          <stop offset="0%" stopColor="#6366F1" stopOpacity="0.28" />
+                          <stop offset="60%" stopColor="#6366F1" stopOpacity="0.08" />
+                          <stop offset="100%" stopColor="#6366F1" stopOpacity="0.0" />
                         </linearGradient>
                       </defs>
-                      <line x1="0" y1="20" x2="300" y2="20" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-                      <line x1="0" y1="55" x2="300" y2="55" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-                      <line x1="0" y1="85" x2="300" y2="85" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                      <line x1="0" y1="20" x2="300" y2="20" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
+                      <line x1="0" y1="55" x2="300" y2="55" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
+                      <line x1="0" y1="85" x2="300" y2="85" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" />
 
                       <path
                         d="M0 80 Q30 82 60 70 T120 72 T180 32 T240 65 T300 62 L300 95 L0 95 Z"
@@ -1783,14 +1760,14 @@ export default function AdminDashboard() {
                       <path
                         d="M0 80 Q30 82 60 70 T120 72 T180 32 T240 65 T300 62"
                         fill="none"
-                        stroke="#EC4899"
-                        strokeWidth="3.5"
+                        stroke="#6366F1"
+                        strokeWidth="2.25"
                         strokeLinecap="round"
                       />
-                      <circle cx="180" cy="32" r="6" fill="#FFFFFF" stroke="#A855F7" strokeWidth="4" className="animate-pulse" />
+                      <circle cx="180" cy="32" r="4.5" fill="#0A0A0C" stroke="#818CF8" strokeWidth="2.5" />
                     </svg>
 
-                    <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-2">
+                    <div className="flex justify-between text-[10px] text-[#666A75] font-mono mt-2">
                       <span>Oct 1</span>
                       <span>Oct 8</span>
                       <span>Oct 15</span>
@@ -1801,66 +1778,66 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Real-time Activity Feed (4 Cols) */}
-                <div className="lg:col-span-4 glass-panel p-6 rounded-[30px] border-white/10 space-y-4 flex flex-col justify-between">
+                <div className="lg:col-span-4 glass-panel p-6 rounded-2xl border-white/[0.07] space-y-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-xl bg-pink-500/10 text-pink-400">
+                    <div className="flex items-center gap-2.5">
+                      <div className="p-2 rounded-lg bg-[#1C1D22] border border-white/[0.08] text-[#F3F4F6]">
                         <Activity className="w-4 h-4" />
                       </div>
-                      <h3 className="text-sm font-bold text-white">Live Activity Stream</h3>
+                      <h3 className="text-sm font-semibold text-[#F3F4F6]">Activity Stream</h3>
                     </div>
                     <button
                       onClick={() => setActiveTab("audit-logs")}
-                      className="text-xs font-bold text-purple-400 hover:text-purple-300 transition-colors"
+                      className="text-xs font-medium text-[#9CA0AB] hover:text-white transition-colors"
                     >
                       Audit Trail →
                     </button>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {[
                       {
                         title: "User Authenticated",
                         desc: usersList[0]?.email || "alpha_member@mindora.ai",
                         time: "Just now",
                         icon: Users,
-                        badgeBg: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+                        badgeBg: "bg-[#1C1D22] text-indigo-400 border-white/[0.08]",
                       },
                       {
                         title: "AI Gateway Hot-Swap",
                         desc: "ModelFlare universal-2 ready",
                         time: "4m ago",
                         icon: BrainCircuit,
-                        badgeBg: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20",
+                        badgeBg: "bg-[#1C1D22] text-emerald-400 border-white/[0.08]",
                       },
                       {
                         title: "Pro Subscription Active",
                         desc: "Full unconstrained second brain",
                         time: "21m ago",
                         icon: CreditCard,
-                        badgeBg: "bg-pink-500/10 text-pink-400 border-pink-500/20",
+                        badgeBg: "bg-[#1C1D22] text-[#F3F4F6] border-white/[0.08]",
                       },
                       {
                         title: "AssemblyAI Diarization",
                         desc: "Speech-to-text pipeline verified",
                         time: "1h ago",
                         icon: Mic,
-                        badgeBg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+                        badgeBg: "bg-[#1C1D22] text-amber-400 border-white/[0.08]",
                       },
                     ].map((act, i) => {
                       const Icon = act.icon;
                       return (
-                        <div key={i} className="flex items-center justify-between text-xs p-2.5 rounded-2xl glass-panel-hover">
+                        <div key={i} className="flex items-center justify-between text-xs p-2.5 rounded-xl glass-panel-hover">
                           <div className="flex items-center gap-3">
-                            <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${act.badgeBg}`}>
+                            <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${act.badgeBg}`}>
                               <Icon className="w-4 h-4" />
                             </div>
                             <div>
-                              <div className="font-bold text-white leading-tight">{act.title}</div>
-                              <div className="text-[11px] text-slate-400 truncate max-w-[170px]">{act.desc}</div>
+                              <div className="font-medium text-[#F3F4F6] leading-tight">{act.title}</div>
+                              <div className="text-[11px] text-[#9CA0AB] truncate max-w-[170px]">{act.desc}</div>
                             </div>
                           </div>
-                          <span className="text-[10px] text-purple-400 font-mono shrink-0">{act.time}</span>
+                          <span className="text-[10px] text-[#666A75] font-mono shrink-0">{act.time}</span>
                         </div>
                       );
                     })}
@@ -1868,32 +1845,32 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Quick Action Matrix (3 Cols) */}
-                <div className="lg:col-span-3 glass-panel p-6 rounded-[30px] border-white/10 space-y-4 flex flex-col justify-between">
+                <div className="lg:col-span-3 glass-panel p-6 rounded-2xl border-white/[0.07] space-y-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-purple-400" />
+                    <h3 className="text-sm font-semibold text-[#F3F4F6] flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-indigo-400" />
                       Quick Controls
                     </h3>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     {[
-                      { label: "Purchases & RC", icon: CreditCard, tab: "subscriptions", color: "text-purple-400" },
-                      { label: "AI Gateways", icon: BrainCircuit, tab: "ai-providers", color: "text-pink-400" },
-                      { label: "User Access", icon: Users, tab: "users", color: "text-cyan-400" },
+                      { label: "Purchases & RC", icon: CreditCard, tab: "subscriptions", color: "text-[#9CA0AB]" },
+                      { label: "AI Gateways", icon: BrainCircuit, tab: "ai-providers", color: "text-indigo-400" },
+                      { label: "User Access", icon: Users, tab: "users", color: "text-[#9CA0AB]" },
                       { label: "Feature Flags", icon: Flag, tab: "feature-flags", color: "text-amber-400" },
                       { label: "Ad Network", icon: Radio, tab: "ads", color: "text-emerald-400" },
-                      { label: "Push Broadcast", icon: Send, tab: "announcements", color: "text-indigo-400" },
+                      { label: "Push Broadcast", icon: Send, tab: "announcements", color: "text-[#9CA0AB]" },
                     ].map((btn, i) => {
                       const Icon = btn.icon;
                       return (
                         <button
                           key={i}
                           onClick={() => setActiveTab(btn.tab as Tab)}
-                          className="p-3.5 rounded-2xl glass-panel glass-panel-hover flex flex-col items-center justify-center text-center gap-2 transition-all group"
+                          className="p-3.5 rounded-xl bg-[#17181C]/70 hover:bg-[#1C1D22] border border-white/[0.06] hover:border-white/[0.12] flex flex-col items-center justify-center text-center gap-2 transition-colors group"
                         >
-                          <Icon className={`w-5 h-5 ${btn.color} group-hover:scale-110 transition-transform`} />
-                          <span className="text-[11px] font-bold text-slate-200 group-hover:text-white">
+                          <Icon className={`w-4 h-4 ${btn.color} group-hover:text-white transition-colors`} />
+                          <span className="text-[11px] font-medium text-[#9CA0AB] group-hover:text-[#F3F4F6]">
                             {btn.label}
                           </span>
                         </button>

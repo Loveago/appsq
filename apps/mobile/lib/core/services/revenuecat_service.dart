@@ -17,21 +17,21 @@ class RevenueCatService {
   Map<String, dynamic>? get remoteConfig => _remoteConfig;
   Offerings? get offerings => _offerings;
 
-  bool get _isTesting => Platform.environment.containsKey('FLUTTER_TEST');
+  bool get _isTesting => !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
 
   /// Initialize RevenueCat SDK dynamically using server-supplied credentials
   Future<void> initialize({String? appUserId}) async {
     if (_isInitialized) return;
 
-    if (_isTesting) {
+    if (kIsWeb || _isTesting) {
       _isInitialized = true;
-      debugPrint('[RevenueCatService] Test mode detected; skipping native SDK configure.');
+      debugPrint('[RevenueCatService] Web/Test mode detected; skipping native SDK configure.');
       return;
     }
 
     try {
       // 1. Fetch public configuration dynamically from backend PostgreSQL
-      final platform = Platform.isIOS ? 'ios' : 'android';
+      final platform = !kIsWeb && Platform.isIOS ? 'ios' : 'android';
       _remoteConfig = await ApiClient.instance.getSubscriptionPublicConfig(platform: platform);
 
       final apiKey = _remoteConfig?['apiKey']?.toString() ?? '';
