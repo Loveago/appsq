@@ -769,24 +769,63 @@ class ApiClient {
       }
     }
 
-    // Local heuristic fallback
+    // Local smart heuristic fallback
     final extracted = _fallbackExtract(content);
-    final fallbackTasks = (extracted['tasks'] as List<dynamic>?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ?? <Map<String, dynamic>>[];
+    final fallbackTasks = (extracted['tasks'] as List<dynamic>?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        <Map<String, dynamic>>[];
     final lower = content.toLowerCase();
-    final isRecipe = lower.contains('ingredient') || lower.contains('recipe') || lower.contains('cook') || lower.contains('bake') || lower.contains('dough') || lower.contains('banku') || lower.contains('cup') || lower.contains('tbsp');
-    final lines = content.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+    final isRecipe = lower.contains('ingredient') ||
+        lower.contains('recipe') ||
+        lower.contains('cook') ||
+        lower.contains('bake') ||
+        lower.contains('dough') ||
+        lower.contains('banku') ||
+        RegExp(r'\b\d+\s*(cups?|tbsp|tsp|oz|grams?|g|kg|ml|lbs?)\b',
+                caseSensitive: false)
+            .hasMatch(content);
+    final lines = content
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
 
     final prepTasks = <Map<String, dynamic>>[];
     final cookingTasks = <Map<String, dynamic>>[];
     final shoppingListItems = <String>[];
+    final ingredients = <Map<String, dynamic>>[];
+
+    final ingredientRegex = RegExp(
+      r'^[-•*]?\s*(\d+(?:[./]\d+)?\s*(?:cups?|tbsp|tsp|oz|grams?|g|kg|ml|l|lbs?|cloves?|pieces?|slices?|pinch|cans?))\s+(?:of\s+)?(.+)$',
+      caseSensitive: false,
+    );
+    if (isRecipe) {
+      for (final line in lines) {
+        final match = ingredientRegex.firstMatch(line);
+        if (match != null) {
+          final qty = match.group(1)!.trim();
+          final name = match.group(2)!.trim();
+          ingredients.add({'name': name, 'quantity': qty});
+          shoppingListItems.add('$qty $name');
+        }
+      }
+    }
 
     for (final task in fallbackTasks) {
       final tTitle = (task['title'] ?? '').toString();
       final tType = task['taskType']?.toString() ?? '';
       if (tType == 'PURCHASE' || task['category'] == 'Shopping') {
-        shoppingListItems.add(tTitle);
+        if (!shoppingListItems.contains(tTitle)) {
+          shoppingListItems.add(tTitle);
+        }
       } else if (isRecipe) {
-        if (tTitle.toLowerCase().contains('mix') || tTitle.toLowerCase().contains('prep') || tTitle.toLowerCase().contains('gather') || tTitle.toLowerCase().contains('measure')) {
+        if (tTitle.toLowerCase().contains('mix') ||
+            tTitle.toLowerCase().contains('prep') ||
+            tTitle.toLowerCase().contains('gather') ||
+            tTitle.toLowerCase().contains('measure') ||
+            tTitle.toLowerCase().contains('chop') ||
+            tTitle.toLowerCase().contains('wash')) {
           prepTasks.add({'instruction': tTitle, 'timeMinutes': 5});
         } else {
           cookingTasks.add({'instruction': tTitle, 'timeMinutes': 10});
@@ -795,28 +834,39 @@ class ApiClient {
     }
 
     return {
-      'documentType': isRecipe ? 'RECIPE' : (extracted['projects']?.firstOrNull?.toString().toUpperCase() ?? 'GENERAL_NOTE'),
-      'title': lines.isNotEmpty ? lines[0] : (extracted['suggestedTitle'] ?? 'Scanned Document'),
-      'summary': lines.take(3).join(' '),
-      'confidenceScore': 0.88,
+      'documentType': isRecipe
+          ? 'RECIPE'
+          : (extracted['projects']?.firstOrNull?.toString().toUpperCase() ??
+              'GENERAL_NOTE'),
+      'title': lines.isNotEmpty
+          ? lines[0]
+          : (extracted['suggestedTitle'] ?? 'Scanned Document'),
+      'summary': extracted['summary'] ?? lines.take(3).join(' '),
+      'confidenceScore': 0.9,
       'isRecipe': isRecipe,
       'servings': isRecipe ? '4' : null,
       'prepTimeMinutes': isRecipe ? 15 : null,
       'cookTimeMinutes': isRecipe ? 30 : null,
-      'ingredients': <Map<String, dynamic>>[],
+      'ingredients': ingredients,
       'shoppingListItems': shoppingListItems,
       'prepTasks': prepTasks,
       'cookingTasks': cookingTasks,
-      'detectedRecipes': isRecipe ? [
-        {
-          'recipeName': lines.isNotEmpty ? lines[0] : 'Recipe',
-          'ingredients': <dynamic>[],
-          'instructions': cookingTasks.map((c) => c['instruction']).toList(),
-        }
-      ] : <Map<String, dynamic>>[],
+      'detectedRecipes': isRecipe
+          ? [
+              {
+                'recipeName': lines.isNotEmpty ? lines[0] : 'Recipe',
+                'ingredients': ingredients,
+                'instructions':
+                    cookingTasks.map((c) => c['instruction']).toList(),
+              }
+            ]
+          : <Map<String, dynamic>>[],
       'actionableTasks': fallbackTasks,
       'uncertainItems': <Map<String, dynamic>>[],
-      'metadata': <String, dynamic>{},
+      'metadata': <String, dynamic>{
+        'people': extracted['people'] ?? <String>[],
+        'deadlines': extracted['deadlines'] ?? <String>[],
+      },
     };
   }
 
@@ -1406,80 +1456,285 @@ class ApiClient {
 
   Map<String, dynamic> _fallbackExtract(String content, {bool isPro = false}) {
     final tasks = <Map<String, dynamic>>[];
-    final lines = content.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+    final people = <String>{};
+    final deadlines = <String>{};
+    final lines = content
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
     final cLower = content.toLowerCase();
 
     // Infer category
     String category = 'General';
-    if (cLower.contains('banku') || cLower.contains('recipe') || cLower.contains('cook') || cLower.contains('bake') || cLower.contains('dough') || cLower.contains('ingredient')) {
+    if (cLower.contains('banku') ||
+        cLower.contains('recipe') ||
+        cLower.contains('cook') ||
+        cLower.contains('bake') ||
+        cLower.contains('dough') ||
+        cLower.contains('ingredient')) {
       category = 'Cooking';
-    } else if (cLower.contains('buy') || cLower.contains('grocery') || cLower.contains('store')) {
+    } else if (cLower.contains('buy') ||
+        cLower.contains('grocery') ||
+        cLower.contains('store') ||
+        cLower.contains('order') ||
+        cLower.contains('purchase')) {
       category = 'Shopping';
-    } else if (cLower.contains('install') || cLower.contains('server') || cLower.contains('docker') || cLower.contains('code')) {
+    } else if (cLower.contains('install') ||
+        cLower.contains('server') ||
+        cLower.contains('docker') ||
+        cLower.contains('code') ||
+        cLower.contains('deploy') ||
+        cLower.contains('api') ||
+        cLower.contains('bug')) {
       category = 'Technical';
-    } else if (cLower.contains('exam') || cLower.contains('lecture') || cLower.contains('study')) {
+    } else if (cLower.contains('exam') ||
+        cLower.contains('lecture') ||
+        cLower.contains('study') ||
+        cLower.contains('assignment') ||
+        cLower.contains('research')) {
       category = 'Study';
-    } else if (cLower.contains('website') || cLower.contains('client') || cLower.contains('stripe')) {
+    } else if (cLower.contains('website') ||
+        cLower.contains('client') ||
+        cLower.contains('stripe') ||
+        cLower.contains('meeting') ||
+        cLower.contains('budget') ||
+        cLower.contains('sprint') ||
+        cLower.contains('review')) {
       category = 'Work';
     }
 
-    int stepNum = 1;
+    // Expand paragraphs into individual sentences/clauses while keeping bulleted lines intact
+    final candidateSegments = <String>[];
+    final bulletPrefix = RegExp(r'^(\d+[.)]|\*|-|•|\[[ xX]?\])\s+');
     for (final line in lines) {
-      final tLower = line.toLowerCase();
-      final isBulletOrNum = RegExp(r'^(\d+[.)]|\*|-|•|\[[ xX]?\])\s+').hasMatch(line);
-      final cleanLine = line.replaceFirst(RegExp(r'^(\d+[.)]|\*|-|•|\[[ xX]?\])\s+'), '').trim();
+      if (bulletPrefix.hasMatch(line)) {
+        candidateSegments.add(line);
+      } else {
+        final sentences = line
+            .split(RegExp(r'(?<=[.!?])\s+|;\s+'))
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty);
+        for (final sentence in sentences) {
+          // Split compound "need to X, Y, and Z" or "X, and Y" clauses when they start with action verbs
+          final clauses = sentence.split(RegExp(r'(?:,\s+and\s+|,\s+|\s+and\s+)(?=(?:buy|email|call|send|schedule|review|check|submit|write|update|fix|deploy|prepare|book|pay|order|pick\s+up|follow\s+up)\b)', caseSensitive: false));
+          candidateSegments.addAll(
+            clauses.map((c) => c.trim()).where((c) => c.isNotEmpty),
+          );
+        }
+      }
+    }
 
-      final hasActionVerb = RegExp(r'^(mix|stir|cook|knead|add|boil|pour|heat|combine|wash|cut|slice|prepare|gather|install|run|configure|setup|deploy|review|check|submit|send|call|email|write|update|verify|ensure|create|buy|order|purchase)\b', caseSensitive: false).hasMatch(cleanLine);
-      final hasExplicitMarker = tLower.contains('need to') || tLower.contains('must') || tLower.contains('todo') || tLower.contains('step') || tLower.contains('action:');
+    final actionVerbRegex = RegExp(
+      r'^(mix|stir|cook|knead|add|boil|pour|heat|combine|wash|cut|slice|chop|prepare|gather|measure|install|run|configure|setup|deploy|review|check|submit|send|call|email|write|update|verify|ensure|create|buy|order|purchase|schedule|book|pay|fix|follow\s+up|pick\s+up|finish|complete|draft|share|invite|remind|clean|organize)\b',
+      caseSensitive: false,
+    );
+    final commitmentPrefixRegex = RegExp(
+      r"^(?:i\s+|we\s+|you\s+)?(need\s+to|have\s+to|must|should|remember\s+to|don’t\s+forget\s+to|don't\s+forget\s+to|make\s+sure\s+to|plan\s+to|todo:|action:|step\s*\d*[:.]?)\s+",
+      caseSensitive: false,
+    );
+    final deadlineRegex = RegExp(
+      r'\b(today|tonight|tomorrow|this\s+weekend|next\s+week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|by\s+\d{1,2}(?::\d{2})?\s*(?:am|pm)?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})\b',
+      caseSensitive: false,
+    );
+    final peopleRegex = RegExp(
+      r'(?:with|email|call|ask|ping|message|meet|for|@)\s+([A-Z][a-z]{1,20}(?:\s+[A-Z][a-z]{1,20})?)',
+    );
+    const stopWords = {
+      'Today',
+      'Tonight',
+      'Tomorrow',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+      'Next',
+      'This',
+      'The',
+    };
 
-      final cleanLower = cleanLine.toLowerCase();
-      if (isBulletOrNum || hasActionVerb || hasExplicitMarker) {
-        final isPurchase = cleanLower.startsWith('buy') || cleanLower.startsWith('order') || cleanLower.startsWith('purchase');
-        final isProcedural = !isPurchase && (isBulletOrNum || hasActionVerb || tLower.contains('step'));
+    int stepNum = 1;
+    final seenTitles = <String>{};
+
+    for (final segment in candidateSegments) {
+      // Skip already-completed markdown checkboxes: - [x] ...
+      if (RegExp(r'^[-*•]?\s*\[[xX]\]\s+').hasMatch(segment)) {
+        continue;
+      }
+
+      final isBulletOrNum = bulletPrefix.hasMatch(segment);
+      var cleanLine = segment.replaceFirst(bulletPrefix, '').trim();
+      cleanLine = cleanLine.replaceAll(RegExp(r'[.]+$'), '').trim();
+      if (cleanLine.isEmpty) continue;
+
+      final tLower = cleanLine.toLowerCase();
+      final hasCommitmentPrefix = commitmentPrefixRegex.hasMatch(cleanLine);
+      final normalizedTitle = cleanLine
+          .replaceFirst(commitmentPrefixRegex, '')
+          .trim();
+      final hasActionVerb = actionVerbRegex.hasMatch(normalizedTitle);
+      final hasInlineCommitment = tLower.contains('need to ') ||
+          tLower.contains('must ') ||
+          tLower.contains('should ') ||
+          tLower.contains('todo:') ||
+          tLower.contains('action:') ||
+          tLower.contains('follow up');
+
+      if (isBulletOrNum ||
+          hasCommitmentPrefix ||
+          hasActionVerb ||
+          hasInlineCommitment) {
+        final finalTitle = normalizedTitle.isNotEmpty
+            ? normalizedTitle[0].toUpperCase() + normalizedTitle.substring(1)
+            : cleanLine;
+        final dedupeKey = finalTitle.toLowerCase();
+        if (seenTitles.contains(dedupeKey) || finalTitle.length < 3) {
+          continue;
+        }
+        seenTitles.add(dedupeKey);
+
+        // Extract deadline
+        String? dueDate;
+        final dlMatch = deadlineRegex.firstMatch(cleanLine);
+        if (dlMatch != null) {
+          final rawDl = dlMatch.group(0)!.trim();
+          dueDate = rawDl[0].toUpperCase() + rawDl.substring(1);
+          deadlines.add(dueDate);
+        }
+
+        // Extract people
+        for (final pMatch in peopleRegex.allMatches(cleanLine)) {
+          final name = pMatch.group(1)?.trim();
+          if (name != null && name.isNotEmpty && !stopWords.contains(name)) {
+            people.add(name);
+          }
+        }
+
+        // Infer priority
+        String priority = isPro ? 'HIGH' : 'MEDIUM';
+        if (tLower.contains('urgent') ||
+            tLower.contains('asap') ||
+            tLower.contains('critical') ||
+            tLower.contains('immediately') ||
+            tLower.contains('today') ||
+            tLower.contains('tonight')) {
+          priority = 'HIGH';
+        } else if (tLower.contains('maybe') ||
+            tLower.contains('someday') ||
+            tLower.contains('eventually') ||
+            tLower.contains('optional')) {
+          priority = 'LOW';
+        }
+
+        final titleLower = finalTitle.toLowerCase();
+        final isPurchase = titleLower.startsWith('buy ') ||
+            titleLower.startsWith('order ') ||
+            titleLower.startsWith('purchase ') ||
+            titleLower.startsWith('pick up ');
+        final isFollowUp = titleLower.startsWith('follow up') ||
+            titleLower.startsWith('email ') ||
+            titleLower.startsWith('call ');
+        final isProcedural = !isPurchase &&
+            !isFollowUp &&
+            (isBulletOrNum || hasActionVerb || tLower.contains('step'));
 
         tasks.add({
-          'title': cleanLine.replaceFirst(RegExp(r'^(i need to|we need to|todo:|action:)\s+', caseSensitive: false), '').trim(),
-          'description': line != cleanLine ? line : null,
-          'priority': isPro ? 'HIGH' : 'MEDIUM',
-          'dueDate': tLower.contains('tomorrow') ? 'Tomorrow' : tLower.contains('today') ? 'Today' : null,
-          'category': category,
-          'taskType': isPurchase ? 'PURCHASE' : (isProcedural ? 'PROCEDURAL' : 'EXPLICIT'),
+          'title': finalTitle,
+          'description': segment != cleanLine ? segment : null,
+          'priority': priority,
+          'dueDate': dueDate,
+          'category': isPurchase ? 'Shopping' : category,
+          'taskType': isPurchase
+              ? 'PURCHASE'
+              : (isFollowUp
+                  ? 'FOLLOWUP'
+                  : (isProcedural ? 'PROCEDURAL' : 'EXPLICIT')),
           'stepNumber': isProcedural ? stepNum++ : null,
           'dependencies': <String>[],
           'quantity': null,
           'isPrerequisite': false,
           'isSuggestion': false,
-          'confidence': 0.88,
+          'confidence': 0.91,
         });
       }
     }
 
-    // If no actionable or procedural tasks were found, tasks remain empty to avoid hallucinations
-    final words = content.split(' ').where((w) => w.trim().isNotEmpty).toList();
-    final suggestedTitle = words.isEmpty ? 'Untitled Note' : '${words.take(3).join(' ')}...';
+    // Smart title from first meaningful line
+    String suggestedTitle = 'Untitled Note';
+    if (lines.isNotEmpty) {
+      final firstClean = lines.first.replaceFirst(bulletPrefix, '').trim();
+      final words =
+          firstClean.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+      suggestedTitle = words.length <= 6
+          ? firstClean
+          : '${words.take(6).join(' ')}...';
+    }
 
     return {
-      'people': <String>[],
-      'projects': [category != 'General' ? category : 'General'],
-      'deadlines': <String>[],
+      'people': people.toList(),
+      'projects': [category],
+      'deadlines': deadlines.toList(),
       'tasks': tasks,
       'relatedTopics': [category],
       'suggestedTitle': suggestedTitle,
-      'summary': lines.take(2).join(' '),
+      'summary': _fallbackSummarize(content),
     };
   }
 
   String _fallbackSummarize(String content) {
-    return 'Unable to generate AI summary — backend unreachable. Raw content preserved.';
+    final clean = content.trim();
+    if (clean.isEmpty) return 'Empty note.';
+    final sentences = clean
+        .split(RegExp(r'(?<=[.!?])\s+|\n+'))
+        .map((s) => s.trim())
+        .where((s) => s.length > 8)
+        .toList();
+    if (sentences.isEmpty) return clean;
+    if (sentences.length <= 2) return sentences.join(' ');
+
+    // Score sentences by signal (numbers, deadlines, commitment/action keywords)
+    final scored = <MapEntry<int, double>>[];
+    for (int i = 0; i < sentences.length; i++) {
+      final s = sentences[i].toLowerCase();
+      double score = i == 0 ? 1.5 : 0.5;
+      if (RegExp(r'\d+').hasMatch(s)) score += 1.0;
+      if (RegExp(r'\b(need to|must|deadline|tomorrow|today|decide|launch|ship|review|budget|buy)\b')
+          .hasMatch(s)) {
+        score += 1.2;
+      }
+      scored.add(MapEntry(i, score));
+    }
+    scored.sort((a, b) => b.value.compareTo(a.value));
+    final topIndices = scored.take(2).map((e) => e.key).toList()..sort();
+    return topIndices.map((idx) => sentences[idx]).join(' ');
   }
 
   Map<String, dynamic> _fallbackAskNotes(String query, List<NoteModel> notes) {
-    final q = query.toLowerCase();
-    final words = q.split(' ').where((w) => w.length > 2);
-    final matching = notes.where((n) {
-      final text = '${n.title} ${n.content}'.toLowerCase();
-      return text.contains(q) || words.any((w) => text.contains(w));
-    }).toList();
+    final q = query.toLowerCase().trim();
+    final words = q
+        .split(RegExp(r'\s+'))
+        .where((w) => w.length > 2)
+        .toSet()
+        .toList();
+
+    final scored = <MapEntry<NoteModel, int>>[];
+    for (final n in notes) {
+      final titleLower = n.title.toLowerCase();
+      final bodyLower = n.content.toLowerCase();
+      int score = 0;
+      if (titleLower.contains(q)) score += 6;
+      if (bodyLower.contains(q)) score += 4;
+      for (final w in words) {
+        if (titleLower.contains(w)) score += 3;
+        if (bodyLower.contains(w)) score += 1;
+      }
+      if (score > 0) scored.add(MapEntry(n, score));
+    }
+    scored.sort((a, b) => b.value.compareTo(a.value));
+    final matching = scored.map((e) => e.key).toList();
 
     if (matching.isEmpty) {
       return {
@@ -1489,11 +1744,13 @@ class ApiClient {
       };
     }
 
-    final citedIds = matching.map((n) => n.id).toList();
-    final buffer = StringBuffer('Synthesized from your Second Brain:\n\n');
+    final citedIds = matching.take(5).map((n) => n.id).toList();
+    final buffer = StringBuffer('Found in your notes:\n\n');
     for (final note in matching.take(3)) {
-      final snippet = note.content.length > 130 ? '${note.content.substring(0, 130)}...' : note.content;
-      buffer.writeln('• In "${note.title}": $snippet\n');
+      final snippet = note.content.length > 140
+          ? '${note.content.substring(0, 140)}...'
+          : note.content;
+      buffer.writeln('• **${note.title}**: $snippet\n');
     }
 
     return {

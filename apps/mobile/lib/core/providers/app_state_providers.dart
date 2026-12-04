@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/note_model.dart';
 import '../models/task_model.dart';
 import '../models/project_model.dart';
@@ -662,5 +664,50 @@ class RemindersNotifier extends StateNotifier<List<ReminderModel>> {
 
 final remindersProvider = StateNotifierProvider<RemindersNotifier, List<ReminderModel>>((ref) {
   return RemindersNotifier();
+});
+
+/// Persisted [ThemeMode] state (`system`, `light`, `dark`) defaulting to `ThemeMode.system`.
+class ThemeModeNotifier extends StateNotifier<ThemeMode> {
+  static const String _prefsKey = 'vynotes_theme_mode';
+
+  ThemeModeNotifier() : super(ThemeMode.system) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_prefsKey);
+      if (raw == 'light') {
+        state = ThemeMode.light;
+      } else if (raw == 'dark') {
+        state = ThemeMode.dark;
+      } else if (raw == 'system') {
+        state = ThemeMode.system;
+      }
+    } catch (_) {
+      // Ignore storage errors (e.g. unmocked SharedPreferences in widget tests)
+    }
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    state = mode;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final serialized = switch (mode) {
+        ThemeMode.light => 'light',
+        ThemeMode.dark => 'dark',
+        ThemeMode.system => 'system',
+      };
+      await prefs.setString(_prefsKey, serialized);
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+}
+
+final themeModeProvider =
+    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+  return ThemeModeNotifier();
 });
 

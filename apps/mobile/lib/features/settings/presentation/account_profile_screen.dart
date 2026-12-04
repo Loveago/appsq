@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/storage/local_storage_service.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../main.dart';
 import '../../paywall/presentation/paywall_screen.dart';
 
@@ -46,30 +50,32 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
   Future<void> _editName() async {
     final currentName = _profileData?['fullName'] ?? ref.read(userProfileProvider).fullName;
     final controller = TextEditingController(text: currentName);
+    final colors = AppColors.of(context);
 
     final newName = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2E),
-        title: const Text('Update Full Name', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Update Full Name', style: TextStyle(color: colors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
         content: TextField(
           controller: controller,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: colors.textPrimary),
           decoration: InputDecoration(
             hintText: 'Enter your name',
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+            hintStyle: TextStyle(color: colors.textMuted),
             filled: true,
-            fillColor: Colors.black26,
+            fillColor: colors.surfaceElevated,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: colors.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            style: ElevatedButton.styleFrom(backgroundColor: colors.accent),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             child: const Text('Save', style: TextStyle(color: Colors.white)),
           ),
@@ -90,7 +96,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to update name: $e'), backgroundColor: Colors.red),
+            SnackBar(content: Text('Failed to update name: $e'), backgroundColor: colors.danger),
           );
         }
       }
@@ -100,24 +106,26 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
   Future<void> _changeEmail() async {
     final emailController = TextEditingController();
     final passController = TextEditingController();
+    final colors = AppColors.of(context);
 
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2E),
-        title: const Text('Change Email Address', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Change Email Address', style: TextStyle(color: colors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: emailController,
               keyboardType: TextInputType.emailAddress,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'New Email Address',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                hintStyle: TextStyle(color: colors.textMuted),
                 filled: true,
-                fillColor: Colors.black26,
+                fillColor: colors.surfaceElevated,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               ),
             ),
@@ -125,12 +133,12 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
             TextField(
               controller: passController,
               obscureText: true,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Current Password',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                hintStyle: TextStyle(color: colors.textMuted),
                 filled: true,
-                fillColor: Colors.black26,
+                fillColor: colors.surfaceElevated,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               ),
             ),
@@ -139,10 +147,10 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: colors.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            style: ElevatedButton.styleFrom(backgroundColor: colors.accent),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Update Email', style: TextStyle(color: Colors.white)),
           ),
@@ -166,7 +174,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
+            SnackBar(content: Text('Failed: $e'), backgroundColor: colors.danger),
           );
         }
       }
@@ -176,24 +184,26 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
   Future<void> _changePassword() async {
     final curPassController = TextEditingController();
     final newPassController = TextEditingController();
+    final colors = AppColors.of(context);
 
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E2E),
-        title: const Text('Change Password', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Change Password', style: TextStyle(color: colors.textPrimary, fontSize: 16, fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: curPassController,
               obscureText: true,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Current Password',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                hintStyle: TextStyle(color: colors.textMuted),
                 filled: true,
-                fillColor: Colors.black26,
+                fillColor: colors.surfaceElevated,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               ),
             ),
@@ -201,12 +211,12 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
             TextField(
               controller: newPassController,
               obscureText: true,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'New Password (min 8 characters)',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                hintStyle: TextStyle(color: colors.textMuted),
                 filled: true,
-                fillColor: Colors.black26,
+                fillColor: colors.surfaceElevated,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               ),
             ),
@@ -215,10 +225,10 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: colors.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+            style: ElevatedButton.styleFrom(backgroundColor: colors.accent),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Save Password', style: TextStyle(color: Colors.white)),
           ),
@@ -240,7 +250,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed: $e'), backgroundColor: Colors.red),
+            SnackBar(content: Text('Failed: $e'), backgroundColor: colors.danger),
           );
         }
       }
@@ -248,6 +258,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
   }
 
   Future<void> _startTrial() async {
+    final colors = AppColors.of(context);
     try {
       final res = await ApiClient.instance.startFreeTrial();
       if (res.containsKey('plan') || res.containsKey('limits')) {
@@ -262,38 +273,41 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not activate trial: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Could not activate trial: $e'), backgroundColor: colors.danger),
         );
       }
     }
   }
 
   Future<void> _deleteAccount() async {
+    HapticFeedback.mediumImpact();
     final passController = TextEditingController();
+    final colors = AppColors.of(context);
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF2A1515),
-        title: const Text('Delete Account', style: TextStyle(color: Colors.redAccent, fontSize: 16, fontWeight: FontWeight.w700)),
+        backgroundColor: colors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Delete Account', style: TextStyle(color: colors.danger, fontSize: 16, fontWeight: FontWeight.w700)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'This action is irreversible. All your notes, audio transcripts, meetings, and AI conversations will be permanently deleted.',
-              style: TextStyle(color: Colors.white70, fontSize: 13),
+            Text(
+              'This action is irreversible. All your notes, audio transcripts, meetings, and assistant conversations will be permanently deleted.',
+              style: TextStyle(color: colors.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: passController,
               obscureText: true,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: colors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Enter password to confirm',
-                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
+                hintStyle: TextStyle(color: colors.textMuted),
                 filled: true,
-                fillColor: Colors.black38,
+                fillColor: colors.surfaceElevated,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               ),
             ),
@@ -302,10 +316,10 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
+            child: Text('Cancel', style: TextStyle(color: colors.textSecondary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+            style: ElevatedButton.styleFrom(backgroundColor: colors.danger),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Permanently Delete', style: TextStyle(color: Colors.white)),
           ),
@@ -325,7 +339,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to delete account: $e'), backgroundColor: Colors.red),
+            SnackBar(content: Text('Failed to delete account: $e'), backgroundColor: colors.danger),
           );
         }
       }
@@ -334,7 +348,6 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final profile = ref.watch(userProfileProvider);
 
     final fullName = _profileData?['fullName'] ?? profile.fullName;
@@ -381,8 +394,9 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
     final scanUsed = safeInt(usage?['documentScans'], 0);
     final scanLimit = safeInt(limits?['documentScans'], isPro ? 500 : 10);
 
+    final colors = AppColors.of(context);
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -391,12 +405,12 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? const ShimmerListPlaceholder(itemCount: 4)
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
               physics: const BouncingScrollPhysics(),
@@ -405,10 +419,10 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : Colors.white,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                      color: colors.border,
                       width: 0.8,
                     ),
                   ),
@@ -419,9 +433,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                         height: 64,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                          ),
+                          gradient: AppColors.primaryGradient,
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -435,7 +447,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -443,7 +455,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                         email,
                         style: TextStyle(
                           fontSize: 12,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -452,21 +464,21 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                         children: [
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                              side: BorderSide(color: colors.border),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                            icon: const Icon(Icons.edit_outlined, size: 14, color: AppColors.primary),
-                            label: const Text('Edit Name', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                            icon: Icon(Icons.edit_outlined, size: 14, color: colors.accent),
+                            label: Text('Edit Name', style: TextStyle(fontSize: 12, color: colors.accent)),
                             onPressed: _editName,
                           ),
                           const SizedBox(width: 8),
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                              side: BorderSide(color: colors.border),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
-                            icon: const Icon(Icons.mail_outline_rounded, size: 14, color: AppColors.primary),
-                            label: const Text('Change Email', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                            icon: Icon(Icons.mail_outline_rounded, size: 14, color: colors.accent),
+                            label: Text('Change Email', style: TextStyle(fontSize: 12, color: colors.accent)),
                             onPressed: _changeEmail,
                           ),
                         ],
@@ -481,20 +493,13 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    gradient: isPro
-                        ? LinearGradient(
-                            colors: isDark
-                                ? [const Color(0xFF1E1735), const Color(0xFF281E48)]
-                                : [const Color(0xFFF3EEFD), const Color(0xFFFBF8FF)],
-                          )
-                        : null,
-                    color: isPro ? null : (isDark ? AppColors.darkSurface : Colors.white),
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: isPro
-                          ? const Color(0xFF8B5CF6).withValues(alpha: 0.4)
-                          : (isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
-                      width: 0.8,
+                          ? colors.accent.withValues(alpha: 0.4)
+                          : colors.border,
+                      width: isPro ? 1.2 : 0.8,
                     ),
                   ),
                   child: Column(
@@ -507,7 +512,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                             children: [
                               Icon(
                                 isPro ? Icons.workspace_premium_rounded : Icons.shield_outlined,
-                                color: isPro ? const Color(0xFF8B5CF6) : AppColors.primary,
+                                color: colors.accent,
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
@@ -520,49 +525,28 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                                  color: colors.textPrimary,
                                 ),
                               ),
                             ],
                           ),
                           if (isTrial)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: AppColors.amber.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
-                              ),
-                              child: Text(
-                                '$trialDays ${trialDays == 1 ? 'day' : 'days'} left',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.amber),
-                              ),
+                            EditorialBadge(
+                              label: '$trialDays ${trialDays == 1 ? 'day' : 'days'} left',
+                              color: colors.warning,
+                              compact: true,
                             )
                           else if (isPro && subDays > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.4)),
-                              ),
-                              child: Text(
-                                '$subDays ${subDays == 1 ? 'day' : 'days'} remaining',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF8B5CF6)),
-                              ),
+                            EditorialBadge(
+                              label: '$subDays ${subDays == 1 ? 'day' : 'days'} remaining',
+                              color: colors.accent,
+                              compact: true,
                             )
                           else if (isExpired)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: Colors.redAccent.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
-                              ),
-                              child: const Text(
-                                'Expired',
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.redAccent),
-                              ),
+                            EditorialBadge(
+                              label: 'Expired',
+                              color: colors.danger,
+                              compact: true,
                             ),
                         ],
                       ),
@@ -570,14 +554,14 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                       Text(
                         isPro
                             ? (expiresAtStr != null && expiresAtStr.length >= 10
-                                ? 'Active Pro subscription • Valid until ${expiresAtStr.substring(0, 10)}. Unlimited Second Brain intelligence.'
-                                : 'You have unlimited access to multi-modal second brain intelligence.')
+                                ? 'Active Pro subscription • Valid until ${expiresAtStr.substring(0, 10)}. Unlimited workspace features.'
+                                : 'You have unlimited access to all VyNotes Pro workspace features.')
                             : (isTrial
-                                ? 'Your 7-day full access trial is currently running. Upgrade anytime to keep unlimited intelligence.'
+                                ? 'Your 7-day full access trial is currently running. Upgrade anytime to keep unlimited access.'
                                 : (isExpired
                                     ? 'Your previous plan has expired. Upgrade anytime to restore Pro capabilities.'
-                                    : 'Experience unlimited AI models, fast OCR scanning, and extended audio recording.')),
-                        style: TextStyle(fontSize: 12, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary, height: 1.4),
+                                    : 'Experience unlimited voice & meeting notes, fast OCR scanning, and instant semantic search.')),
+                        style: TextStyle(fontSize: 12, color: colors.textSecondary, height: 1.4),
                       ),
                       const SizedBox(height: 14),
                       if (!isPro)
@@ -587,22 +571,22 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                               Expanded(
                                 child: OutlinedButton(
                                   style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: AppColors.primary),
+                                    side: BorderSide(color: colors.accent),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                   ),
                                   onPressed: _startTrial,
-                                  child: const Text('Start 7-Day Trial', style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w700)),
+                                  child: Text('Start 7-Day Trial', style: TextStyle(fontSize: 12, color: colors.accent, fontWeight: FontWeight.w700)),
                                 ),
                               ),
                             if (!isTrial) const SizedBox(width: 8),
                             Expanded(
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
+                                  backgroundColor: colors.accent,
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
                                 onPressed: () {
-                                  Navigator.push(context, MaterialPageRoute(builder: (ctx) => const PaywallScreen()));
+                                  Navigator.push(context, EditorialPageRoute(builder: (ctx) => const PaywallScreen()));
                                 },
                                 child: const Text('Upgrade Pro \$5.99', style: TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.w700)),
                               ),
@@ -624,7 +608,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.1,
-                      color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ),
@@ -632,42 +616,30 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : Colors.white,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                      color: colors.border,
                       width: 0.8,
                     ),
                   ),
                   child: Column(
                     children: [
-                      _buildUsageRow('AI Tokens Allowance', aiUsed, aiLimit, isDark),
-                      Divider(height: 24, color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
-                      _buildUsageRow('Voice Transcription (Minutes)', audioUsed, audioLimit, isDark),
-                      Divider(height: 24, color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
-                      _buildUsageRow('Document Scans & OCR', scanUsed, scanLimit, isDark),
-                      Divider(height: 24, color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                      _buildUsageRow('AI Tokens Allowance', aiUsed, aiLimit, colors),
+                      Divider(height: 24, color: colors.border),
+                      _buildUsageRow('Voice Transcription (Minutes)', audioUsed, audioLimit, colors),
+                      Divider(height: 24, color: colors.border),
+                      _buildUsageRow('Document Scans & OCR', scanUsed, scanLimit, colors),
+                      Divider(height: 24, color: colors.border),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Meeting Mode Intelligence', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: isPro ? AppColors.matrixEmerald.withValues(alpha: 0.15) : Colors.white10,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(isPro ? Icons.check_circle_outline_rounded : Icons.lock_outline_rounded, size: 12, color: isPro ? AppColors.matrixEmerald : Colors.white54),
-                                const SizedBox(width: 4),
-                                Text(
-                                  isPro ? 'Available' : 'Locked (Pro Only)',
-                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: isPro ? AppColors.matrixEmerald : Colors.white70),
-                                ),
-                              ],
-                            ),
+                          Text('Meeting Mode Notes', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: colors.textSecondary)),
+                          EditorialBadge(
+                            label: isPro ? 'Available' : 'Locked (Pro Only)',
+                            icon: isPro ? Icons.check_circle_outline_rounded : Icons.lock_outline_rounded,
+                            color: isPro ? colors.success : colors.textMuted,
+                            compact: true,
                           ),
                         ],
                       ),
@@ -686,33 +658,33 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.1,
-                      color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ),
 
                 Material(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                        color: colors.border,
                         width: 0.8,
                       ),
                     ),
                     child: Column(
                       children: [
                         ListTile(
-                          leading: const Icon(Icons.lock_reset_rounded, size: 20, color: AppColors.primary),
-                          title: Text('Change Password', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)),
+                          leading: Icon(Icons.lock_reset_rounded, size: 20, color: colors.accent),
+                          title: Text('Change Password', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary)),
                           onTap: _changePassword,
                         ),
-                        Divider(height: 1, color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                        Divider(height: 1, color: colors.border),
                         ListTile(
-                          leading: const Icon(Icons.logout_rounded, size: 20, color: AppColors.amber),
-                          title: Text('Sign Out', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)),
+                          leading: Icon(Icons.logout_rounded, size: 20, color: colors.warning),
+                          title: Text('Sign Out', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.textPrimary)),
                           onTap: () {
                             ApiClient.instance.setAuthToken('');
                             LocalStorageService.instance.clearAuthToken();
@@ -721,11 +693,11 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
                             Navigator.of(context).popUntil((route) => route.isFirst);
                           },
                         ),
-                        Divider(height: 1, color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                        Divider(height: 1, color: colors.border),
                         ListTile(
-                          leading: const Icon(Icons.delete_forever_rounded, size: 20, color: Colors.redAccent),
-                          title: const Text('Delete Account', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.redAccent)),
-                          subtitle: Text('Permanently erase account and all second brain data', style: TextStyle(fontSize: 11, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted)),
+                          leading: Icon(Icons.delete_forever_rounded, size: 20, color: colors.danger),
+                          title: Text('Delete Account', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: colors.danger)),
+                          subtitle: Text('Permanently erase account and all workspace data', style: TextStyle(fontSize: 11, color: colors.textMuted)),
                           onTap: _deleteAccount,
                         ),
                       ],
@@ -737,18 +709,18 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
     );
   }
 
-  Widget _buildUsageRow(String label, int used, int limit, bool isDark) {
+  Widget _buildUsageRow(String label, int used, int limit, AppColorPalette colors) {
     final pct = limit > 0 ? (used / limit).clamp(0.0, 1.0) : 0.0;
-    Color barColor = AppColors.primary;
+    Color barColor = colors.accent;
     String? warningBadge;
     if (pct >= 1.0) {
-      barColor = Colors.redAccent;
+      barColor = colors.danger;
       warningBadge = '100% (LIMIT)';
     } else if (pct >= 0.9) {
-      barColor = Colors.orangeAccent;
+      barColor = AppColors.terracotta;
       warningBadge = '90%';
     } else if (pct >= 0.75) {
-      barColor = Colors.amber;
+      barColor = colors.warning;
       warningBadge = '75%';
     }
 
@@ -760,24 +732,18 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
           children: [
             Row(
               children: [
-                Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)),
+                Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: colors.textSecondary)),
                 if (warningBadge != null) ...[
                   const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: barColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      warningBadge,
-                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: barColor),
-                    ),
+                  EditorialBadge(
+                    label: warningBadge,
+                    color: barColor,
+                    compact: true,
                   ),
                 ],
               ],
             ),
-            Text('$used / $limit', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)),
+            Text('$used / $limit', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: colors.textPrimary)),
           ],
         ),
         const SizedBox(height: 6),
@@ -786,7 +752,7 @@ class _AccountProfileScreenState extends ConsumerState<AccountProfileScreen> {
           child: LinearProgressIndicator(
             value: pct,
             minHeight: 5,
-            backgroundColor: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+            backgroundColor: colors.surfaceElevated,
             valueColor: AlwaysStoppedAnimation<Color>(barColor),
           ),
         ),

@@ -27,24 +27,24 @@ void main() {
     expect(find.text('Resume'), findsOneWidget);
 
     // Tap End & Synthesize
-    expect(find.text('End & Synthesize'), findsOneWidget);
-    await tester.tap(find.text('End & Synthesize'));
+    expect(find.text('End & Summarize'), findsOneWidget);
+    await tester.tap(find.text('End & Summarize'));
     await tester.pumpAndSettle();
 
     // Verify synthesis modal appears with decisions and action items
-    expect(find.textContaining('MEETING SYNTHESIS'), findsOneWidget);
+    expect(find.textContaining('MEETING SUMMARY'), findsOneWidget);
     expect(find.text('EXECUTIVE DECISIONS'), findsOneWidget);
-    expect(find.textContaining('SYNTHESIZED ACTION ITEMS'), findsOneWidget);
-    expect(find.text('Sync with Neural Brain'), findsOneWidget);
+    expect(find.textContaining('ACTION ITEMS'), findsOneWidget);
+    expect(find.text('Save to Workspace'), findsOneWidget);
 
     // Tap Sync button
-    await tester.ensureVisible(find.text('Sync with Neural Brain'));
+    await tester.ensureVisible(find.text('Save to Workspace'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sync with Neural Brain'));
+    await tester.tap(find.text('Save to Workspace'));
     await tester.pumpAndSettle();
 
     // Modal dismissed
-    expect(find.textContaining('MEETING SYNTHESIS'), findsNothing);
+    expect(find.textContaining('MEETING SUMMARY'), findsNothing);
   });
 
   testWidgets('MeetingModeScreen handles mobile screen bounds without overflow', (WidgetTester tester) async {
@@ -87,8 +87,8 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.text('End & Synthesize'), findsOneWidget);
-    await tester.tap(find.text('End & Synthesize'));
+    expect(find.text('End & Summarize'), findsOneWidget);
+    await tester.tap(find.text('End & Summarize'));
     await tester.pumpAndSettle();
 
     expect(stopped, isTrue);

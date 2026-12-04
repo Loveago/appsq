@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 
+/// Smooth entrance transition combining opacity, subtle vertical slide, and micro-scale.
+///
+/// Automatically bypasses animation when [MediaQuery.disableAnimationsOf] is true.
 class FadeSlideIn extends StatelessWidget {
   final Widget child;
   final Duration duration;
@@ -10,12 +13,16 @@ class FadeSlideIn extends StatelessWidget {
   const FadeSlideIn({
     super.key,
     required this.child,
-    this.duration = const Duration(milliseconds: 320),
+    this.duration = const Duration(milliseconds: 280),
     this.offset = const Offset(0, 0.035),
   });
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return child;
+    }
+
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
       duration: duration,
@@ -40,6 +47,9 @@ class FadeSlideIn extends StatelessWidget {
   }
 }
 
+/// Gentle, GPU-isolated breathing scale animation for active status indicators.
+///
+/// Wrapped in [RepaintBoundary] and respects [MediaQuery.disableAnimationsOf].
 class SubtlePulse extends StatefulWidget {
   final Widget child;
   final double minScale;
@@ -60,8 +70,12 @@ class SubtlePulse extends StatefulWidget {
 
 class _SubtlePulseState extends State<SubtlePulse>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _scaleAnimation;
+  late final AnimationController _controller;
+  late final Animation<double> _scaleAnimation;
+  bool _animationsDisabled = false;
+
+  bool get _isTestBinding =>
+      WidgetsBinding.instance.runtimeType.toString().contains('Test');
 
   @override
   void initState() {
@@ -73,12 +87,20 @@ class _SubtlePulseState extends State<SubtlePulse>
     ).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
     );
-    final isTesting =
-        WidgetsBinding.instance.runtimeType.toString().contains('Test');
-    if (!isTesting) {
-      _controller.repeat(reverse: true);
-    } else {
-      _controller.value = 1.0;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disabled = MediaQuery.disableAnimationsOf(context) || _isTestBinding;
+    if (disabled != _animationsDisabled || !_controller.isAnimating && !disabled) {
+      _animationsDisabled = disabled;
+      if (disabled) {
+        _controller.stop();
+        _controller.value = 1.0;
+      } else if (!_controller.isAnimating) {
+        _controller.repeat(reverse: true);
+      }
     }
   }
 
@@ -90,24 +112,34 @@ class _SubtlePulseState extends State<SubtlePulse>
 
   @override
   Widget build(BuildContext context) {
-    return ScaleTransition(
-      scale: _scaleAnimation,
-      child: widget.child,
+    if (_animationsDisabled) {
+      return widget.child;
+    }
+
+    return RepaintBoundary(
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: widget.child,
+      ),
     );
   }
 }
 
-/// Interactive tactile press-scale animation wrapper.
+/// Interactive tactile press-scale (`0.975`) and subtle opacity feedback wrapper.
+///
+/// Respects [MediaQuery.disableAnimationsOf] and supports optional haptic click.
 class PressableScale extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final double scaleFactor;
+  final bool enableHaptic;
 
   const PressableScale({
     super.key,
     required this.child,
     this.onTap,
     this.scaleFactor = 0.975,
+    this.enableHaptic = true,
   });
 
   @override
@@ -119,10 +151,14 @@ class _PressableScaleState extends State<PressableScale> {
 
   @override
   Widget build(BuildContext context) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: (_) {
-        if (widget.onTap != null) setState(() => _pressed = true);
+        if (widget.onTap != null && !disableAnimations) {
+          setState(() => _pressed = true);
+        }
       },
       onTapUp: (_) {
         if (_pressed) setState(() => _pressed = false);
@@ -133,15 +169,24 @@ class _PressableScaleState extends State<PressableScale> {
       onTap: widget.onTap == null
           ? null
           : () {
-              HapticFeedback.selectionClick();
+              if (widget.enableHaptic) {
+                HapticFeedback.selectionClick();
+              }
               widget.onTap!();
             },
-      child: AnimatedScale(
-        scale: _pressed ? widget.scaleFactor : 1.0,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOutCubic,
-        child: widget.child,
-      ),
+      child: disableAnimations
+          ? widget.child
+          : AnimatedScale(
+              scale: _pressed ? widget.scaleFactor : 1.0,
+              duration: const Duration(milliseconds: 120),
+              curve: Curves.easeOutCubic,
+              child: AnimatedOpacity(
+                opacity: _pressed ? 0.9 : 1.0,
+                duration: const Duration(milliseconds: 120),
+                curve: Curves.easeOutCubic,
+                child: widget.child,
+              ),
+            ),
     );
   }
 }
@@ -149,37 +194,41 @@ class _PressableScaleState extends State<PressableScale> {
 /// Restrained editorial top vignette wrapper (replaces heavy neon blobs).
 class AmbientBackgroundGlow extends StatelessWidget {
   final Widget child;
-  final Color topGlowColor;
-  final Color bottomGlowColor;
+  final Color? topGlowColor;
+  final Color? bottomGlowColor;
 
   const AmbientBackgroundGlow({
     super.key,
     required this.child,
-    this.topGlowColor = AppColors.primary,
-    this.bottomGlowColor = AppColors.phosphorCyan,
+    this.topGlowColor,
+    this.bottomGlowColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
+    final resolvedTopGlow = topGlowColor ?? colors.accent;
+
     return Stack(
       children: [
-        if (isDark)
+        if (colors.isDark)
           Positioned(
             top: -140,
             left: 0,
             right: 0,
             child: IgnorePointer(
-              child: Container(
-                height: 260,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment.topCenter,
-                    radius: 1.1,
-                    colors: [
-                      topGlowColor.withValues(alpha: 0.055),
-                      Colors.transparent,
-                    ],
+              child: RepaintBoundary(
+                child: Container(
+                  height: 260,
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment.topCenter,
+                      radius: 1.1,
+                      colors: [
+                        resolvedTopGlow.withValues(alpha: 0.055),
+                        Colors.transparent,
+                      ],
+                    ),
                   ),
                 ),
               ),

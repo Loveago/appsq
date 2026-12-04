@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
 import '../../../../core/models/note_model.dart';
 import '../../../../core/providers/app_state_providers.dart';
@@ -64,12 +66,11 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
   }
 
   void _confirmDeleteNote(NoteModel note) {
+    final colors = AppColors.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.darkSurface
-            : Colors.white,
+        backgroundColor: colors.surface,
         title: const Text(
           'Delete Note?',
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -80,14 +81,14 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text(
+            child: Text(
               'Cancel',
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: colors.textSecondary),
             ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
+              backgroundColor: colors.danger,
               foregroundColor: Colors.white,
             ),
             onPressed: () {
@@ -105,12 +106,12 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final allNotes = ref.watch(notesProvider);
     final filteredNotes = _filterNotes(allNotes);
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -119,20 +120,17 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceSubtle : Colors.white,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isDark
-                          ? AppColors.darkBorderHighlight
-                          : AppColors.surfaceBorder,
+                      color: colors.borderHighlight,
                       width: 0.8,
                     ),
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 14,
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 onPressed: widget.onBack,
@@ -144,19 +142,15 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceElevated
-                    : AppColors.surfaceSubtle,
+                color: colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(
-                  color: isDark
-                      ? AppColors.darkBorderHighlight
-                      : AppColors.surfaceBorder,
+                  color: colors.borderHighlight,
                 ),
               ),
               child: Icon(
                 Icons.description_rounded,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
                 size: 15,
               ),
             ),
@@ -170,16 +164,15 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 Text(
-                  '${allNotes.length} total • RAG Synced',
+                  '${allNotes.length} total • Synced',
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
               ],
@@ -191,13 +184,13 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const NoteEditorScreen(
+                EditorialPageRoute(
+                  builder: (context) => NoteEditorScreen(
                     noteId: 'new',
                     initialTitle: 'Untitled Note',
                     initialContent: '',
                     tag: 'NEW',
-                    tagColor: AppColors.primary,
+                    tagColor: colors.accent,
                   ),
                 ),
               );
@@ -205,12 +198,12 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
             icon: Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
                 borderRadius: BorderRadius.circular(9),
               ),
               child: Icon(
                 Icons.add_rounded,
-                color: isDark ? AppColors.darkBackground : Colors.white,
+                color: colors.background,
                 size: 16,
               ),
             ),
@@ -227,12 +220,10 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 13),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isDark
-                      ? AppColors.darkBorder
-                      : AppColors.surfaceBorder,
+                  color: colors.border,
                   width: 1,
                 ),
               ),
@@ -241,9 +232,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                   Icon(
                     Icons.search_rounded,
                     size: 16,
-                    color: isDark
-                        ? AppColors.darkTextMuted
-                        : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -251,17 +240,13 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                       controller: _searchController,
                       style: TextStyle(
                         fontSize: 13,
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Search indexed notes by content or concept...',
+                        hintText: 'Search notes by content or concept...',
                         hintStyle: TextStyle(
                           fontSize: 13,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                         border: InputBorder.none,
                       ),
@@ -289,10 +274,10 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
               children: [
-                _buildCategoryPill(0, 'All Notes', isDark),
-                _buildCategoryPill(1, '🎙️ Meetings', isDark),
-                _buildCategoryPill(2, '💡 Ideas', isDark),
-                _buildCategoryPill(3, '⚙️ Architecture', isDark),
+                _buildCategoryPill(0, 'All Notes', colors),
+                _buildCategoryPill(1, '🎙️ Meetings', colors),
+                _buildCategoryPill(2, '💡 Ideas', colors),
+                _buildCategoryPill(3, '⚙️ Architecture', colors),
               ],
             ),
           ),
@@ -304,9 +289,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                     child: Text(
                       'No notes found',
                       style: TextStyle(
-                        color: isDark
-                            ? AppColors.darkTextMuted
-                            : AppColors.textMuted,
+                        color: colors.textMuted,
                         fontSize: 13,
                       ),
                     ),
@@ -325,7 +308,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                         );
                       }
                       final note = filteredNotes[index];
-                      return _buildNoteCard(note, isDark, index);
+                      return _buildNoteCard(note, colors, index);
                     },
                   ),
           ),
@@ -334,23 +317,25 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
     );
   }
 
-  Widget _buildCategoryPill(int index, String label, bool isDark) {
+  Widget _buildCategoryPill(int index, String label, AppColorPalette colors) {
     final isSelected = _selectedCategoryIndex == index;
     return GestureDetector(
-      onTap: () => setState(() => _selectedCategoryIndex = index),
+      onTap: () {
+        if (_selectedCategoryIndex != index) {
+          HapticFeedback.selectionClick();
+          setState(() => _selectedCategoryIndex = index);
+        }
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-              : (isDark ? AppColors.darkSurface : Colors.white),
+          color: isSelected ? colors.textPrimary : colors.surface,
           borderRadius: BorderRadius.circular(9),
           border: Border.all(
-            color: isSelected
-                ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-                : (isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+            color: isSelected ? colors.textPrimary : colors.border,
             width: 1,
           ),
         ),
@@ -359,49 +344,43 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected
-                ? (isDark ? AppColors.darkBackground : Colors.white)
-                : (isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary),
+            color: isSelected ? colors.background : colors.textSecondary,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildNoteCard(NoteModel note, bool isDark, int index) {
+  Widget _buildNoteCard(NoteModel note, AppColorPalette colors, int index) {
     final tagColor = note.tagColor;
 
     return FadeSlideIn(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => NoteEditorScreen(
-                  noteId: note.id,
-                  initialTitle: note.title,
-                  initialContent: note.content,
-                  tag: note.tag,
-                  tagColor: tagColor,
-                  initialImagePaths: note.imagePaths,
-                  initialAudioPath: note.audioPath,
-                ),
+      child: PressableScale(
+        onTap: () {
+          Navigator.push(
+            context,
+            EditorialPageRoute(
+              builder: (context) => NoteEditorScreen(
+                noteId: note.id,
+                initialTitle: note.title,
+                initialContent: note.content,
+                tag: note.tag,
+                tagColor: tagColor,
+                initialImagePaths: note.imagePaths,
+                initialAudioPath: note.audioPath,
               ),
-            );
-          },
+            ),
+          );
+        },
+        child: GestureDetector(
           onLongPress: () => _confirmDeleteNote(note),
-          borderRadius: BorderRadius.circular(14),
           child: Container(
             padding: const EdgeInsets.all(15),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 1,
               ),
             ),
@@ -411,15 +390,9 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                 Container(
                   padding: const EdgeInsets.all(9),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.darkSurfaceElevated
-                        : AppColors.surfaceSubtle,
+                    color: colors.surfaceElevated,
                     borderRadius: BorderRadius.circular(9),
-                    border: Border.all(
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
-                    ),
+                    border: Border.all(color: colors.border),
                   ),
                   child: Icon(note.icon, color: tagColor, size: 16),
                 ),
@@ -457,9 +430,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                                 vertical: 1.5,
                               ),
                               decoration: BoxDecoration(
-                                color: isDark
-                                    ? AppColors.darkSurfaceSubtle
-                                    : AppColors.surfaceSubtle,
+                                color: colors.surfaceElevated,
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Row(
@@ -468,9 +439,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                                   Icon(
                                     Icons.image_outlined,
                                     size: 10,
-                                    color: isDark
-                                        ? AppColors.darkTextMuted
-                                        : AppColors.textMuted,
+                                    color: colors.textMuted,
                                   ),
                                   const SizedBox(width: 3),
                                   Text(
@@ -478,9 +447,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                                     style: TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w700,
-                                      color: isDark
-                                          ? AppColors.darkTextMuted
-                                          : AppColors.textMuted,
+                                      color: colors.textMuted,
                                     ),
                                   ),
                                 ],
@@ -496,25 +463,24 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                                 vertical: 1.5,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.electricViolet
-                                    .withValues(alpha: 0.15),
+                                color: colors.accentMuted,
                                 borderRadius: BorderRadius.circular(5),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     Icons.mic_rounded,
                                     size: 10,
-                                    color: AppColors.electricViolet,
+                                    color: colors.accent,
                                   ),
-                                  SizedBox(width: 3),
+                                  const SizedBox(width: 3),
                                   Text(
                                     'VOICE',
                                     style: TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.electricViolet,
+                                      color: colors.accent,
                                     ),
                                   ),
                                 ],
@@ -527,23 +493,41 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
-                              color: isDark
-                                  ? AppColors.darkTextMuted
-                                  : AppColors.textMuted,
+                              color: colors.textMuted,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        note.title,
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                      Hero(
+                        tag: 'note_title_${note.id}',
+                        flightShuttleBuilder: (
+                          flightContext,
+                          animation,
+                          flightDirection,
+                          fromHeroContext,
+                          toHeroContext,
+                        ) {
+                          return Material(
+                            type: MaterialType.transparency,
+                            child: DefaultTextStyle.merge(
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              child: toHeroContext.widget,
+                            ),
+                          );
+                        },
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: Text(
+                            note.title,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                              color: colors.textPrimary,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -554,9 +538,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.4,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.textSecondary,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ],
@@ -567,28 +549,28 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                   icon: Icon(
                     Icons.more_vert_rounded,
                     size: 18,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                   onSelected: (val) {
                     if (val == 'delete') {
                       _confirmDeleteNote(note);
                     }
                   },
-                  itemBuilder: (ctx) => const [
+                  itemBuilder: (ctx) => [
                     PopupMenuItem(
                       value: 'delete',
                       child: Row(
                         children: [
                           Icon(
                             Icons.delete_outline_rounded,
-                            color: AppColors.error,
+                            color: colors.danger,
                             size: 18,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
                             'Delete Note',
                             style: TextStyle(
-                              color: AppColors.error,
+                              color: colors.danger,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),

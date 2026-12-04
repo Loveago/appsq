@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mindora_mobile/core/models/note_model.dart';
 import 'package:mindora_mobile/core/providers/app_state_providers.dart';
 import 'package:mindora_mobile/core/services/cloud_sync_service.dart';
@@ -8,6 +9,7 @@ import 'package:mindora_mobile/features/settings/presentation/cloud_sync_screen.
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
 
   group('CloudSyncService Local Export & Integrity Tests', () {
     test('exportNotesToJson serializes local text notes faithfully', () {

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/models/note_model.dart';
 import '../../../../core/models/smart_list_model.dart';
 import '../../../../core/providers/app_state_providers.dart';
@@ -172,7 +174,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
         date: 'Just now',
         category: _isRecipe ? 'Cooking' : 'Ideas',
         tag: widget.imagePath != null ? 'SCAN' : 'NOTE',
-        tagColor: _isRecipe ? AppColors.amber : (widget.imagePath != null ? AppColors.matrixEmerald : AppColors.primary),
+        tagColor: _isRecipe ? AppColors.amber : (widget.imagePath != null ? AppColors.emerald : AppColors.primary),
         icon: _isRecipe ? Icons.restaurant_menu_rounded : (widget.imagePath != null ? Icons.document_scanner_rounded : Icons.auto_awesome_rounded),
         extractedTasks: selectedTasks,
         imagePaths: widget.imagePath != null ? [widget.imagePath!] : const [],
@@ -231,8 +233,8 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_isRecipe
-              ? 'Saved Recipe! Created shopping list & tasks in Second Brain.'
-              : 'Saved to Second Brain! ${selectedTasks.length} task(s) created.'),
+              ? 'Saved Recipe! Created shopping list & tasks.'
+              : 'Saved to workspace! ${selectedTasks.length} task(s) created.'),
           duration: const Duration(milliseconds: 2200),
         ),
       );
@@ -241,17 +243,17 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     return FadeSlideIn(
       child: Container(
         height: MediaQuery.of(context).size.height * 0.88,
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: colors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           border: Border.all(
-            color: isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
+            color: colors.borderHighlight,
             width: 0.8,
           ),
         ),
@@ -264,7 +266,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
+                    color: colors.borderHighlight,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -277,12 +279,12 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
+                      color: colors.accentMuted,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       _isRecipe ? Icons.restaurant_menu_rounded : Icons.document_scanner_rounded,
-                      color: AppColors.primary,
+                      color: colors.accent,
                       size: 16,
                     ),
                   ),
@@ -292,19 +294,19 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'SECOND BRAIN DOCUMENT INTELLIGENCE',
+                          'DOCUMENT EXTRACTION',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                         Text(
                           'Confidence: ${(_confidenceScore * 100).toInt()}% • Dynamic Classification',
                           style: TextStyle(
                             fontSize: 11,
-                            color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                            color: colors.textMuted,
                           ),
                         ),
                       ],
@@ -314,19 +316,20 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.12),
+                      color: colors.accentMuted,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                      border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
                         value: _availableDocTypes.contains(_documentType) ? _documentType : 'GENERAL_NOTE',
                         isDense: true,
-                        icon: const Icon(Icons.arrow_drop_down, size: 16, color: AppColors.primary),
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary),
-                        dropdownColor: isDark ? AppColors.darkSurface : Colors.white,
+                        icon: Icon(Icons.arrow_drop_down, size: 16, color: colors.accent),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.accent),
+                        dropdownColor: colors.surface,
                         onChanged: (val) {
                           if (val != null) {
+                            HapticFeedback.selectionClick();
                             setState(() {
                               _documentType = val;
                               _isRecipe = val == 'RECIPE' || val == 'COOKBOOK';
@@ -352,7 +355,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
               if (_summary.isNotEmpty) ...[
@@ -363,7 +366,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 ),
               ],
@@ -372,18 +375,9 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
               // Main Body Content
               Expanded(
                 child: _isLoading
-                    ? const Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircularProgressIndicator(color: AppColors.primary),
-                            SizedBox(height: 14),
-                            Text(
-                              'Analyzing handwriting, recipe structures & commitments...',
-                              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                            ),
-                          ],
-                        ),
+                    ? const ShimmerListPlaceholder(
+                        itemCount: 3,
+                        padding: EdgeInsets.symmetric(vertical: 8),
                       )
                     : SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
@@ -392,23 +386,23 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                           children: [
                             // Cookbook multi-recipe selector if present
                             if (_detectedRecipes.length > 1) ...[
-                              _buildCookbookSelector(isDark),
+                              _buildCookbookSelector(colors),
                               const SizedBox(height: 14),
                             ],
 
                             // Uncertain Items Review Card (Flagged low-confidence handwriting)
                             if (_uncertainItems.isNotEmpty) ...[
-                              _buildUncertainItemsCard(isDark),
+                              _buildUncertainItemsCard(colors),
                               const SizedBox(height: 14),
                             ],
 
                             // Dedicated Recipe View vs General Task View
                             if (_isRecipe) ...[
-                              _buildRecipeTabs(isDark),
+                              _buildRecipeTabs(colors),
                               const SizedBox(height: 14),
-                              _buildRecipeTabContent(isDark),
+                              _buildRecipeTabContent(colors),
                             ] else ...[
-                              _buildActionableTasksCard(isDark),
+                              _buildActionableTasksCard(colors),
                             ],
                           ],
                         ),
@@ -423,7 +417,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _commitToSecondBrain,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: colors.accent,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -431,8 +425,8 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   ),
                   child: Text(
                     _isRecipe
-                        ? 'Save Recipe & Generate Smart Shopping List'
-                        : 'Commit (${_actionableTasks.where((t) => _checkedTasks.isNotEmpty && _checkedTasks[_actionableTasks.indexOf(t)]).length}) Tasks to Second Brain',
+                        ? 'Save Recipe & Shopping List'
+                        : 'Save (${_actionableTasks.where((t) => _checkedTasks.isNotEmpty && _checkedTasks[_actionableTasks.indexOf(t)]).length}) Tasks to Workspace',
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -444,24 +438,24 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
     );
   }
 
-  Widget _buildCookbookSelector(bool isDark) {
+  Widget _buildCookbookSelector(AppColorPalette colors) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.amber.withValues(alpha: 0.1),
+        color: colors.warning.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.amber.withValues(alpha: 0.3)),
+        border: Border.all(color: colors.warning.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.menu_book_rounded, color: AppColors.amber, size: 16),
+              Icon(Icons.menu_book_rounded, color: colors.warning, size: 16),
               const SizedBox(width: 8),
               Text(
                 'COOKBOOK DETECTED (${_detectedRecipes.length} RECIPES)',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.amber),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: colors.warning),
               ),
             ],
           ),
@@ -480,13 +474,16 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                 label: Text(r['title']?.toString() ?? 'Recipe ${i + 1}'),
                 selected: isSel,
                 onSelected: (val) {
-                  if (val) setState(() => _selectedRecipeIndex = i);
+                  if (val) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selectedRecipeIndex = i);
+                  }
                 },
-                selectedColor: AppColors.primary,
+                selectedColor: colors.accent,
                 labelStyle: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: isSel ? Colors.white : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
+                  color: isSel ? Colors.white : colors.textPrimary,
                 ),
               );
             }),
@@ -496,24 +493,24 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
     );
   }
 
-  Widget _buildUncertainItemsCard(bool isDark) {
+  Widget _buildUncertainItemsCard(AppColorPalette colors) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.rose.withValues(alpha: 0.08),
+        color: colors.danger.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.rose.withValues(alpha: 0.3)),
+        border: Border.all(color: colors.danger.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: AppColors.rose, size: 16),
-              SizedBox(width: 8),
+              Icon(Icons.warning_amber_rounded, color: colors.danger, size: 16),
+              const SizedBox(width: 8),
               Text(
                 'UNCERTAIN HANDWRITING / ITEMS FLAGGED',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: AppColors.rose),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: colors.danger),
               ),
             ],
           ),
@@ -531,7 +528,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkSurfaceSubtle : Colors.white,
+                      color: colors.surfaceElevated,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -543,7 +540,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   Expanded(
                     child: Text(
                       'Best guess: ${unc['bestGuess']} (${unc['reason']})',
-                      style: TextStyle(fontSize: 11, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                      style: TextStyle(fontSize: 11, color: colors.textMuted),
                     ),
                   ),
                 ],
@@ -554,23 +551,23 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
     );
   }
 
-  Widget _buildRecipeTabs(bool isDark) {
+  Widget _buildRecipeTabs(AppColorPalette colors) {
     return Container(
       height: 38,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+        color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: AppColors.primary,
+          color: colors.accent,
           borderRadius: BorderRadius.circular(10),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
         labelColor: Colors.white,
-        unselectedLabelColor: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+        unselectedLabelColor: colors.textMuted,
         labelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
         tabs: [
           Tab(text: 'Ingredients (${_ingredients.length})'),
@@ -581,7 +578,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
     );
   }
 
-  Widget _buildRecipeTabContent(bool isDark) {
+  Widget _buildRecipeTabContent(AppColorPalette colors) {
     return AnimatedBuilder(
       animation: _tabController,
       builder: (context, _) {
@@ -596,12 +593,12 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   margin: const EdgeInsets.only(bottom: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                    color: colors.surfaceElevated,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.circle, size: 6, color: AppColors.amber),
+                      Icon(Icons.circle, size: 6, color: colors.warning),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -613,10 +610,10 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.emerald.withValues(alpha: 0.15),
+                            color: colors.success.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: const Text('Optional', style: TextStyle(fontSize: 9, color: AppColors.emerald)),
+                          child: Text('Optional', style: TextStyle(fontSize: 9, color: colors.success)),
                         ),
                     ],
                   ),
@@ -633,12 +630,12 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   margin: const EdgeInsets.only(bottom: 6),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                    color: colors.surfaceElevated,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.shopping_bag_outlined, size: 14, color: AppColors.primary),
+                      Icon(Icons.shopping_bag_outlined, size: 14, color: colors.accent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -657,17 +654,17 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (_prepTasks.isNotEmpty) ...[
-                const Text('PREPARATION PHASE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.electricViolet)),
+                Text('PREPARATION PHASE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: colors.accent)),
                 const SizedBox(height: 6),
                 for (final pt in _prepTasks)
-                  _buildRecipeStepItem(pt['stepNumber']?.toString() ?? '•', pt['instruction']?.toString() ?? '', 'Prep', isDark),
+                  _buildRecipeStepItem(pt['stepNumber']?.toString() ?? '•', pt['instruction']?.toString() ?? '', 'Prep', colors),
                 const SizedBox(height: 10),
               ],
               if (_cookingTasks.isNotEmpty) ...[
-                const Text('COOKING PHASE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.amber)),
+                Text('COOKING PHASE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: colors.warning)),
                 const SizedBox(height: 6),
                 for (final ct in _cookingTasks)
-                  _buildRecipeStepItem(ct['stepNumber']?.toString() ?? '•', ct['instruction']?.toString() ?? '', 'Cook', isDark),
+                  _buildRecipeStepItem(ct['stepNumber']?.toString() ?? '•', ct['instruction']?.toString() ?? '', 'Cook', colors),
               ],
             ],
           );
@@ -676,12 +673,13 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
     );
   }
 
-  Widget _buildRecipeStepItem(String num, String instruction, String phase, bool isDark) {
+  Widget _buildRecipeStepItem(String num, String instruction, String phase, AppColorPalette colors) {
+    final phaseColor = phase == 'Prep' ? colors.accent : colors.warning;
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+        color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -692,7 +690,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
             height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: phase == 'Prep' ? AppColors.electricViolet.withValues(alpha: 0.2) : AppColors.amber.withValues(alpha: 0.2),
+              color: phaseColor.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -700,7 +698,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
-                color: phase == 'Prep' ? AppColors.electricViolet : AppColors.amber,
+                color: phaseColor,
               ),
             ),
           ),
@@ -716,20 +714,20 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
     );
   }
 
-  Widget _buildActionableTasksCard(bool isDark) {
+  Widget _buildActionableTasksCard(AppColorPalette colors) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+        color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder, width: 0.8),
+        border: Border.all(color: colors.border, width: 0.8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.checklist_rounded, size: 16, color: AppColors.emerald),
+              Icon(Icons.checklist_rounded, size: 16, color: colors.success),
               const SizedBox(width: 8),
               Text(
                 'ACTIONABLE COMMITMENTS (${_actionableTasks.length} DETECTED)',
@@ -737,7 +735,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.0,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ],
@@ -748,6 +746,7 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
               padding: const EdgeInsets.only(bottom: 8),
               child: InkWell(
                 onTap: () {
+                  HapticFeedback.lightImpact();
                   setState(() {
                     _checkedTasks[i] = !_checkedTasks[i];
                   });
@@ -756,10 +755,14 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      _checkedTasks[i] ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                      size: 18,
-                      color: _checkedTasks[i] ? AppColors.emerald : (isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 160),
+                      child: Icon(
+                        _checkedTasks[i] ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                        key: ValueKey<bool>(_checkedTasks[i]),
+                        size: 18,
+                        color: _checkedTasks[i] ? colors.success : colors.textMuted,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -771,16 +774,14 @@ class _AiExtractSheetState extends ConsumerState<AiExtractSheet> with SingleTick
                             style: TextStyle(
                               fontSize: 13,
                               decoration: _checkedTasks[i] ? TextDecoration.lineThrough : null,
-                              color: _checkedTasks[i]
-                                  ? (isDark ? AppColors.darkTextMuted : AppColors.textMuted)
-                                  : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
+                              color: _checkedTasks[i] ? colors.textMuted : colors.textPrimary,
                               fontWeight: _checkedTasks[i] ? FontWeight.normal : FontWeight.w600,
                             ),
                           ),
                           if (_actionableTasks[i]['category'] != null)
                             Text(
                               'Category: ${_actionableTasks[i]['category']} • Explicit Commitment',
-                              style: TextStyle(fontSize: 10, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                              style: TextStyle(fontSize: 10, color: colors.textMuted),
                             ),
                         ],
                       ),

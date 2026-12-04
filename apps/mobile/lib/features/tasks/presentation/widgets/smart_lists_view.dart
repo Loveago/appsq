@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/app_state_providers.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 
 class SmartListsView extends ConsumerStatefulWidget {
   const SmartListsView({super.key});
@@ -70,21 +74,21 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final smartLists = ref.watch(smartListsProvider);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
       physics: const BouncingScrollPhysics(),
       children: [
-        // AI Natural Language List Creator Bar
+        // Natural Language List Creator Bar
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : Colors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+              color: colors.border,
               width: 0.8,
             ),
           ),
@@ -93,15 +97,15 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.primary),
+                  Icon(Icons.auto_awesome_outlined, size: 14, color: colors.accent),
                   const SizedBox(width: 6),
                   Text(
-                    'AI SMART LIST GENERATOR',
+                    'SMART LIST GENERATOR',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.8,
-                      color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ],
@@ -114,13 +118,13 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                       controller: _aiPromptController,
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                       decoration: InputDecoration(
                         hintText: 'e.g. "Create a shopping list for my new office"',
                         hintStyle: TextStyle(
                           fontSize: 12,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                         border: InputBorder.none,
                         isDense: true,
@@ -132,17 +136,13 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                   ElevatedButton(
                     onPressed: _isGenerating ? null : () => _triggerAiListGeneration(_aiPromptController.text),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.accent,
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       minimumSize: Size.zero,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     child: _isGenerating
-                        ? const SizedBox(
-                            width: 12,
-                            height: 12,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
+                        ? const SkeletonBox(width: 44, height: 12, borderRadius: 4)
                         : const Text(
                             'Generate',
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white),
@@ -156,7 +156,14 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
 
         const SizedBox(height: 16),
 
-        if (smartLists.isEmpty)
+        if (_isGenerating) ...[
+          const ShimmerListPlaceholder(
+            itemCount: 1,
+            padding: EdgeInsets.only(bottom: 14),
+          ),
+        ],
+
+        if (smartLists.isEmpty && !_isGenerating)
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
@@ -164,7 +171,7 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                 'No smart lists yet. Use the prompt above to generate your first checklist.',
                 style: TextStyle(
                   fontSize: 12,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
             ),
@@ -175,10 +182,10 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
           Container(
             margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
@@ -193,10 +200,10 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                       Container(
                         padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.12),
+                          color: colors.accentMuted,
                           borderRadius: BorderRadius.circular(6),
                         ),
-                        child: const Icon(Icons.format_list_bulleted_rounded, size: 14, color: AppColors.primary),
+                        child: Icon(Icons.format_list_bulleted_rounded, size: 14, color: colors.accent),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -205,35 +212,28 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ),
                       if (list.isAiGenerated)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            '✦ AI',
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
-                            ),
-                          ),
+                        const EditorialBadge(
+                          label: 'Curated',
+                          icon: Icons.auto_awesome_outlined,
+                          compact: true,
                         ),
                     ],
                   ),
                 ),
-                Divider(height: 1, color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                Divider(height: 1, color: colors.border),
                 // Checklist Items
                 for (final item in list.items)
-                  GestureDetector(
-                    onTap: () => ref.read(smartListsProvider.notifier).toggleItem(list.id, item.id),
-                    behavior: HitTestBehavior.opaque,
+                  PressableScale(
+                    enableHaptic: false,
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      ref.read(smartListsProvider.notifier).toggleItem(list.id, item.id);
+                    },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Row(
@@ -241,7 +241,7 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                           Icon(
                             item.isCompleted ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
                             size: 18,
-                            color: item.isCompleted ? AppColors.emerald : (isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                            color: item.isCompleted ? colors.success : colors.textMuted,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -250,8 +250,8 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                               style: TextStyle(
                                 fontSize: 13,
                                 color: item.isCompleted
-                                    ? (isDark ? AppColors.darkTextMuted : AppColors.textMuted)
-                                    : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
+                                    ? colors.textMuted
+                                    : colors.textPrimary,
                                 decoration: item.isCompleted ? TextDecoration.lineThrough : null,
                               ),
                             ),
@@ -269,13 +269,13 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
                         child: TextField(
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                           decoration: InputDecoration(
                             hintText: 'Add an item to ${list.title}...',
                             hintStyle: TextStyle(
                               fontSize: 11.5,
-                              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                              color: colors.textMuted,
                             ),
                             border: InputBorder.none,
                             isDense: true,

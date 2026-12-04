@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/services/cloud_sync_service.dart';
 import '../../../../core/providers/app_state_providers.dart';
+import '../../../../core/routing/editorial_page_route.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import 'devices_screen.dart';
 
 class CloudSyncScreen extends ConsumerStatefulWidget {
@@ -41,14 +45,14 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
   }
 
   Future<void> _handleToggleSync(bool val) async {
+    HapticFeedback.selectionClick();
+    final colors = AppColors.of(context);
     if (val) {
       // Explain upload before enabling
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.darkSurface
-              : Colors.white,
+          backgroundColor: colors.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text('Enable Cloud Sync?'),
           content: const Text(
@@ -63,7 +67,7 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: colors.accent,
                 foregroundColor: Colors.white,
               ),
               child: const Text('Enable & Sync'),
@@ -83,18 +87,18 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
 
 
   Future<void> _handleDeleteCloudData() async {
+    HapticFeedback.mediumImpact();
+    final colors = AppColors.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.darkSurface
-            : Colors.white,
+        backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: AppColors.rose, size: 24),
-            SizedBox(width: 8),
-            Text('Delete Cloud Notes?'),
+            Icon(Icons.warning_amber_rounded, color: colors.danger, size: 24),
+            const SizedBox(width: 8),
+            const Text('Delete Cloud Notes?'),
           ],
         ),
         content: const Text(
@@ -109,7 +113,7 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.rose,
+              backgroundColor: colors.danger,
               foregroundColor: Colors.white,
             ),
             child: const Text('Delete Cloud Data'),
@@ -134,7 +138,7 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final syncState = ref.watch(cloudSyncProvider);
     final isPro = ref.watch(isProProvider);
     final localNotes = ref.watch(notesProvider);
@@ -146,7 +150,7 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
         : 0.0;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.surface,
+      backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Cloud Sync & Storage', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         backgroundColor: Colors.transparent,
@@ -159,10 +163,10 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
+                color: colors.borderHighlight,
                 width: 0.8,
               ),
             ),
@@ -177,10 +181,10 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.12),
+                            color: colors.accentMuted,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(Icons.cloud_sync_rounded, color: AppColors.primary, size: 22),
+                          child: Icon(Icons.cloud_sync_rounded, color: colors.accent, size: 22),
                         ),
                         const SizedBox(width: 12),
                         Column(
@@ -188,24 +192,12 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                           children: [
                             Row(
                               children: [
-                                const Text('Automatic Cloud Sync', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                                Text('Automatic Cloud Sync', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: colors.textPrimary)),
                                 const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: isPro
-                                        ? AppColors.primary.withValues(alpha: 0.15)
-                                        : AppColors.textMuted.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    'PRO',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: isPro ? AppColors.primary : (isDark ? AppColors.darkTextMuted : AppColors.textMuted),
-                                    ),
-                                  ),
+                                EditorialBadge(
+                                  label: 'PRO',
+                                  color: isPro ? colors.accent : colors.textMuted,
+                                  compact: true,
                                 ),
                               ],
                             ),
@@ -215,8 +207,8 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 color: syncState.cloudSyncEnabled
-                                    ? AppColors.matrixEmerald
-                                    : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                                    ? colors.success
+                                    : colors.textSecondary,
                               ),
                             ),
                           ],
@@ -226,7 +218,7 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                     Switch(
                       value: syncState.cloudSyncEnabled,
                       onChanged: _handleToggleSync,
-                      activeThumbColor: AppColors.primary,
+                      activeThumbColor: colors.accent,
                     ),
                   ],
                 ),
@@ -234,13 +226,13 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surface,
+                    color: colors.surfaceElevated,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.security_rounded, size: 16, color: AppColors.primary),
+                      Icon(Icons.security_rounded, size: 16, color: colors.accent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -248,7 +240,7 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             height: 1.4,
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
@@ -265,25 +257,25 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Synchronization Status', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                Text('Synchronization Status', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: colors.textPrimary)),
                 const SizedBox(height: 14),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Last Synced', style: TextStyle(fontSize: 13, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)),
+                    Text('Last Synced', style: TextStyle(fontSize: 13, color: colors.textSecondary)),
                     Text(
                       _formatLastSync(syncState.lastSyncTime),
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: colors.textPrimary),
                     ),
                   ],
                 ),
@@ -291,13 +283,13 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Pending Changes', style: TextStyle(fontSize: 13, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)),
+                    Text('Pending Changes', style: TextStyle(fontSize: 13, color: colors.textSecondary)),
                     Text(
                       '${syncState.pendingCount} items',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 13,
-                        color: syncState.pendingCount > 0 ? AppColors.amber : (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
+                        color: syncState.pendingCount > 0 ? colors.warning : colors.textPrimary,
                       ),
                     ),
                   ],
@@ -308,16 +300,19 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                   child: ElevatedButton.icon(
                     onPressed: (!syncState.cloudSyncEnabled || syncState.isSyncing)
                         ? null
-                        : () => ref.read(cloudSyncProvider.notifier).syncNow(ref: ref),
+                        : () {
+                            HapticFeedback.lightImpact();
+                            ref.read(cloudSyncProvider.notifier).syncNow(ref: ref);
+                          },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.accent,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: isDark ? AppColors.darkSurfaceSubtle : Colors.grey[200],
+                      disabledBackgroundColor: colors.surfaceElevated,
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
                     icon: syncState.isSyncing
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        ? const SkeletonBox(width: 16, height: 16, borderRadius: 8)
                         : const Icon(Icons.sync_rounded, size: 18),
                     label: Text(syncState.isSyncing ? 'Syncing Notes...' : 'Sync Now', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                   ),
@@ -332,10 +327,10 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
@@ -345,8 +340,8 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Text Storage Quota', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                    Text('$usedKb KB of $quotaMb MB', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: AppColors.primary)),
+                    Text('Text Storage Quota', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: colors.textPrimary)),
+                    Text('$usedKb KB of $quotaMb MB', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: colors.accent)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -354,15 +349,15 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: isDark ? AppColors.darkSurfaceSubtle : Colors.grey[200],
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
+                    backgroundColor: colors.surfaceElevated,
+                    valueColor: AlwaysStoppedAnimation<Color>(colors.accent),
                     minHeight: 6,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   'Text notes consume very little space. A 25 MB quota holds approximately 12,000 full-length text documents.',
-                  style: TextStyle(fontSize: 11, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                  style: TextStyle(fontSize: 11, color: colors.textMuted),
                 ),
               ],
             ),
@@ -374,37 +369,37 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Cloud Retention & Protection Policy', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                Text('Cloud Retention & Protection Policy', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: colors.textPrimary)),
                 const SizedBox(height: 10),
                 _buildRetentionItem(
                   icon: Icons.check_circle_outline_rounded,
                   title: 'Active Pro Subscription',
                   description: 'Retained continuously while your subscription is active.',
-                  isDark: isDark,
+                  colors: colors,
                 ),
                 const SizedBox(height: 10),
                 _buildRetentionItem(
                   icon: Icons.timer_outlined,
                   title: 'If Sync is Turned Off',
                   description: 'Cloud copies are preserved for 90 days. Local notes are never deleted.',
-                  isDark: isDark,
+                  colors: colors,
                 ),
                 const SizedBox(height: 10),
                 _buildRetentionItem(
                   icon: Icons.history_rounded,
                   title: 'If Subscription Expires',
                   description: '30-day grace period plus 60-day recovery window (90 days total) before server removal.',
-                  isDark: isDark,
+                  colors: colors,
                 ),
               ],
             ),
@@ -414,11 +409,11 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
 
           // 5. Account Actions: Devices, Export, and Delete Cloud Data
           Material(
-            color: isDark ? AppColors.darkSurface : Colors.white,
+            color: colors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
               side: BorderSide(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
@@ -428,26 +423,26 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.devices_rounded, color: AppColors.primary, size: 22),
+                    leading: Icon(Icons.devices_rounded, color: colors.accent, size: 22),
                     title: const Text('Devices & Sessions', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     subtitle: const Text('Review authorized hardware and revoke access', style: TextStyle(fontSize: 12)),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const DevicesScreen()));
+                      Navigator.push(context, EditorialPageRoute(builder: (_) => const DevicesScreen()));
                     },
                   ),
-                  Divider(color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder, height: 1),
+                  Divider(color: colors.border, height: 1),
                   ListTile(
-                    leading: const Icon(Icons.file_download_outlined, color: AppColors.matrixEmerald, size: 22),
+                    leading: Icon(Icons.file_download_outlined, color: colors.success, size: 22),
                     title: const Text('Export Local Notes (JSON Backup)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     subtitle: const Text('Available for Free & Pro accounts for local data sovereignty', style: TextStyle(fontSize: 12)),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => ref.read(cloudSyncProvider.notifier).exportNotes(localNotes),
                   ),
-                  Divider(color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder, height: 1),
+                  Divider(color: colors.border, height: 1),
                   ListTile(
-                    leading: const Icon(Icons.delete_sweep_rounded, color: AppColors.rose, size: 22),
-                    title: const Text('Delete Cloud Data', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.rose)),
+                    leading: Icon(Icons.delete_sweep_rounded, color: colors.danger, size: 22),
+                    title: Text('Delete Cloud Data', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: colors.danger)),
                     subtitle: const Text('Purges server copies only; preserves notes on this device', style: TextStyle(fontSize: 12)),
                     onTap: _handleDeleteCloudData,
                   ),
@@ -466,22 +461,22 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
     required IconData icon,
     required String title,
     required String description,
-    required bool isDark,
+    required AppColorPalette colors,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.primary),
+        Icon(icon, size: 16, color: colors.accent),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+              Text(title, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12, color: colors.textPrimary)),
               const SizedBox(height: 1),
               Text(
                 description,
-                style: TextStyle(fontSize: 11, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                style: TextStyle(fontSize: 11, color: colors.textSecondary),
               ),
             ],
           ),

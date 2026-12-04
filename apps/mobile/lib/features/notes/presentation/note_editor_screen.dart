@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/models/note_model.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/network/api_client.dart';
@@ -294,27 +296,26 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
   }
 
   void _confirmDeleteNote() {
+    final colors = AppColors.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.darkSurface
-            : Colors.white,
+        backgroundColor: colors.surface,
         title: const Text(
           'Delete Note?',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         content: const Text(
-          'This note will be permanently removed from your second brain.',
+          'This note will be permanently removed from your workspace.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary)),
+            child: Text('Cancel', style: TextStyle(color: colors.textSecondary)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
+              backgroundColor: colors.danger,
               foregroundColor: Colors.white,
             ),
             onPressed: () {
@@ -335,6 +336,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
 
   void _openSetReminderDialog() {
     _saveNote();
+    final colors = AppColors.of(context);
     final noteTitle = _titleController.text.trim().isNotEmpty
         ? _titleController.text.trim()
         : 'Review Note';
@@ -344,9 +346,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? AppColors.darkSurface
-          : Colors.white,
+      backgroundColor: colors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -382,9 +382,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                   decoration: InputDecoration(
                     labelText: 'Reminder Title',
                     filled: true,
-                    fillColor: Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.darkSurfaceElevated
-                        : AppColors.surfaceSubtle,
+                    fillColor: colors.surfaceElevated,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -493,7 +491,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
 
     setState(() {
       _isProcessingAi = true;
-      _aiFeedbackMessage = 'AI is executing $action...';
+      _aiFeedbackMessage = 'Running $action...';
     });
 
     if (action == 'summarize') {
@@ -510,6 +508,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
       try {
         final res = await ApiClient.instance.extractContext(_contentController.text);
         final tasksRaw = (res['tasks'] as List<dynamic>?) ?? [];
+        final deadlines = (res['deadlines'] as List<dynamic>?) ?? [];
         if (tasksRaw.isNotEmpty) {
           final noteTitle = _titleController.text.trim();
           ref.read(tasksProvider.notifier).addExtractedTasks(
@@ -517,10 +516,13 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
             project: noteTitle.isNotEmpty ? noteTitle : 'Note Tasks',
             sourceNote: noteTitle.isNotEmpty ? noteTitle : 'Untitled Note',
           );
+          final deadlineNote = deadlines.isNotEmpty
+              ? ' Deadlines detected: ${deadlines.join(', ')}.'
+              : '';
           if (!mounted) return;
           setState(() {
             _isProcessingAi = false;
-            _aiFeedbackMessage = 'Successfully extracted & added ${tasksRaw.length} task(s) to your Tasks board!';
+            _aiFeedbackMessage = 'Added ${tasksRaw.length} task(s) to your Tasks board.$deadlineNote';
           });
           return;
         }
@@ -545,7 +547,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
             ? 'Action checklist generated from note.'
             : (action == 'email'
                 ? 'Drafted executive email from note.'
-                : 'Note polished with improved executive clarity.');
+                : 'Note polished with improved clarity.');
       });
       return;
     }
@@ -554,7 +556,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
       try {
         final notes = ref.read(notesProvider);
         final res = await ApiClient.instance.askNotes('Analyze and provide key takeaways: ${_contentController.text}', notes);
-        final ans = res['answer']?.toString() ?? 'Note analyzed with key strategic takeaways identified.';
+        final ans = res['answer']?.toString() ?? 'Note analyzed with key takeaways identified.';
         if (!mounted) return;
         setState(() {
           _isProcessingAi = false;
@@ -564,20 +566,39 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
       } catch (_) {}
     }
 
-    await Future.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
+    if (action == 'context') {
+      try {
+        final res = await ApiClient.instance.extractContext(_contentController.text);
+        final people = (res['people'] as List<dynamic>?)?.join(', ') ?? '';
+        final projects = (res['projects'] as List<dynamic>?)?.join(', ') ?? '';
+        final deadlines = (res['deadlines'] as List<dynamic>?)?.join(', ') ?? '';
+        final taskCount = (res['tasks'] as List<dynamic>?)?.length ?? 0;
+        final parts = <String>[
+          if (people.isNotEmpty) 'People: $people',
+          if (projects.isNotEmpty) 'Topics: $projects',
+          if (deadlines.isNotEmpty) 'Deadlines: $deadlines',
+          if (taskCount > 0) '$taskCount action(s)',
+        ];
+        if (!mounted) return;
+        setState(() {
+          _isProcessingAi = false;
+          _aiFeedbackMessage = parts.isNotEmpty
+              ? parts.join(' • ')
+              : 'No named people, projects, or deadlines detected yet.';
+        });
+        return;
+      } catch (_) {}
+    }
 
+    if (!mounted) return;
     setState(() {
       _isProcessingAi = false;
-      if (action == 'context') {
-        _aiFeedbackMessage = 'Detected entities: People, Projects, and Deadlines mapped to neural graph.';
-      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
@@ -589,7 +610,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
         }
       },
       child: Scaffold(
-        backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+        backgroundColor: colors.background,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -597,17 +618,17 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
             icon: Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                  color: colors.border,
                   width: 0.8,
                 ),
               ),
               child: Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 14,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
             onPressed: () {
@@ -641,7 +662,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
               icon: Icon(
                 Icons.alarm_add_rounded,
                 size: 20,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
               onPressed: _openSetReminderDialog,
             ),
@@ -651,7 +672,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
               icon: Icon(
                 Icons.delete_outline_rounded,
                 size: 20,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
               onPressed: _confirmDeleteNote,
             ),
@@ -661,7 +682,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                 _saveNote(isManual: true);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Note changes saved to neural graph.'),
+                    content: Text('Note changes saved.'),
                     duration: Duration(seconds: 1),
                   ),
                 );
@@ -670,8 +691,8 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: _saveStatus == 'Saving...'
-                      ? AppColors.primary.withValues(alpha: 0.7)
-                      : (_saveStatus == 'Pending Sync' ? Colors.amber.shade800 : AppColors.primary),
+                      ? colors.accent.withValues(alpha: 0.7)
+                      : (_saveStatus == 'Pending Sync' ? colors.warning : colors.accent),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -709,16 +730,16 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                   margin: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.12),
+                    color: colors.accentMuted,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.3),
+                      color: colors.accent.withValues(alpha: 0.3),
                       width: 0.8,
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.auto_awesome_rounded, color: AppColors.primary, size: 16),
+                      Icon(Icons.auto_awesome_rounded, color: colors.accent, size: 16),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -726,7 +747,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ),
@@ -748,24 +769,46 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Title Input
-                    TextField(
-                      controller: _titleController,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                        letterSpacing: -0.4,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Note Title...',
-                        hintStyle: TextStyle(
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                    Hero(
+                      tag: 'note_title_${widget.noteId}',
+                      flightShuttleBuilder: (
+                        flightContext,
+                        animation,
+                        flightDirection,
+                        fromHeroContext,
+                        toHeroContext,
+                      ) {
+                        return Material(
+                          type: MaterialType.transparency,
+                          child: DefaultTextStyle.merge(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            child: toHeroContext.widget,
+                          ),
+                        );
+                      },
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: TextField(
+                          controller: _titleController,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                            letterSpacing: -0.4,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Note Title...',
+                            hintStyle: TextStyle(
+                              color: colors.textMuted,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
                         ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
                       ),
                     ),
                     // Images Gallery Strip
@@ -788,10 +831,10 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                                   width: 94,
                                   height: 94,
                                   decoration: BoxDecoration(
-                                    color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                                    color: colors.surfaceElevated,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                                      color: colors.border,
                                       width: 0.8,
                                     ),
                                   ),
@@ -805,7 +848,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                                           child: Icon(
                                             Icons.image_rounded,
                                             size: 28,
-                                            color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                            color: colors.textMuted,
                                           ),
                                         ),
                                 ),
@@ -861,24 +904,24 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                              color: colors.surfaceElevated,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                                color: colors.border,
                                 width: 0.6,
                               ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.photo_library_outlined, size: 14, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                                Icon(Icons.photo_library_outlined, size: 14, color: colors.textSecondary),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Add Image',
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -892,24 +935,24 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                              color: colors.surfaceElevated,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                                color: colors.border,
                                 width: 0.6,
                               ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.camera_alt_outlined, size: 14, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                                Icon(Icons.camera_alt_outlined, size: 14, color: colors.textSecondary),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Take Photo',
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                               ],
@@ -924,24 +967,24 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                                color: colors.surfaceElevated,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: AppColors.electricViolet.withValues(alpha: 0.4),
+                                  color: colors.accent.withValues(alpha: 0.4),
                                   width: 0.6,
                                 ),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.mic_rounded, size: 14, color: AppColors.electricViolet),
-                                  SizedBox(width: 6),
+                                  Icon(Icons.mic_rounded, size: 14, color: colors.accent),
+                                  const SizedBox(width: 6),
                                   Text(
                                     'Add Voice',
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.electricViolet,
+                                      color: colors.accent,
                                     ),
                                   ),
                                 ],
@@ -961,12 +1004,12 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                       style: TextStyle(
                         fontSize: 14.5,
                         height: 1.6,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                       decoration: InputDecoration(
                         hintText: 'Start writing your thought, meeting note or project detail...',
                         hintStyle: TextStyle(
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          color: colors.textMuted,
                           fontSize: 14.5,
                         ),
                         border: InputBorder.none,
@@ -978,14 +1021,14 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
               ),
             ),
 
-            // AI Action Toolbar at bottom
+            // Note Tools Toolbar at bottom
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
+                color: colors.surface,
                 border: Border(
                   top: BorderSide(
-                    color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 0.8,
                   ),
                 ),
@@ -996,23 +1039,23 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.primary),
+                      Icon(Icons.auto_awesome_rounded, size: 14, color: colors.accent),
                       const SizedBox(width: 6),
                       Text(
-                        'AI ACTIONS',
+                        'NOTE TOOLS',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.0,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       if (_isProcessingAi) ...[
                         const SizedBox(width: 8),
-                        const SizedBox(
+                        SizedBox(
                           width: 10,
                           height: 10,
-                          child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.primary),
+                          child: CircularProgressIndicator(strokeWidth: 1.5, color: colors.accent),
                         ),
                       ],
                     ],
@@ -1025,64 +1068,64 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                         _buildAiToolPill(
                           icon: Icons.checklist_rounded,
                           label: 'Extract Tasks',
-                          accent: AppColors.emerald,
-                          isDark: isDark,
+                          accent: colors.success,
+                          colors: colors,
                           onTap: () => _triggerAiAction('extract'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.add_task_rounded,
                           label: 'Quick Tasks Board',
-                          accent: AppColors.matrixEmerald,
-                          isDark: isDark,
+                          accent: colors.success,
+                          colors: colors,
                           onTap: () => _triggerAiAction('extract_tasks_direct'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.summarize_rounded,
                           label: 'Summarize',
-                          accent: AppColors.primary,
-                          isDark: isDark,
+                          accent: colors.accent,
+                          colors: colors,
                           onTap: () => _triggerAiAction('summarize'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.hub_rounded,
                           label: 'Find Context',
-                          accent: AppColors.electricViolet,
-                          isDark: isDark,
+                          accent: colors.accent,
+                          colors: colors,
                           onTap: () => _triggerAiAction('context'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.auto_fix_high_rounded,
                           label: 'Rewrite',
-                          accent: AppColors.amber,
-                          isDark: isDark,
+                          accent: colors.warning,
+                          colors: colors,
                           onTap: () => _triggerAiAction('rewrite'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.military_tech_rounded,
                           label: 'Make Professional',
-                          accent: Colors.cyan,
-                          isDark: isDark,
+                          accent: AppColors.sky,
+                          colors: colors,
                           onTap: () => _triggerAiAction('professional'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.format_list_bulleted_rounded,
                           label: 'Create Checklist',
-                          accent: Colors.teal,
-                          isDark: isDark,
+                          accent: colors.success,
+                          colors: colors,
                           onTap: () => _triggerAiAction('checklist'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.email_rounded,
                           label: 'Create Email',
-                          accent: Colors.orange,
-                          isDark: isDark,
+                          accent: AppColors.terracotta,
+                          colors: colors,
                           onTap: () => _triggerAiAction('email'),
                         ),
                         _buildAiToolPill(
                           icon: Icons.question_answer_rounded,
                           label: 'Ask AI',
-                          accent: AppColors.rose,
-                          isDark: isDark,
+                          accent: colors.danger,
+                          colors: colors,
                           onTap: () => _triggerAiAction('ask'),
                         ),
                       ],
@@ -1101,41 +1144,37 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
     required IconData icon,
     required String label,
     required Color accent,
-    required bool isDark,
+    required AppColorPalette colors,
     required VoidCallback onTap,
   }) {
     return Container(
       margin: const EdgeInsets.only(right: 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: _isProcessingAi ? null : onTap,
-          borderRadius: BorderRadius.circular(100),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
-              borderRadius: BorderRadius.circular(100),
-              border: Border.all(
-                color: accent.withValues(alpha: isDark ? 0.35 : 0.25),
-                width: 0.8,
-              ),
+      child: PressableScale(
+        onTap: _isProcessingAi ? null : onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: colors.surfaceElevated,
+            borderRadius: BorderRadius.circular(100),
+            border: Border.all(
+              color: accent.withValues(alpha: colors.isDark ? 0.35 : 0.25),
+              width: 0.8,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 14, color: accent),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                  ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: accent),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1160,6 +1199,7 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
   @override
   void initState() {
     super.initState();
+    HapticFeedback.mediumImpact();
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -1182,6 +1222,7 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
   }
 
   Future<void> _stopAndFinish() async {
+    HapticFeedback.mediumImpact();
     setState(() {
       _isRecording = false;
     });
@@ -1210,15 +1251,15 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 34),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF11141C) : Colors.white,
+        color: colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+          color: colors.border,
           width: 0.8,
         ),
       ),
@@ -1229,7 +1270,7 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
+              color: colors.borderHighlight,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -1237,45 +1278,51 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.mic_rounded, size: 18, color: AppColors.electricViolet),
-                  SizedBox(width: 8),
+                  Icon(Icons.mic_rounded, size: 18, color: colors.accent),
+                  const SizedBox(width: 8),
                   Text(
                     'Record Audio Note',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: Icon(Icons.close_rounded, size: 18, color: colors.textSecondary),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
           const SizedBox(height: 20),
           if (_isRecording) ...[
-            AnimatedBuilder(
-              animation: _pulseController,
-              builder: (context, child) {
-                final scale = 1.0 + (_pulseController.value * 0.15);
-                return Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.electricViolet.withValues(alpha: 0.15 + (_pulseController.value * 0.1)),
-                      border: Border.all(
-                        color: AppColors.electricViolet.withValues(alpha: 0.5),
-                        width: 2,
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _pulseController,
+                builder: (context, child) {
+                  final scale = 1.0 + (_pulseController.value * 0.15);
+                  return Transform.scale(
+                    scale: scale,
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.accent.withValues(alpha: 0.15 + (_pulseController.value * 0.1)),
+                        border: Border.all(
+                          color: colors.accent.withValues(alpha: 0.5),
+                          width: 2,
+                        ),
                       ),
+                      child: Icon(Icons.mic_rounded, size: 34, color: colors.accent),
                     ),
-                    child: const Icon(Icons.mic_rounded, size: 34, color: AppColors.electricViolet),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 14),
             Text(
@@ -1283,7 +1330,7 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
               style: TextStyle(
                 fontSize: 13,
                 fontStyle: FontStyle.italic,
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1291,7 +1338,7 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
             ElevatedButton(
               onPressed: _stopAndFinish,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF43F5E),
+                backgroundColor: colors.danger,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
               ),
@@ -1305,11 +1352,13 @@ class _NoteVoiceRecorderSheetState extends State<_NoteVoiceRecorderSheet> with S
               ),
             ),
           ] else ...[
-            const CircularProgressIndicator(color: AppColors.primary),
+            const SkeletonBox(width: 180, height: 14, borderRadius: 6),
+            const SizedBox(height: 10),
+            const SkeletonBox(width: 130, height: 12, borderRadius: 6),
             const SizedBox(height: 14),
             Text(
-              'Transcribing audio with AssemblyAI...',
-              style: TextStyle(fontSize: 12, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+              'Transcribing audio...',
+              style: TextStyle(fontSize: 12, color: colors.textMuted),
             ),
           ],
         ],

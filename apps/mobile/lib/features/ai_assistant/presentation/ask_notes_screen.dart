@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/transcription_stream_client.dart';
@@ -121,7 +123,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
 
   final List<_ChatMessage> _messages = [];
   String? _currentConversationId;
-  String _currentConversationTitle = 'Neural Assistant';
+  String _currentConversationTitle = 'Ask Notes';
   List<Map<String, dynamic>> _savedConversations = [];
 
   @override
@@ -150,24 +152,25 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
   void _startNewConversation() {
     setState(() {
       _currentConversationId = null;
-      _currentConversationTitle = 'Neural Assistant';
+      _currentConversationTitle = 'Ask Notes';
       _messages.clear();
     });
   }
 
-  void _openConversationHistorySheet(bool isDark) {
+  void _openConversationHistorySheet() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
+        final colors = AppColors.of(context);
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : Colors.white,
+            color: colors.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border.all(
-              color: isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
+              color: colors.borderHighlight,
               width: 0.8,
             ),
           ),
@@ -181,7 +184,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
+                      color: colors.borderHighlight,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -196,7 +199,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.1,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     TextButton.icon(
@@ -207,7 +210,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                       icon: const Icon(Icons.add_rounded, size: 16),
                       label: const Text('New Chat', style: TextStyle(fontSize: 12)),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
+                        foregroundColor: colors.accent,
                         visualDensity: VisualDensity.compact,
                       ),
                     ),
@@ -217,19 +220,19 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.08),
+                    color: colors.accentMuted,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.shield_outlined, size: 13, color: AppColors.primary),
+                      Icon(Icons.shield_outlined, size: 13, color: colors.accent),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           'Conversations are private & automatically retained for 30 days.',
                           style: TextStyle(
                             fontSize: 10.5,
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
@@ -245,7 +248,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                         'No previous conversations yet.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                     ),
@@ -257,7 +260,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                       shrinkWrap: true,
                       itemCount: _savedConversations.length,
                       separatorBuilder: (context, _) => Divider(
-                        color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                        color: colors.border,
                         height: 1,
                       ),
                       itemBuilder: (context, index) {
@@ -271,7 +274,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                           leading: Icon(
                             isSelected ? Icons.chat_bubble_rounded : Icons.chat_bubble_outline_rounded,
                             size: 18,
-                            color: isSelected ? AppColors.primary : (isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                            color: isSelected ? colors.accent : colors.textMuted,
                           ),
                           title: Text(
                             title,
@@ -280,12 +283,12 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                              color: colors.textPrimary,
                             ),
                           ),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                            color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                            color: colors.textMuted,
                             onPressed: () async {
                               final navigator = Navigator.of(context);
                               await ApiClient.instance.deleteConversation(id);
@@ -816,7 +819,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
               if (mounted) {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  EditorialPageRoute(
                     builder: (context) => NoteEditorScreen(
                       noteId: target.id,
                       initialTitle: target.title,
@@ -919,12 +922,12 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     final notesCount = ref.watch(notesProvider).length;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -933,17 +936,17 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : Colors.white,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                      color: colors.border,
                       width: 0.8,
                     ),
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 14,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 onPressed: () {
@@ -961,10 +964,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.15),
+                color: colors.accentMuted,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.psychology_rounded, color: AppColors.primary, size: 16),
+              child: Icon(Icons.auto_awesome_outlined, color: colors.accent, size: 16),
             ),
             const SizedBox(width: 10),
             Column(
@@ -978,14 +981,14 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.2,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 Text(
-                  '$notesCount indexed sources • Neural Brain Active',
+                  '$notesCount notes • Grounded answers from your notes',
                   style: TextStyle(
                     fontSize: 10,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
               ],
@@ -995,10 +998,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
         centerTitle: false,
         actions: [
           IconButton(
-            onPressed: () => _openConversationHistorySheet(isDark),
+            onPressed: _openConversationHistorySheet,
             icon: Icon(
               Icons.history_rounded,
-              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: colors.textSecondary,
               size: 20,
             ),
             tooltip: 'Conversation history',
@@ -1007,155 +1010,136 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             onPressed: _startNewConversation,
             icon: Icon(
               Icons.edit_note_rounded,
-              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: colors.textSecondary,
               size: 21,
             ),
             tooltip: 'New conversation',
           ),
         ],
       ),
-      body: AmbientBackgroundGlow(
-        child: Column(
-          children: [
-            // Categorized Query Chips
-            Container(
-              height: 38,
-              margin: const EdgeInsets.only(top: 6, bottom: 8),
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: _suggestedPrompts.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final item = _suggestedPrompts[index];
-                    return PressableScale(
-                      onTap: () => _sendMessage(item.prompt),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkSurface : Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? AppColors.darkSurfaceElevated
-                                    : AppColors.surfaceSubtle,
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: Text(
-                                item.category,
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5,
-                                  color: item.color,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              item.prompt,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
+      body: Column(
+        children: [
+          // Categorized Query Chips
+          Container(
+            height: 38,
+            margin: const EdgeInsets.only(top: 6, bottom: 8),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              itemCount: _suggestedPrompts.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final item = _suggestedPrompts[index];
+                return PressableScale(
+                  onTap: () => _sendMessage(item.prompt),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: colors.border,
+                        width: 1,
                       ),
-                    );
-                  },
-                ),
-              ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            item.category,
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                              color: item.color,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          item.prompt,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
 
-            Expanded(
-              child: _isLoadingConversation && _messages.isEmpty
-                  ? const Center(
-                      child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2),
-                    )
-                  : _messages.isEmpty && !_isSynthesizing
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.darkSurface
-                                  : AppColors.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.darkBorder
-                                    : AppColors.surfaceBorder,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.chat_bubble_outline_rounded,
-                              color: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary,
-                              size: 24,
+          Expanded(
+            child: _isLoadingConversation && _messages.isEmpty
+                ? const ShimmerListPlaceholder(itemCount: 3)
+                : _messages.isEmpty && !_isSynthesizing
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            color: colors.textPrimary,
+                            size: 24,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: colors.borderHighlight,
+                              width: 1,
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.darkSurfaceElevated
-                                  : AppColors.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.darkBorderHighlight
-                                    : AppColors.surfaceBorder,
-                                width: 1,
-                              ),
-                            ),
-                            child: Text(
-                              'Neural Query',
-                              style: TextStyle(
-                                fontFamily: 'monospace',
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.7,
-                                color: isDark
-                                    ? AppColors.darkTextSecondary
-                                    : AppColors.textSecondary,
-                              ),
+                          child: Text(
+                            'Ask Notes',
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.7,
+                              color: colors.textSecondary,
                             ),
                           ),
+                        ),
                         const SizedBox(height: 10),
                         Text(
                           'Ask VyNotes Anything',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 40),
                           child: Text(
-                            'Ask general questions or query your indexed notes and audio transcriptions in real time.',
+                            'Ask general questions or query your notes and voice recordings in real time.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12,
-                              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                              color: colors.textMuted,
                               height: 1.4,
                             ),
                           ),
@@ -1164,23 +1148,23 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkSurface : Colors.black.withValues(alpha: 0.04),
+                            color: colors.surfaceElevated,
                             borderRadius: BorderRadius.circular(100),
                             border: Border.all(
-                              color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                              color: colors.border,
                               width: 0.8,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.lock_clock_outlined, size: 12, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                              Icon(Icons.lock_clock_outlined, size: 12, color: colors.textMuted),
                               const SizedBox(width: 5),
                               Text(
                                 '30-day auto retention • Private & isolated',
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                  color: colors.textMuted,
                                 ),
                               ),
                             ],
@@ -1196,32 +1180,32 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     itemCount: _messages.length + (_isSynthesizing ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index == _messages.length) {
-                        return _buildSynthesizingIndicator(isDark);
+                        return _buildSynthesizingIndicator(colors);
                       }
                       final message = _messages[index];
                       if (message.isUser) {
-                        return _buildUserBubble(message, isDark);
+                        return _buildUserBubble(message, colors);
                       } else {
-                        return _buildAiBubble(message, isDark);
+                        return _buildAiBubble(message, colors);
                       }
                     },
                   ),
           ),
 
           if (_isRecordingVoice)
-            _buildLiveRecordingBar(isDark),
+            _buildLiveRecordingBar(colors),
 
           if (_transcriptionError != null)
-            _buildTranscriptionErrorBanner(isDark),
+            _buildTranscriptionErrorBanner(colors),
 
           // Query Input Bar
           Container(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 10 + widget.bottomPadding),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               border: Border(
                 top: BorderSide(
-                  color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                  color: colors.border,
                   width: 0.8,
                 ),
               ),
@@ -1235,10 +1219,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                        color: colors.surfaceElevated,
                         borderRadius: BorderRadius.circular(100),
                         border: Border.all(
-                          color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                          color: colors.border,
                           width: 0.8,
                         ),
                       ),
@@ -1248,15 +1232,15 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                             child: TextField(
                               controller: _textController,
                               style: TextStyle(
-                                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                                color: colors.textPrimary,
                                 fontSize: 14,
                               ),
                               decoration: InputDecoration(
                                 hintText: _isSynthesizing
-                                    ? 'AI is generating answer...'
-                                    : 'Ask your neural second brain...',
+                                    ? 'Generating answer...'
+                                    : 'Ask anything about your notes...',
                                 hintStyle: TextStyle(
-                                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                                  color: colors.textMuted,
                                   fontSize: 13,
                                 ),
                                 border: InputBorder.none,
@@ -1270,18 +1254,18 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                             icon: Icon(
                               _isRecordingVoice ? Icons.stop_circle_rounded : Icons.mic_rounded,
                               size: 20,
-                              color: _isRecordingVoice ? const Color(0xFFEF4444) : AppColors.primary,
+                              color: _isRecordingVoice ? colors.danger : colors.accent,
                             ),
                             visualDensity: VisualDensity.compact,
                             onPressed: _toggleVoiceRecording,
-                            tooltip: _isRecordingVoice ? 'Stop recording & edit' : 'Speak to AI (live streaming)',
+                            tooltip: _isRecordingVoice ? 'Stop recording & edit' : 'Speak to ask',
                           ),
                         ],
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  GestureDetector(
+                  PressableScale(
                     onTap: () {
                       if (_isSynthesizing) {
                         _cancelGeneration();
@@ -1293,17 +1277,8 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        gradient: _isSynthesizing
-                            ? const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFFDC2626)])
-                            : AppColors.proGradient,
+                        color: _isSynthesizing ? colors.danger : colors.accent,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: (_isSynthesizing ? const Color(0xFFEF4444) : AppColors.primary).withValues(alpha: 0.35),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
                       ),
                       child: Icon(
                         _isSynthesizing ? Icons.stop_rounded : Icons.arrow_upward_rounded,
@@ -1311,38 +1286,37 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                         size: 20,
                       ),
                     ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildTranscriptionErrorBanner(bool isDark) {
+  Widget _buildTranscriptionErrorBanner(AppColorPalette colors) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF3B1212) : const Color(0xFFFEF2F2),
+        color: colors.danger.withValues(alpha: colors.isDark ? 0.16 : 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFCA5A5), width: 0.8),
+        border: Border.all(color: colors.danger.withValues(alpha: 0.35), width: 0.8),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline_rounded, size: 16, color: Color(0xFFEF4444)),
+          Icon(Icons.error_outline_rounded, size: 16, color: colors.danger),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               _transcriptionError!,
-              style: const TextStyle(fontSize: 12, color: Color(0xFFB91C1C), fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 12, color: colors.danger, fontWeight: FontWeight.w500),
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close_rounded, size: 16, color: Color(0xFFEF4444)),
+            icon: Icon(Icons.close_rounded, size: 16, color: colors.danger),
             visualDensity: VisualDensity.compact,
             tooltip: 'Dismiss',
             onPressed: () {
@@ -1356,7 +1330,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
     );
   }
 
-  Widget _buildLiveRecordingBar(bool isDark) {
+  Widget _buildLiveRecordingBar(AppColorPalette colors) {
     final mins = (_recordingElapsedSeconds ~/ 60).toString().padLeft(2, '0');
     final secs = (_recordingElapsedSeconds % 60).toString().padLeft(2, '0');
     final timerStr = '$mins:$secs';
@@ -1365,19 +1339,12 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFFEF2F2),
+        color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFEF4444).withValues(alpha: 0.4),
+          color: colors.danger.withValues(alpha: 0.4),
           width: 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFEF4444).withValues(alpha: 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1388,26 +1355,26 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
               Container(
                 width: 10,
                 height: 10,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFEF4444),
+                decoration: BoxDecoration(
+                  color: colors.danger,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 'LIVE RECORDING ($timerStr)',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFEF4444),
+                  color: colors.danger,
                   letterSpacing: 0.8,
                 ),
               ),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.close_rounded, size: 18),
-                color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                color: colors.textMuted,
                 visualDensity: VisualDensity.compact,
                 tooltip: 'Cancel Recording',
                 onPressed: _cancelVoiceRecording,
@@ -1420,10 +1387,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             constraints: const BoxConstraints(minHeight: 40, maxHeight: 100),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
@@ -1436,8 +1403,8 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                   fontSize: 13,
                   fontStyle: _liveTranscript.isEmpty ? FontStyle.italic : FontStyle.normal,
                   color: _liveTranscript.isNotEmpty
-                      ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-                      : (isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                      ? colors.textPrimary
+                      : colors.textMuted,
                   height: 1.4,
                 ),
               ),
@@ -1451,10 +1418,8 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 icon: const Icon(Icons.edit_note_rounded, size: 16),
                 label: const Text('Edit Text', style: TextStyle(fontSize: 12)),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                  side: BorderSide(
-                    color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-                  ),
+                  foregroundColor: colors.textPrimary,
+                  side: BorderSide(color: colors.border),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
@@ -1465,7 +1430,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 icon: const Icon(Icons.arrow_upward_rounded, size: 15),
                 label: const Text('Send Audio', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: colors.accent,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1479,25 +1444,25 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
     );
   }
 
-  Widget _buildSynthesizingIndicator(bool isDark) {
+  Widget _buildSynthesizingIndicator(AppColorPalette colors) {
     IconData stageIcon;
     Color stageColor;
     switch (_currentThinkingStage) {
       case 'retrieving':
         stageIcon = Icons.search_rounded;
-        stageColor = AppColors.phosphorCyan;
+        stageColor = colors.accent;
         break;
       case 'thinking':
-        stageIcon = Icons.psychology_outlined;
-        stageColor = AppColors.electricViolet;
+        stageIcon = Icons.auto_awesome_outlined;
+        stageColor = colors.accent;
         break;
       case 'generating':
-        stageIcon = Icons.auto_awesome_rounded;
-        stageColor = AppColors.emerald;
+        stageIcon = Icons.auto_awesome_outlined;
+        stageColor = colors.success;
         break;
       default:
         stageIcon = Icons.sync_rounded;
-        stageColor = AppColors.primary;
+        stageColor = colors.accent;
     }
 
     return FadeSlideIn(
@@ -1505,7 +1470,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
         margin: const EdgeInsets.only(right: 24, bottom: 20),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(20).copyWith(
             topLeft: const Radius.circular(4),
           ),
@@ -1513,13 +1478,6 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             color: stageColor.withValues(alpha: 0.35),
             width: 0.8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1545,7 +1503,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                 ),
@@ -1555,7 +1513,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   ),
-                  child: const Text('Stop', style: TextStyle(fontSize: 11, color: Color(0xFFEF4444), fontWeight: FontWeight.bold)),
+                  child: Text('Stop', style: TextStyle(fontSize: 11, color: colors.danger, fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -1573,24 +1531,24 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                    color: colors.surfaceElevated,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                      color: colors.border,
                       width: 0.6,
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.psychology_rounded, size: 13, color: AppColors.electricViolet),
+                      Icon(Icons.auto_awesome_outlined, size: 13, color: colors.accent),
                       const SizedBox(width: 6),
-                      const Text(
+                      Text(
                         'Thinking Process',
                         style: TextStyle(
                           fontFamily: 'monospace',
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.electricViolet,
+                          color: colors.accent,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -1598,7 +1556,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                       Icon(
                         _isReasoningExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                         size: 16,
-                        color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                        color: colors.textMuted,
                       ),
                     ],
                   ),
@@ -1610,7 +1568,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceElevated : Colors.grey.shade50,
+                    color: colors.surfaceElevated,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -1618,7 +1576,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     style: TextStyle(
                       fontSize: 11,
                       fontFamily: 'monospace',
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                      color: colors.textSecondary,
                       height: 1.4,
                     ),
                   ),
@@ -1634,13 +1592,13 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.55,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ] else ...[
               const SizedBox(height: 8),
               LinearProgressIndicator(
-                backgroundColor: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                backgroundColor: colors.border,
                 valueColor: AlwaysStoppedAnimation<Color>(stageColor),
                 minHeight: 2,
               ),
@@ -1651,20 +1609,20 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
     );
   }
 
-  Widget _buildReasoningCard(String reasoning, bool isDark) {
+  Widget _buildReasoningCard(String reasoning, AppColorPalette colors) {
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: 8),
-        leading: const Icon(Icons.psychology_outlined, size: 14, color: AppColors.electricViolet),
-        title: const Text(
+        leading: Icon(Icons.auto_awesome_outlined, size: 14, color: colors.accent),
+        title: Text(
           'Thinking Process',
           style: TextStyle(
             fontFamily: 'monospace',
             fontSize: 10,
             fontWeight: FontWeight.w700,
-            color: AppColors.electricViolet,
+            color: colors.accent,
             letterSpacing: 0.5,
           ),
         ),
@@ -1673,10 +1631,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+              color: colors.surfaceElevated,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.6,
               ),
             ),
@@ -1685,7 +1643,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
               style: TextStyle(
                 fontSize: 11,
                 fontFamily: 'monospace',
-                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                color: colors.textSecondary,
                 height: 1.4,
               ),
             ),
@@ -1695,7 +1653,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
     );
   }
 
-  Widget _buildUserBubble(_ChatMessage message, bool isDark) {
+  Widget _buildUserBubble(_ChatMessage message, AppColorPalette colors) {
     final hasAudio = message.isAudio;
     final durSec = message.audioDurationSec ?? 0;
     final durStr = durSec > 0
@@ -1709,12 +1667,12 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           margin: const EdgeInsets.only(left: 48, bottom: 20),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurfaceElevated : const Color(0xFFEFF6FF),
+            color: colors.isDark ? colors.surfaceElevated : colors.accentMuted,
             borderRadius: BorderRadius.circular(18).copyWith(
               bottomRight: const Radius.circular(4),
             ),
             border: Border.all(
-              color: isDark ? AppColors.darkBorderHighlight : const Color(0xFFBFDBFE),
+              color: colors.isDark ? colors.borderHighlight : colors.accent.withValues(alpha: 0.22),
               width: 0.8,
             ),
           ),
@@ -1729,20 +1687,20 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.15),
+                        color: colors.accentMuted,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.mic_rounded, size: 12, color: AppColors.primary),
+                          Icon(Icons.mic_rounded, size: 12, color: colors.accent),
                           const SizedBox(width: 4),
                           Text(
                             durStr,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: colors.accent,
                             ),
                           ),
                         ],
@@ -1755,7 +1713,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                         fontSize: 9,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
-                        color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                        color: colors.textMuted,
                       ),
                     ),
                   ],
@@ -1766,7 +1724,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 message.text,
                 style: TextStyle(
                   fontSize: 14,
-                  color: isDark ? AppColors.darkTextPrimary : const Color(0xFF1E3A8A),
+                  color: colors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -1777,7 +1735,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
     );
   }
 
-  Widget _buildAiBubble(_ChatMessage message, bool isDark) {
+  Widget _buildAiBubble(_ChatMessage message, AppColorPalette colors) {
     return FadeSlideIn(
       child: Align(
         alignment: Alignment.centerLeft,
@@ -1785,21 +1743,14 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
         padding: const EdgeInsets.all(18),
         margin: const EdgeInsets.only(right: 24, bottom: 24),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(22).copyWith(
             topLeft: const Radius.circular(4),
           ),
           border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+            color: colors.border,
             width: 0.8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1809,10 +1760,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: AppColors.emerald.withValues(alpha: 0.12),
+                    color: colors.success.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: AppColors.emerald.withValues(alpha: 0.3),
+                      color: colors.success.withValues(alpha: 0.3),
                       width: 0.6,
                     ),
                   ),
@@ -1822,16 +1773,16 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                       Container(
                         width: 4,
                         height: 4,
-                        decoration: const BoxDecoration(
-                          color: AppColors.emerald,
+                        decoration: BoxDecoration(
+                          color: colors.success,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 5),
-                      const Text(
-                        'SYNTHESIZED ANSWER',
+                      Text(
+                        'GROUNDED ANSWER',
                         style: TextStyle(
-                          color: AppColors.emerald,
+                          color: colors.success,
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.8,
@@ -1845,14 +1796,14 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.12),
+                      color: colors.accentMuted,
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       message.groundedAccuracy!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'monospace',
-                        color: AppColors.primary,
+                        color: colors.accent,
                         fontSize: 8.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1871,7 +1822,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     );
                   },
                   icon: const Icon(Icons.copy_rounded, size: 15),
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  color: colors.textMuted,
                   visualDensity: VisualDensity.compact,
                   tooltip: 'Copy Answer',
                 ),
@@ -1879,7 +1830,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             ),
             if (message.reasoning != null && message.reasoning!.isNotEmpty) ...[
               const SizedBox(height: 8),
-              _buildReasoningCard(message.reasoning!, isDark),
+              _buildReasoningCard(message.reasoning!, colors),
             ],
             const SizedBox(height: 10),
             Text(
@@ -1887,16 +1838,16 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
               style: TextStyle(
                 fontSize: 14,
                 height: 1.55,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
             if (message.toolCalls != null && message.toolCalls!.isNotEmpty) ...[
               const SizedBox(height: 14),
               for (final tool in message.toolCalls!)
-                _buildExecutedActionCard(tool, message.createdNoteId, isDark),
+                _buildExecutedActionCard(tool, message.createdNoteId, colors),
             ],
             const SizedBox(height: 12),
-            _buildResponseActionRow(message.text, isDark),
+            _buildResponseActionRow(message.text, colors),
             if (message.sources != null && message.sources!.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(
@@ -1905,7 +1856,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.2,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
               const SizedBox(height: 8),
@@ -1916,7 +1867,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                   return _buildSourcePill(
                     title: s.title,
                     tag: s.tag,
-                    isDark: isDark,
+                    colors: colors,
                     onTap: () {
                       if (s.noteId != null) {
                         widget.onSourceNoteTap?.call(s.noteId!);
@@ -1925,7 +1876,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                         if (match != null) {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
+                            EditorialPageRoute(
                               builder: (context) => NoteEditorScreen(
                                 noteId: match.id,
                                 initialTitle: match.title,
@@ -1942,7 +1893,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                       }
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        EditorialPageRoute(
                           builder: (context) => const NoteEditorScreen(),
                         ),
                       );
@@ -1958,7 +1909,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
   );
 }
 
-  Widget _buildExecutedActionCard(Map<String, dynamic> tool, String? createdNoteId, bool isDark) {
+  Widget _buildExecutedActionCard(Map<String, dynamic> tool, String? createdNoteId, AppColorPalette colors) {
     final toolName = tool['tool']?.toString() ?? 'action';
     final message = tool['message']?.toString() ?? 'Action executed';
     final params = tool['parameters'] is Map ? tool['parameters'] as Map : {};
@@ -1968,10 +1919,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceSubtle : const Color(0xFFF0FDF4),
+        color: colors.success.withValues(alpha: colors.isDark ? 0.12 : 0.08),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isDark ? AppColors.darkBorderHighlight : const Color(0xFFBBF7D0),
+          color: colors.success.withValues(alpha: 0.3),
           width: 0.8,
         ),
       ),
@@ -1980,10 +1931,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: AppColors.emerald.withValues(alpha: 0.15),
+              color: colors.success.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check_rounded, size: 14, color: AppColors.emerald),
+            child: Icon(Icons.check_rounded, size: 14, color: colors.success),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1995,7 +1946,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? AppColors.darkTextPrimary : const Color(0xFF166534),
+                    color: colors.textPrimary,
                   ),
                 ),
                 if (title.isNotEmpty)
@@ -2005,7 +1956,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
-                      color: isDark ? AppColors.darkTextMuted : const Color(0xFF15803D),
+                      color: colors.textSecondary,
                     ),
                   ),
               ],
@@ -2021,7 +1972,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 if (match != null) {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    EditorialPageRoute(
                       builder: (context) => NoteEditorScreen(
                         noteId: match.id,
                         initialTitle: match.title,
@@ -2036,14 +1987,14 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 } else {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    EditorialPageRoute(
                       builder: (context) => const NoteEditorScreen(),
                     ),
                   );
                 }
               },
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
+                foregroundColor: colors.accent,
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 10),
               ),
@@ -2054,7 +2005,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
     );
   }
 
-  Widget _buildResponseActionRow(String text, bool isDark) {
+  Widget _buildResponseActionRow(String text, AppColorPalette colors) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -2062,10 +2013,10 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
           _buildActionPill(
             icon: Icons.note_add_outlined,
             label: 'Save as Note',
-            isDark: isDark,
+            colors: colors,
             onTap: () {
               final words = text.split(' ');
-              final title = words.length > 5 ? '${words.take(5).join(' ')}...' : 'AI Generated Note';
+              final title = words.length > 5 ? '${words.take(5).join(' ')}...' : 'Saved Note';
               final note = NoteModel(
                 id: DateTime.now().millisecondsSinceEpoch.toString(),
                 title: title,
@@ -2074,7 +2025,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 date: 'Just now',
                 category: 'Ideas',
                 tag: 'NOTE',
-                tagColor: AppColors.primary,
+                tagColor: colors.accent,
                 icon: Icons.sticky_note_2_rounded,
               );
               ref.read(notesProvider.notifier).addNote(note);
@@ -2087,7 +2038,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
           _buildActionPill(
             icon: Icons.checklist_rounded,
             label: 'Extract Tasks',
-            isDark: isDark,
+            colors: colors,
             onTap: () {
               final lines = text
                   .split('\n')
@@ -2098,8 +2049,8 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
               if (lines.isNotEmpty) {
                 ref.read(tasksProvider.notifier).addExtractedTasks(
                   lines,
-                  project: 'AI Assistant',
-                  sourceNote: 'AI Chat Actions',
+                  project: 'Ask Notes',
+                  sourceNote: 'Ask Notes Actions',
                 );
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Created ${lines.length} task(s)!')),
@@ -2111,7 +2062,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
           _buildActionPill(
             icon: Icons.copy_rounded,
             label: 'Copy',
-            isDark: isDark,
+            colors: colors,
             onTap: () {
               Clipboard.setData(ClipboardData(text: text));
               ScaffoldMessenger.of(context).showSnackBar(
@@ -2127,39 +2078,35 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
   Widget _buildActionPill({
     required IconData icon,
     required String label,
-    required bool isDark,
+    required AppColorPalette colors,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-              width: 0.6,
-            ),
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: colors.surfaceElevated,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: colors.border,
+            width: 0.6,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 13, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
-                ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: colors.textSecondary),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: colors.textSecondary,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -2168,48 +2115,44 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
   Widget _buildSourcePill({
     required String title,
     required String tag,
-    required bool isDark,
+    required AppColorPalette colors,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-              width: 0.6,
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: colors.surfaceElevated,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: colors.border,
+            width: 0.6,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.link_rounded, size: 13, color: colors.accent),
+            const SizedBox(width: 6),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: colors.textPrimary,
+              ),
             ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.link_rounded, size: 13, color: AppColors.primary),
-              const SizedBox(width: 6),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                ),
+            const SizedBox(width: 6),
+            Text(
+              tag,
+              style: TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                color: colors.accent,
               ),
-              const SizedBox(width: 6),
-              Text(
-                tag,
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/vynotes_mark.dart';
+import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/local_storage_service.dart';
@@ -18,16 +22,18 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
+    final isDark = colors.isDark;
     final profile = ref.watch(userProfileProvider);
     final profileNotifier = ref.read(userProfileProvider.notifier);
+    final themeMode = ref.watch(themeModeProvider);
 
     final tokenPercentage =
         (profile.monthlyAiTokensUsed / profile.monthlyAiTokensLimit)
             .clamp(0.0, 1.0);
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -36,21 +42,17 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceSubtle : Colors.white,
+                    color: isDark ? colors.surfaceElevated : colors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isDark
-                          ? AppColors.darkBorderHighlight
-                          : AppColors.surfaceBorder,
+                      color: colors.borderHighlight,
                       width: 0.8,
                     ),
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 14,
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 onPressed: onBack,
@@ -62,19 +64,15 @@ class SettingsScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceElevated
-                    : AppColors.surfaceSubtle,
+                color: colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(
-                  color: isDark
-                      ? AppColors.darkBorderHighlight
-                      : AppColors.surfaceBorder,
+                  color: colors.borderHighlight,
                 ),
               ),
               child: Icon(
                 Icons.settings_suggest_rounded,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
                 size: 15,
               ),
             ),
@@ -88,18 +86,15 @@ class SettingsScreen extends ConsumerWidget {
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 Text(
-                  profile.isPro ? '✦ PRO Subscription' : 'Free Tier Account',
+                  profile.isPro ? 'VyNotes Pro Subscription' : 'Free Tier Account',
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color:
-                        isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
               ],
@@ -117,7 +112,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  EditorialPageRoute(
                     builder: (ctx) => const AccountProfileScreen(),
                   ),
                 );
@@ -125,12 +120,10 @@ class SettingsScreen extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(15),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorder
-                        : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 1,
                   ),
                 ),
@@ -141,22 +134,16 @@ class SettingsScreen extends ConsumerWidget {
                       height: 46,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: isDark
-                            ? AppColors.darkSurfaceElevated
-                            : AppColors.surfaceSubtle,
+                        color: colors.surfaceElevated,
                         border: Border.all(
-                          color: isDark
-                              ? AppColors.darkBorderHighlight
-                              : AppColors.surfaceBorder,
+                          color: colors.borderHighlight,
                         ),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         profile.fullName.isNotEmpty ? profile.fullName[0] : 'U',
                         style: TextStyle(
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -177,31 +164,17 @@ class SettingsScreen extends ConsumerWidget {
                                   style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
-                                    color: isDark
-                                        ? AppColors.darkTextPrimary
-                                        : AppColors.textPrimary,
+                                    color: colors.textPrimary,
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 6),
                               if (profile.isPro)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(5),
-                                  ),
-                                  child: const Text(
-                                    '✦ PRO',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
+                                EditorialBadge(
+                                  label: 'PRO',
+                                  variant: EditorialBadgeVariant.solid,
+                                  color: colors.accent,
+                                  compact: true,
                                 ),
                             ],
                           ),
@@ -210,9 +183,7 @@ class SettingsScreen extends ConsumerWidget {
                             profile.email,
                             style: TextStyle(
                               fontSize: 12,
-                              color: isDark
-                                  ? AppColors.darkTextMuted
-                                  : AppColors.textMuted,
+                              color: colors.textMuted,
                             ),
                           ),
                         ],
@@ -221,8 +192,7 @@ class SettingsScreen extends ConsumerWidget {
                     Icon(
                       Icons.chevron_right_rounded,
                       size: 18,
-                      color:
-                          isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ],
                 ),
@@ -235,10 +205,10 @@ class SettingsScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : Colors.white,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                  color: colors.border,
                   width: 1,
                 ),
               ),
@@ -253,9 +223,7 @@ class SettingsScreen extends ConsumerWidget {
                           Icon(
                             Icons.workspace_premium_rounded,
                             size: 17,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.textSecondary,
+                            color: colors.textSecondary,
                           ),
                           const SizedBox(width: 8),
                           Text(
@@ -263,19 +231,17 @@ class SettingsScreen extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary,
+                              color: colors.textPrimary,
                             ),
                           ),
                         ],
                       ),
                       if (!profile.isPro)
-                        GestureDetector(
+                        PressableScale(
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(
+                              EditorialPageRoute(
                                 builder: (context) => const PaywallScreen(),
                               ),
                             );
@@ -286,25 +252,16 @@ class SettingsScreen extends ConsumerWidget {
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary,
+                              color: colors.textPrimary,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Upgrade \$5.99',
-                                  style: TextStyle(
-                                    color: isDark
-                                        ? AppColors.darkBackground
-                                        : Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
+                            child: Text(
+                              'Upgrade \$5.99',
+                              style: TextStyle(
+                                color: colors.background,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         )
@@ -314,9 +271,7 @@ class SettingsScreen extends ConsumerWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.textMuted,
+                            color: colors.textMuted,
                           ),
                         ),
                     ],
@@ -331,9 +286,7 @@ class SettingsScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.textSecondary,
+                          color: colors.textSecondary,
                         ),
                       ),
                       Text(
@@ -341,9 +294,7 @@ class SettingsScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                     ],
@@ -354,11 +305,9 @@ class SettingsScreen extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: tokenPercentage,
                       minHeight: 6,
-                      backgroundColor: isDark
-                          ? AppColors.darkBackground
-                          : AppColors.surfaceSubtle,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
+                      backgroundColor: colors.surfaceElevated,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        colors.accent,
                       ),
                     ),
                   ),
@@ -367,9 +316,7 @@ class SettingsScreen extends ConsumerWidget {
                     'Allowance resets in 12 days • Backend synchronized',
                     style: TextStyle(
                       fontSize: 10.5,
-                      color: isDark
-                          ? AppColors.darkTextMuted
-                          : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ],
@@ -378,21 +325,122 @@ class SettingsScreen extends ConsumerWidget {
 
             const SizedBox(height: 20),
 
-            // Section Title: AI SECOND BRAIN
-            _buildSectionHeader('AI SECOND BRAIN ENGINE', isDark),
+            // Section Title: APPEARANCE
+            _buildSectionHeader('APPEARANCE', colors),
+            const SizedBox(height: 8),
+
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: colors.border,
+                  width: 0.8,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.palette_outlined,
+                        size: 18,
+                        color: colors.accent,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Theme',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              'Warm Editorial Paper or Refined Obsidian',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: colors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: colors.border, width: 0.8),
+                    ),
+                    child: Row(
+                      children: [
+                        _buildThemeSegment(
+                          label: 'System',
+                          icon: Icons.brightness_auto_rounded,
+                          selected: themeMode == ThemeMode.system,
+                          colors: colors,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setThemeMode(ThemeMode.system);
+                          },
+                        ),
+                        _buildThemeSegment(
+                          label: 'Light',
+                          icon: Icons.light_mode_rounded,
+                          selected: themeMode == ThemeMode.light,
+                          colors: colors,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setThemeMode(ThemeMode.light);
+                          },
+                        ),
+                        _buildThemeSegment(
+                          label: 'Dark',
+                          icon: Icons.dark_mode_rounded,
+                          selected: themeMode == ThemeMode.dark,
+                          colors: colors,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setThemeMode(ThemeMode.dark);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Section Title: WORKSPACE & INTELLIGENCE
+            _buildSectionHeader('WORKSPACE & INTELLIGENCE', colors),
             const SizedBox(height: 8),
 
             Material(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(18),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: isDark ? AppColors.obsidianCardGradient : null,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorder
-                        : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 0.8,
                   ),
                 ),
@@ -404,9 +452,7 @@ class SettingsScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
@@ -415,27 +461,24 @@ class SettingsScreen extends ConsumerWidget {
                             : 'GPT-4o-mini (Standard)',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       trailing: Icon(
                         Icons.tune_rounded,
                         size: 18,
-                        color: isDark
-                            ? AppColors.electricViolet
-                            : AppColors.textMuted,
+                        color: colors.accent,
                       ),
                       onTap: () {
                         if (!profile.isPro) {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
+                            EditorialPageRoute(
                               builder: (context) => const PaywallScreen(),
                             ),
                           );
                         } else {
+                          HapticFeedback.selectionClick();
                           profileNotifier.setAiModel(
                             profile.selectedAiModel == 'claude-3-5-sonnet'
                                 ? 'gpt-4o'
@@ -446,9 +489,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     Divider(
                       height: 1,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
+                      color: colors.border,
                     ),
                     SwitchListTile(
                       title: Text(
@@ -456,30 +497,24 @@ class SettingsScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'Detect actionable commitments from typed or recorded notes',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       value: profile.autoTaskDetection,
-                      activeThumbColor: AppColors.primary,
+                      activeThumbColor: colors.accent,
                       onChanged: (val) =>
                           profileNotifier.toggleAutoTaskDetection(val),
                     ),
                     Divider(
                       height: 1,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
+                      color: colors.border,
                     ),
                     SwitchListTile(
                       title: Text(
@@ -487,22 +522,18 @@ class SettingsScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'Auto-tag people, projects, and deadlines in notes',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       value: profile.autoContextExtraction,
-                      activeThumbColor: AppColors.primary,
+                      activeThumbColor: colors.accent,
                       onChanged: (val) =>
                           profileNotifier.toggleAutoContext(val),
                     ),
@@ -514,20 +545,17 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Section Title: NOTIFICATIONS
-            _buildSectionHeader('NOTIFICATIONS & BRIEFINGS', isDark),
+            _buildSectionHeader('NOTIFICATIONS & BRIEFINGS', colors),
             const SizedBox(height: 8),
 
             Material(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(18),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: isDark ? AppColors.obsidianCardGradient : null,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorder
-                        : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 0.8,
                   ),
                 ),
@@ -535,34 +563,28 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     SwitchListTile(
                       title: Text(
-                        'Daily Morning AI Briefing',
+                        'Daily Morning Briefing',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'Delivered at 07:00 AM local time with priorities',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       value: profile.dailyBriefingNotification,
-                      activeThumbColor: AppColors.primary,
+                      activeThumbColor: colors.accent,
                       onChanged: (val) =>
                           profileNotifier.toggleDailyBriefing(val),
                     ),
                     Divider(
                       height: 1,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
+                      color: colors.border,
                     ),
                     SwitchListTile(
                       title: Text(
@@ -570,22 +592,18 @@ class SettingsScreen extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'Push alerts when commitments approach their deadline',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       value: profile.taskDueNotification,
-                      activeThumbColor: AppColors.primary,
+                      activeThumbColor: colors.accent,
                       onChanged: (val) => profileNotifier.toggleTaskDue(val),
                     ),
                   ],
@@ -596,30 +614,27 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Section Title: PRIVACY & SYSTEM
-            _buildSectionHeader('DATA CONTROLS & STORAGE', isDark),
+            _buildSectionHeader('DATA CONTROLS & STORAGE', colors),
             const SizedBox(height: 8),
 
             Material(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(18),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: isDark ? AppColors.obsidianCardGradient : null,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorder
-                        : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 0.8,
                   ),
                 ),
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.cloud_sync_rounded,
                         size: 20,
-                        color: AppColors.primary,
+                        color: colors.accent,
                       ),
                       title: Row(
                         children: [
@@ -628,35 +643,14 @@ class SettingsScreen extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary,
+                              color: colors.textPrimary,
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: profile.isPro
-                                  ? AppColors.primary.withValues(alpha: 0.15)
-                                  : AppColors.textMuted.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'PRO',
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                color: profile.isPro
-                                    ? AppColors.primary
-                                    : (isDark
-                                        ? AppColors.darkTextMuted
-                                        : AppColors.textMuted),
-                              ),
-                            ),
+                          EditorialBadge(
+                            label: 'PRO',
+                            color: profile.isPro ? colors.accent : colors.textMuted,
+                            compact: true,
                           ),
                         ],
                       ),
@@ -664,16 +658,14 @@ class SettingsScreen extends ConsumerWidget {
                         'Automatic cross-device sync for text notes & active devices',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          EditorialPageRoute(
                             builder: (_) => const CloudSyncScreen(),
                           ),
                         );
@@ -681,33 +673,27 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     Divider(
                       height: 1,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
+                      color: colors.border,
                     ),
                     ListTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.file_download_outlined,
                         size: 20,
-                        color: AppColors.matrixEmerald,
+                        color: colors.success,
                       ),
                       title: Text(
-                        'Export Second Brain',
+                        'Export Workspace',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         'Export local notes, tasks & graph in JSON / Markdown',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       onTap: () {
@@ -717,33 +703,27 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     Divider(
                       height: 1,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
+                      color: colors.border,
                     ),
                     ListTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.cleaning_services_rounded,
                         size: 20,
-                        color: AppColors.amber,
+                        color: colors.warning,
                       ),
                       title: Text(
                         'Clear Offline SQLite Cache',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
-                        'Purge cached vector embeddings (re-synced from server)',
+                        'Purge cached search index (re-synced from server)',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       onTap: () {
@@ -758,31 +738,27 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     Divider(
                       height: 1,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
+                      color: colors.border,
                     ),
                     ListTile(
-                      leading: const Icon(
+                      leading: Icon(
                         Icons.logout_rounded,
                         size: 20,
-                        color: Color(0xFFEF4444),
+                        color: colors.danger,
                       ),
-                      title: const Text(
+                      title: Text(
                         'Sign Out',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFFEF4444),
+                          color: colors.danger,
                         ),
                       ),
                       subtitle: Text(
                         'Clear session and return to login screen',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                       onTap: () {
@@ -803,24 +779,22 @@ class SettingsScreen extends ConsumerWidget {
             Center(
               child: Column(
                 children: [
+                  const VyNotesMark(size: 28),
+                  const SizedBox(height: 8),
                   Text(
-                    'VyNotes v2.4.0 (Spatial Dark Edition)',
+                    'VyNotes v2.4.0',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? AppColors.darkTextMuted
-                          : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'iOS & Android Multi-Platform Neural Engine',
+                    'Your calm, connected workspace.',
                     style: TextStyle(
                       fontSize: 10,
-                      color: isDark
-                          ? AppColors.darkTextMuted
-                          : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ],
@@ -832,7 +806,52 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionHeader(String title, bool isDark) {
+  Widget _buildThemeSegment({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required AppColorPalette colors,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? colors.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(9),
+            border: selected
+                ? Border.all(color: colors.borderHighlight, width: 0.8)
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 14,
+                color: selected ? colors.accent : colors.textMuted,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? colors.textPrimary : colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, AppColorPalette colors) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: Row(
@@ -852,7 +871,7 @@ class SettingsScreen extends ConsumerWidget {
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.2,
-              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              color: colors.textMuted,
             ),
           ),
         ],

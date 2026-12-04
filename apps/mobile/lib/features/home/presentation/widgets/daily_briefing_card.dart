@@ -28,16 +28,16 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
   Widget build(BuildContext context) {
     if (_isDismissed) return const SizedBox.shrink();
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     return FadeSlideIn(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+            color: colors.border,
             width: 1,
           ),
         ),
@@ -56,24 +56,22 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                       Container(
                         width: 6,
                         height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
+                        decoration: BoxDecoration(
+                          color: colors.accent,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 7),
                       Flexible(
                         child: Text(
-                          'AI SYNTHESIS',
+                          'DAILY BRIEF',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.9,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.textSecondary,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
@@ -88,7 +86,7 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                     child: Icon(
                       Icons.close_rounded,
                       size: 15,
-                      color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ),
@@ -99,13 +97,13 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
 
             Text(
               widget.headline ??
-                  'Welcome to VyNotes! Your Second Brain is ready.',
+                  'Welcome to VyNotes! Your workspace is ready.',
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
                 letterSpacing: -0.25,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
 
@@ -117,9 +115,7 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.45,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
 
@@ -129,12 +125,10 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
               decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceSubtle
-                    : AppColors.surfaceSubtle,
+                color: colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                  color: colors.border,
                   width: 1,
                 ),
               ),
@@ -149,9 +143,7 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                       width: 26,
                       height: 26,
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.textPrimary,
+                        color: colors.textPrimary,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -159,36 +151,34 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
                         size: 15,
-                        color: isDark
-                            ? AppColors.darkBackground
-                            : Colors.white,
+                        color: colors.background,
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        4, 8, 13, 7, 11, 15, 9, 13, 6, 11, 8, 12, 6, 9, 4,
-                      ].map((h) {
-                        final dynamicHeight = _isPlaying
-                            ? (h * 1.15).clamp(4.0, 18.0)
-                            : h.toDouble();
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          width: 2,
-                          height: dynamicHeight,
-                          decoration: BoxDecoration(
-                            color: h > 10
-                                ? AppColors.primary
-                                : (isDark
-                                    ? AppColors.darkTextMuted.withValues(alpha: 0.45)
-                                    : AppColors.surfaceBorder),
-                            borderRadius: BorderRadius.circular(1.5),
-                          ),
-                        );
-                      }).toList(),
+                    child: RepaintBoundary(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          4, 8, 13, 7, 11, 15, 9, 13, 6, 11, 8, 12, 6, 9, 4,
+                        ].map((h) {
+                          final dynamicHeight = _isPlaying
+                              ? (h * 1.15).clamp(4.0, 18.0)
+                              : h.toDouble();
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            width: 2,
+                            height: dynamicHeight,
+                            decoration: BoxDecoration(
+                              color: h > 10
+                                  ? colors.accent
+                                  : colors.textMuted.withValues(alpha: 0.45),
+                              borderRadius: BorderRadius.circular(1.5),
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -198,9 +188,7 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                       fontFamily: 'monospace',
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
-                      color: isDark
-                          ? AppColors.darkTextMuted
-                          : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ],
@@ -216,13 +204,13 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceElevated
-                      : AppColors.textPrimary,
+                  color: colors.isDark
+                      ? colors.surfaceElevated
+                      : colors.textPrimary,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorderHighlight
+                    color: colors.isDark
+                        ? colors.borderHighlight
                         : Colors.transparent,
                   ),
                 ),
@@ -234,18 +222,15 @@ class _DailyBriefingCardState extends State<DailyBriefingCard> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : Colors.white,
+                        color: colors.isDark ? colors.textPrimary : Colors.white,
                       ),
                     ),
                     const SizedBox(width: 5),
                     Icon(
                       Icons.arrow_forward_rounded,
                       size: 12.5,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : Colors.white,
+                      color:
+                          colors.isDark ? colors.textSecondary : Colors.white,
                     ),
                   ],
                 ),

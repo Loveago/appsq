@@ -6,10 +6,8 @@ import {
   Eye,
   Filter,
   Server,
-  BrainCircuit,
   DollarSign,
   HardDrive,
-  Sparkles,
   Settings,
   CheckCircle2,
   AlertCircle,
@@ -76,6 +74,36 @@ type Tab =
   | 'system-health'
   | 'settings'
   | 'cloud-sync';
+
+function VyNotesMark({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="vynotes-folio-bg" x1="16" y1="0" x2="16" y2="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#14161D" />
+          <stop offset="100%" stopColor="#0A0A0C" />
+        </linearGradient>
+      </defs>
+      <rect x="0.5" y="0.5" width="31" height="31" rx="8" fill="url(#vynotes-folio-bg)" stroke="rgba(255,255,255,0.1)" />
+      <path d="M8 1.25H24" stroke="rgba(255,255,255,0.22)" strokeWidth="0.75" strokeLinecap="round" />
+      <path
+        d="M8.5 6.5C8.5 5.94772 8.94772 5.5 9.5 5.5H18.5L23.5 10.5V25.5C23.5 26.0523 23.0523 26.5 22.5 26.5H9.5C8.94772 26.5 8.5 26.0523 8.5 25.5V6.5Z"
+        fill="#FAF9F6"
+      />
+      <path d="M18.5 5.5V9.5C18.5 10.0523 18.9477 10.5 19.5 10.5H23.5L18.5 5.5Z" fill="#D4D2CC" />
+      <path d="M11.5 5.5H13.75V13L12.625 11.8L11.5 13V5.5Z" fill="#5E6AD2" />
+      <path d="M11.5 16.5H20.5" stroke="#18181B" strokeWidth="1.35" strokeLinecap="round" strokeOpacity="0.85" />
+      <path d="M11.5 19.75H19" stroke="#18181B" strokeWidth="1.35" strokeLinecap="round" strokeOpacity="0.55" />
+      <path d="M11.5 23H16.5" stroke="#18181B" strokeWidth="1.35" strokeLinecap="round" strokeOpacity="0.35" />
+    </svg>
+  );
+}
 
 export default function AdminDashboard() {
   const [authToken, setAuthToken] = useState<string | null>(null);
@@ -192,7 +220,7 @@ export default function AdminDashboard() {
         googlePlayProductId: 'ai_notes_pro_monthly',
         appStoreProductId: 'ai_notes_pro_monthly',
         billingPeriod: 'MONTHLY',
-        title: 'Mindora Pro Monthly',
+        title: 'VyNotes Pro Monthly',
         badgeText: 'Flexible',
         trialDays: 7,
         order: 1,
@@ -204,7 +232,7 @@ export default function AdminDashboard() {
         googlePlayProductId: 'ai_notes_pro_annual',
         appStoreProductId: 'ai_notes_pro_annual',
         billingPeriod: 'ANNUAL',
-        title: 'Mindora Pro Annual',
+        title: 'VyNotes Pro Annual',
         badgeText: 'Best Value • Save 40%',
         trialDays: 7,
         order: 2,
@@ -212,14 +240,14 @@ export default function AdminDashboard() {
       },
     ],
     display: {
-      headline: 'Unlock the Full Power of Mindora Pro',
+      headline: 'Unlock the Full Power of VyNotes Pro',
       subheadline: 'Infinite context, unlimited speech transcription, and autonomous AI task reasoning.',
       proBenefits: [
         'Unlimited AI chat reasoning with gpt-4o-mini',
         'Unlimited AssemblyAI speech-to-text audio memos',
         'Pro Meeting Mode with live speaker diarization',
         'Automatic general-purpose task extraction',
-        'Priority vector search & semantic second brain',
+        'Priority semantic search & connected workspace',
       ],
       trialDisclosure: '7 days free, then automatically renews. Cancel anytime in Google Play / App Store account settings.',
       maintenanceMode: false,
@@ -1204,14 +1232,12 @@ export default function AdminDashboard() {
           <div className="glass-panel rounded-2xl p-8 md:p-9 shadow-2xl space-y-6 relative">
             {/* Top Brand Banner */}
             <div className="flex flex-col items-center text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#17181C] border border-white/10 flex items-center justify-center text-[#F3F4F6]">
-                <BrainCircuit className="w-6 h-6" />
-              </div>
+              <VyNotesMark className="w-12 h-12" />
               <div>
                 <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight flex items-center justify-center gap-2">
-                  VyNotes <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[#9CA0AB]">ADMIN</span>
+                  VyNotes <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[#9CA0AB]">CONSOLE</span>
                 </h1>
-                <p className="text-xs text-[#9CA0AB] mt-1">Second Brain Operations Console</p>
+                <p className="text-xs text-[#9CA0AB] mt-1">Workspace Operations Console</p>
               </div>
             </div>
 
@@ -1242,7 +1268,7 @@ export default function AdminDashboard() {
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="admin@mindora.ai"
+                    placeholder="admin@vynotes.app"
                     className="w-full px-3.5 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-xl text-[#F3F4F6] text-xs placeholder:text-[#666A75] focus:outline-none focus:border-[#5E6AD2] transition-colors font-mono"
                   />
                 </div>
@@ -1308,9 +1334,7 @@ export default function AdminDashboard() {
         {/* Left: Brand Identity */}
         <div className="flex items-center gap-3">
           <div className="relative cursor-pointer" onClick={() => setActiveTab("overview")}>
-            <div className="w-9 h-9 rounded-xl bg-[#17181C] border border-white/10 flex items-center justify-center text-[#F3F4F6]">
-              <BrainCircuit className="w-4 h-4" />
-            </div>
+            <VyNotesMark className="w-9 h-9" />
             <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[#0A0A0C]"></span>
           </div>
           <div>
@@ -1320,7 +1344,7 @@ export default function AdminDashboard() {
                 CONSOLE
               </span>
             </div>
-            <div className="text-[11px] text-[#666A75]">Second Brain Administration</div>
+            <div className="text-[11px] text-[#666A75]">Workspace Administration</div>
           </div>
         </div>
 
@@ -1392,7 +1416,7 @@ export default function AdminDashboard() {
               <div className="absolute right-0 mt-2 w-56 glass-dropdown rounded-xl p-1.5 z-50">
                 <div className="px-3 py-2 border-b border-white/[0.08] text-xs">
                   <div className="font-semibold text-[#F3F4F6]">Emmanuel Ago</div>
-                  <div className="text-[11px] text-[#9CA0AB] font-mono truncate">admin@mindora.ai</div>
+                  <div className="text-[11px] text-[#9CA0AB] font-mono truncate">admin@vynotes.app</div>
                 </div>
                 <div className="p-1 space-y-0.5">
                   <button
@@ -1477,8 +1501,8 @@ export default function AdminDashboard() {
                 { id: "users", label: "User Directory", icon: Users, badge: metrics?.users?.total ? String(metrics.users.total) : undefined },
                 { id: "subscriptions", label: "In-App Purchases", icon: CreditCard, badge: "RevenueCat" },
                 { id: "cloud-sync", label: "Cloud Notes Sync", icon: Cloud, badge: syncConfig.enabled ? "Pro Only" : "Off" },
-                { id: "ai-providers", label: "AI Gateways", icon: BrainCircuit, badge: "Hot-Swap" },
-                { id: "notes", label: "Content & Brain", icon: FileText, badge: "Moderation" },
+                { id: "ai-providers", label: "AI Gateways", icon: Cpu, badge: "Hot-Swap" },
+                { id: "notes", label: "Content & Knowledge", icon: FileText, badge: "Moderation" },
                 { id: "feature-flags", label: "Feature Flags", icon: Flag, badge: "Dynamic" },
                 { id: "plans-limits", label: "Plans & Quotas", icon: Sliders, badge: "Rules" },
                 { id: "ads", label: "Monetization & Ads", icon: Radio, badge: "AdMob" },
@@ -1573,7 +1597,7 @@ export default function AdminDashboard() {
                       Good morning, Emmanuel
                     </h1>
                     <p className="text-xs md:text-sm text-[#9CA0AB] max-w-xl leading-relaxed">
-                      All VyNotes second brain services, pgvector embeddings, and audio transcription engines are online and operating normally.
+                      All VyNotes workspace services, pgvector embeddings, and audio transcription engines are online and operating normally.
                     </p>
                   </div>
 
@@ -1611,7 +1635,7 @@ export default function AdminDashboard() {
                   className="glass-panel glass-panel-hover p-5 rounded-2xl border-white/[0.07] flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">Registered Brains</span>
+                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">Registered Users</span>
                     <div className="w-8 h-8 rounded-lg bg-[#1C1D22] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB] group-hover:text-white transition-colors">
                       <Users className="w-4 h-4" />
                     </div>
@@ -1688,15 +1712,15 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* 4. Total Content & Brain Entities */}
+                {/* 4. Total Content & Knowledge Items */}
                 <div
                   onClick={() => setActiveTab("notes")}
                   className="glass-panel glass-panel-hover p-5 rounded-2xl border-white/[0.07] flex flex-col justify-between space-y-4 cursor-pointer relative overflow-hidden group"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">Brain Artifacts</span>
+                    <span className="text-[11px] font-semibold text-[#9CA0AB] uppercase tracking-wider">Knowledge Items</span>
                     <div className="w-8 h-8 rounded-lg bg-[#1C1D22] border border-white/[0.08] flex items-center justify-center text-[#9CA0AB] group-hover:text-white transition-colors">
-                      <BrainCircuit className="w-4 h-4" />
+                      <Layers className="w-4 h-4" />
                     </div>
                   </div>
                   <div>
@@ -1798,7 +1822,7 @@ export default function AdminDashboard() {
                     {[
                       {
                         title: "User Authenticated",
-                        desc: usersList[0]?.email || "alpha_member@mindora.ai",
+                        desc: usersList[0]?.email || "alpha_member@vynotes.app",
                         time: "Just now",
                         icon: Users,
                         badgeBg: "bg-[#1C1D22] text-indigo-400 border-white/[0.08]",
@@ -1807,12 +1831,12 @@ export default function AdminDashboard() {
                         title: "AI Gateway Hot-Swap",
                         desc: "ModelFlare universal-2 ready",
                         time: "4m ago",
-                        icon: BrainCircuit,
+                        icon: Cpu,
                         badgeBg: "bg-[#1C1D22] text-emerald-400 border-white/[0.08]",
                       },
                       {
                         title: "Pro Subscription Active",
-                        desc: "Full unconstrained second brain",
+                        desc: "Full unconstrained workspace",
                         time: "21m ago",
                         icon: CreditCard,
                         badgeBg: "bg-[#1C1D22] text-[#F3F4F6] border-white/[0.08]",
@@ -1848,7 +1872,7 @@ export default function AdminDashboard() {
                 <div className="lg:col-span-3 glass-panel p-6 rounded-2xl border-white/[0.07] space-y-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-[#F3F4F6] flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-indigo-400" />
+                      <Sliders className="w-4 h-4 text-[#5E6AD2]" />
                       Quick Controls
                     </h3>
                   </div>
@@ -1856,7 +1880,7 @@ export default function AdminDashboard() {
                   <div className="grid grid-cols-2 gap-2.5">
                     {[
                       { label: "Purchases & RC", icon: CreditCard, tab: "subscriptions", color: "text-[#9CA0AB]" },
-                      { label: "AI Gateways", icon: BrainCircuit, tab: "ai-providers", color: "text-indigo-400" },
+                      { label: "AI Gateways", icon: Cpu, tab: "ai-providers", color: "text-indigo-400" },
                       { label: "User Access", icon: Users, tab: "users", color: "text-[#9CA0AB]" },
                       { label: "Feature Flags", icon: Flag, tab: "feature-flags", color: "text-amber-400" },
                       { label: "Ad Network", icon: Radio, tab: "ads", color: "text-emerald-400" },
@@ -1904,8 +1928,8 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="px-3.5 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-[11px] font-mono text-purple-300 font-bold flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                  <div className="px-3.5 py-1.5 rounded-xl bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 text-[11px] font-mono text-[#818CF8] font-bold flex items-center gap-1.5">
+                    <Star className="w-3.5 h-3.5 text-[#818CF8]" />
                     <span>{usersList.filter(u => u.plan === 'PRO' || u.subscriptionTier === 'PRO').length} Pro</span>
                   </div>
                   <div className="px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] font-mono text-amber-300 font-bold">
@@ -1918,7 +1942,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* Filter & Live Search Bar */}
-              <div className="glass-panel border-white/10 rounded-[28px] p-4 shadow-xl backdrop-blur-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+              <div className="glass-panel border-white/10 rounded-2xl p-4 shadow-xl backdrop-blur-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -1927,7 +1951,7 @@ export default function AdminDashboard() {
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearchUsers()}
-                    className="w-full pl-10 pr-4 py-2 bg-[#05070D]/80 border border-white/10 rounded-2xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                    className="w-full pl-10 pr-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                   />
                 </div>
 
@@ -1935,7 +1959,7 @@ export default function AdminDashboard() {
                   <select
                     value={userPlanFilter}
                     onChange={(e) => setUserPlanFilter(e.target.value)}
-                    className="px-3.5 py-2 bg-[#05070D]/80 border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                    className="px-3.5 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                   >
                     <option value="ALL">All Plans</option>
                     <option value="PRO">Pro Subscribers</option>
@@ -1946,7 +1970,7 @@ export default function AdminDashboard() {
                   <select
                     value={userStatusFilter}
                     onChange={(e) => setUserStatusFilter(e.target.value)}
-                    className="px-3.5 py-2 bg-[#05070D]/80 border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                    className="px-3.5 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                   >
                     <option value="ALL">All Statuses</option>
                     <option value="ACTIVE">Active Accounts</option>
@@ -1956,7 +1980,7 @@ export default function AdminDashboard() {
                   <select
                     value={userRoleFilter}
                     onChange={(e) => setUserRoleFilter(e.target.value)}
-                    className="px-3.5 py-2 bg-[#05070D]/80 border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                    className="px-3.5 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                   >
                     <option value="ALL">All Roles</option>
                     <option value="USER">User Role</option>
@@ -1965,7 +1989,7 @@ export default function AdminDashboard() {
 
                   <button
                     onClick={handleSearchUsers}
-                    className="px-5 py-2 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] hover:opacity-95 text-white rounded-2xl text-xs font-bold shadow-lg shadow-purple-600/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+                    className="px-5 py-2 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-2xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"
                   >
                     <Filter className="w-3.5 h-3.5" />
                     <span>Apply Filter</span>
@@ -1974,15 +1998,15 @@ export default function AdminDashboard() {
               </div>
 
               {/* Users Table */}
-              <div className="glass-panel border-white/10 rounded-[30px] overflow-hidden shadow-2xl backdrop-blur-2xl">
+              <div className="glass-panel border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-2xl">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-300">
-                    <thead className="bg-[#05070D]/90 text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-white/10">
+                    <thead className="bg-[#121316] text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-white/10">
                       <tr>
                         <th className="py-3.5 px-5">User</th>
                         <th className="py-3.5 px-4">Role</th>
                         <th className="py-3.5 px-4">Plan & Entitlement</th>
-                        <th className="py-3.5 px-4">Second Brain Usage</th>
+                        <th className="py-3.5 px-4">Workspace Usage</th>
                         <th className="py-3.5 px-4">Status</th>
                         <th className="py-3.5 px-4">Registered</th>
                         <th className="py-3.5 px-5 text-right">Actions</th>
@@ -1999,7 +2023,7 @@ export default function AdminDashboard() {
                             <tr key={user.id} className="hover:bg-white/[0.02] transition-colors">
                               <td className="py-3.5 px-5">
                                 <div className="flex items-center gap-3">
-                                  <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-purple-600/30 to-fuchsia-600/30 border border-purple-500/30 text-purple-200 flex items-center justify-center font-bold text-xs shadow-md">
+                                  <div className="w-9 h-9 rounded-2xl bg-[#191B20] border border-[#5E6AD2]/25 text-[#F3F4F6] flex items-center justify-center font-bold text-xs shadow-md">
                                     {initials}
                                   </div>
                                   <div>
@@ -2020,11 +2044,11 @@ export default function AdminDashboard() {
                               <td className="py-3.5 px-4">
                                 {isPro ? (
                                   <div>
-                                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30 flex items-center gap-1.5 w-max shadow-sm">
-                                      <Sparkles className="w-3 h-3 text-purple-400 animate-spin" style={{ animationDuration: '4s' }} /> PRO SUBSCRIBER
+                                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/25 flex items-center gap-1.5 w-max shadow-sm">
+                                      <Star className="w-3 h-3 text-[#818CF8]" /> PRO SUBSCRIBER
                                     </span>
                                     {user.subscriptions?.[0] && (
-                                      <span className="text-[9px] text-purple-400/90 font-mono block mt-1">
+                                      <span className="text-[9px] text-[#818CF8]/90 font-mono block mt-1">
                                         via {user.subscriptions[0].store === 'PLAY_STORE' ? 'Google Play' : user.subscriptions[0].store === 'APP_STORE' ? 'App Store' : user.subscriptions[0].store || 'RevenueCat'}
                                       </span>
                                     )}
@@ -2048,7 +2072,7 @@ export default function AdminDashboard() {
                                     ? 'bg-red-500/10 text-red-400 border-red-500/30'
                                     : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                                 }`}>
-                                  <span className={`w-1.5 h-1.5 rounded-full ${user.isSuspended ? 'bg-red-400' : 'bg-emerald-400 animate-pulse'}`}></span>
+                                  <span className={`w-1.5 h-1.5 rounded-full ${user.isSuspended ? 'bg-red-400' : 'bg-emerald-400'}`}></span>
                                   {user.isSuspended || user.accountStatus === 'SUSPENDED' ? 'SUSPENDED' : 'ACTIVE'}
                                 </span>
                               </td>
@@ -2062,9 +2086,9 @@ export default function AdminDashboard() {
                               <td className="py-3.5 px-5 text-right space-x-2">
                                 <button
                                   onClick={() => handleOpenUserDrawer(user)}
-                                  className="px-3.5 py-1.5 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 border border-white/10 hover:border-purple-500/40 transition-all shadow-sm"
+                                  className="px-3.5 py-1.5 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 border border-white/10 hover:border-[#5E6AD2]/30 transition-all shadow-sm"
                                 >
-                                  <Sliders className="w-3 h-3 text-purple-400" />
+                                  <Sliders className="w-3 h-3 text-[#818CF8]" />
                                   <span>Manage & Quotas</span>
                                 </button>
                                 <button
@@ -2148,7 +2172,7 @@ export default function AdminDashboard() {
                             <select
                               value={editPlan}
                               onChange={(e) => setEditPlan(e.target.value as any)}
-                              className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                              className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                             >
                               <option value="PRO">PRO Subscription</option>
                               <option value="TRIAL">7-Day Free Trial</option>
@@ -2161,7 +2185,7 @@ export default function AdminDashboard() {
                               type="number"
                               value={editDurationDays}
                               onChange={(e) => setEditDurationDays(Number(e.target.value))}
-                              className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                              className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                             />
                           </div>
                         </div>
@@ -2173,14 +2197,14 @@ export default function AdminDashboard() {
                             value={overrideReason}
                             onChange={(e) => setOverrideReason(e.target.value)}
                             placeholder="e.g. VIP Customer Support / QA testing override"
-                            className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500 font-medium transition-all"
+                            className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2] font-medium transition-all"
                           />
                         </div>
 
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleOverrideUserSubscription(selectedUser.id, editPlan, editDurationDays)}
-                            className="flex-1 py-2 px-3 bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:opacity-95 text-white rounded-xl text-xs font-semibold shadow-md shadow-purple-600/20 flex items-center justify-center gap-1.5"
+                            className="flex-1 py-2 px-3 bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:opacity-95 text-white rounded-xl text-xs font-semibold shadow-md  flex items-center justify-center gap-1.5"
                           >
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>Apply Audited Override</span>
@@ -2194,10 +2218,10 @@ export default function AdminDashboard() {
                         </div>
 
                         {selectedUser.subscriptions && selectedUser.subscriptions.length > 0 && (
-                          <div className="p-3.5 bg-black/40 border border-purple-500/20 rounded-2xl space-y-2 mt-2">
+                          <div className="p-3.5 bg-black/40 border border-[#5E6AD2]/20 rounded-2xl space-y-2 mt-2">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-bold text-purple-300">Active Store Subscription</span>
-                              <span className="font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px]">
+                              <span className="font-bold text-[#818CF8]">Active Store Subscription</span>
+                              <span className="font-mono px-2 py-0.5 rounded-full bg-[#5E6AD2]/15 text-[#818CF8] border border-[#5E6AD2]/25 text-[10px]">
                                 {selectedUser.subscriptions[0].store || 'STORE'}
                               </span>
                             </div>
@@ -2338,8 +2362,8 @@ export default function AdminDashboard() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-500/10 text-pink-400 border border-pink-500/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                      <CreditCard className="w-3 h-3 text-pink-400" />
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                      <CreditCard className="w-3 h-3 text-[#818CF8]" />
                       Store & Billing Engine
                     </span>
                     <span className="text-xs text-slate-500">• Google Play & App Store via RevenueCat</span>
@@ -2365,7 +2389,7 @@ export default function AdminDashboard() {
                         : 'bg-amber-950/60 border-amber-500/40 text-amber-300'
                     }`}
                   >
-                    <span className={`w-2 h-2 rounded-full ${billingConfig.environment === 'PRODUCTION' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`}></span>
+                    <span className={`w-2 h-2 rounded-full ${billingConfig.environment === 'PRODUCTION' ? 'bg-emerald-400' : 'bg-amber-400'}`}></span>
                     <span>Env: {billingConfig.environment || 'PRODUCTION'}</span>
                   </button>
 
@@ -2374,14 +2398,14 @@ export default function AdminDashboard() {
                     disabled={isTestingRcConnection}
                     className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-700 disabled:opacity-50 transition-all"
                   >
-                    <Play className={`w-3.5 h-3.5 text-purple-400 ${isTestingRcConnection ? 'animate-spin' : ''}`} />
+                    <Play className={`w-3.5 h-3.5 text-[#818CF8] ${isTestingRcConnection ? 'animate-spin' : ''}`} />
                     <span>{isTestingRcConnection ? 'Testing API...' : 'Test Connection'}</span>
                   </button>
 
                   <button
                     onClick={() => handleSaveBillingConfig()}
                     disabled={isSavingBillingConfig}
-                    className="px-5 py-2 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] hover:opacity-95 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-lg shadow-purple-600/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                    className="px-5 py-2 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isSavingBillingConfig ? 'animate-spin' : ''}`} />
                     <span>{isSavingBillingConfig ? 'Saving...' : 'Save Configuration'}</span>
@@ -2413,7 +2437,7 @@ export default function AdminDashboard() {
                 <div className="glass-panel p-5 rounded-[26px] border-white/10 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">RevenueCat API</span>
-                    <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400">
+                    <div className="p-2 rounded-xl bg-[#5E6AD2]/10 text-[#818CF8]">
                       <Zap className="w-4 h-4" />
                     </div>
                   </div>
@@ -2428,14 +2452,14 @@ export default function AdminDashboard() {
                 <div className="glass-panel p-5 rounded-[26px] border-white/10 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Store Products</span>
-                    <div className="p-2 rounded-xl bg-pink-500/10 text-pink-400">
+                    <div className="p-2 rounded-xl bg-[#5E6AD2]/10 text-[#818CF8]">
                       <CreditCard className="w-4 h-4" />
                     </div>
                   </div>
                   <div className="text-xl font-black text-white">
                     {billingConfig.products?.filter((p: any) => p.isEnabled).length ?? 2} Active Products
                   </div>
-                  <div className="text-[11px] text-pink-400">
+                  <div className="text-[11px] text-[#818CF8]">
                     Google Play & App Store synchronized
                   </div>
                 </div>
@@ -2462,7 +2486,7 @@ export default function AdminDashboard() {
                 <div className="glass-panel border-white/10 rounded-[32px] p-6 md:p-7 space-y-5 shadow-2xl backdrop-blur-2xl">
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-400">
+                      <div className="p-2 bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 rounded-xl text-[#818CF8]">
                         <Key className="w-4 h-4" />
                       </div>
                       <div>
@@ -2470,7 +2494,7 @@ export default function AdminDashboard() {
                         <p className="text-[11px] text-slate-400">Public mobile keys and encrypted backend secrets</p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-purple-400 bg-purple-950/80 px-2 py-0.5 rounded-md border border-purple-500/30">
+                    <span className="text-[10px] font-mono text-[#818CF8] bg-[#191B20] px-2 py-0.5 rounded-md border border-[#5E6AD2]/25">
                       AES-256-GCM
                     </span>
                   </div>
@@ -2483,7 +2507,7 @@ export default function AdminDashboard() {
                         value={billingConfig.androidPublicKey || ''}
                         onChange={(e) => setBillingConfig({ ...billingConfig, androidPublicKey: e.target.value })}
                         placeholder="goog_..."
-                        className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-purple-500 transition-all"
+                        className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2] transition-all"
                       />
                       <span className="text-[10px] text-slate-500 mt-0.5 block">Shared with mobile app via public configuration endpoint</span>
                     </div>
@@ -2495,7 +2519,7 @@ export default function AdminDashboard() {
                         value={billingConfig.iosPublicKey || ''}
                         onChange={(e) => setBillingConfig({ ...billingConfig, iosPublicKey: e.target.value })}
                         placeholder="appl_..."
-                        className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-purple-500 transition-all"
+                        className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2] transition-all"
                       />
                       <span className="text-[10px] text-slate-500 mt-0.5 block">Used by iOS builds to initiate Apple In-App Purchases</span>
                     </div>
@@ -2507,7 +2531,7 @@ export default function AdminDashboard() {
                         value={billingConfig.serverSecretKey || ''}
                         onChange={(e) => setBillingConfig({ ...billingConfig, serverSecretKey: e.target.value })}
                         placeholder="sk_..."
-                        className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-purple-500 transition-all"
+                        className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2] transition-all"
                       />
                       <span className="text-[10px] text-slate-500 mt-0.5 block">Encrypted at rest on PostgreSQL. Leave masked (•••) to keep current secret intact.</span>
                     </div>
@@ -2519,7 +2543,7 @@ export default function AdminDashboard() {
                         value={billingConfig.webhookSecret || ''}
                         onChange={(e) => setBillingConfig({ ...billingConfig, webhookSecret: e.target.value })}
                         placeholder="whsec_... or Bearer token"
-                        className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-purple-500 transition-all"
+                        className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2] transition-all"
                       />
                       <span className="text-[10px] text-slate-500 mt-0.5 block">Validated on Authorization header of incoming RevenueCat webhook dispatches</span>
                     </div>
@@ -2530,13 +2554,13 @@ export default function AdminDashboard() {
                         <button
                           type="button"
                           onClick={handleCopyWebhookUrl}
-                          className="px-2.5 py-1 bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 rounded-lg text-[11px] font-mono flex items-center gap-1.5 transition-all"
+                          className="px-2.5 py-1 bg-[#5E6AD2]/15 hover:bg-[#5E6AD2]/20 text-[#818CF8] rounded-lg text-[11px] font-mono flex items-center gap-1.5 transition-all"
                         >
                           {copiedWebhookUrl ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                           <span>{copiedWebhookUrl ? 'Copied!' : 'Copy URL'}</span>
                         </button>
                       </div>
-                      <div className="text-[11px] font-mono text-purple-300 break-all select-all bg-purple-950/30 p-2 rounded-xl border border-purple-500/20">
+                      <div className="text-[11px] font-mono text-[#818CF8] break-all select-all bg-[#191B20] p-2 rounded-xl border border-[#5E6AD2]/20">
                         {(process.env.NEXT_PUBLIC_API_URL || 'https://appsq-two.vercel.app')}/billing/webhook/revenuecat
                       </div>
                       <p className="text-[10px] text-slate-400">
@@ -2550,15 +2574,15 @@ export default function AdminDashboard() {
                 <div className="glass-panel border-white/10 rounded-[32px] p-6 md:p-7 space-y-5 shadow-2xl backdrop-blur-2xl">
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2 bg-pink-500/10 border border-pink-500/20 rounded-xl text-pink-400">
-                        <Sparkles className="w-4 h-4" />
+                      <div className="p-2 bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 rounded-xl text-[#818CF8]">
+                        <Layers className="w-4 h-4" />
                       </div>
                       <div>
                         <h3 className="text-sm font-bold text-white">Paywall Copy & Display Settings</h3>
                         <p className="text-[11px] text-slate-400">Over-the-air text, highlights, and safety toggles</p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-pink-400 bg-pink-950/80 px-2 py-0.5 rounded-md border border-pink-500/30">
+                    <span className="text-[10px] font-mono text-[#818CF8] bg-[#191B20] px-2 py-0.5 rounded-md border border-[#5E6AD2]/25">
                       LIVE ON MOBILE
                     </span>
                   </div>
@@ -2573,8 +2597,8 @@ export default function AdminDashboard() {
                           ...billingConfig,
                           display: { ...billingConfig.display, headline: e.target.value },
                         })}
-                        placeholder="Unlock the Full Power of Mindora Pro"
-                        className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-pink-500 transition-all font-medium"
+                        placeholder="Unlock the Full Power of VyNotes Pro"
+                        className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] transition-all font-medium"
                       />
                     </div>
 
@@ -2588,7 +2612,7 @@ export default function AdminDashboard() {
                           display: { ...billingConfig.display, subheadline: e.target.value },
                         })}
                         placeholder="Infinite context, unlimited speech transcription..."
-                        className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-pink-500 transition-all font-medium resize-none"
+                        className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] transition-all font-medium resize-none"
                       />
                     </div>
 
@@ -2608,7 +2632,7 @@ export default function AdminDashboard() {
                                   display: { ...billingConfig.display, proBenefits: updated },
                                 });
                               }}
-                              className="flex-1 px-3 py-1.5 bg-[#05070D] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500"
+                              className="flex-1 px-3 py-1.5 bg-[#0A0A0C] border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-[#5E6AD2]"
                             />
                             <button
                               type="button"
@@ -2637,7 +2661,7 @@ export default function AdminDashboard() {
                         }}
                         className="mt-2 px-3 py-1 bg-white/5 hover:bg-white/10 text-slate-300 rounded-xl text-[11px] font-semibold flex items-center gap-1 border border-white/10 transition-all"
                       >
-                        <Plus className="w-3 h-3 text-purple-400" />
+                        <Plus className="w-3 h-3 text-[#818CF8]" />
                         <span>Add Benefit Bullet</span>
                       </button>
                     </div>
@@ -2652,7 +2676,7 @@ export default function AdminDashboard() {
                           display: { ...billingConfig.display, trialDisclosure: e.target.value },
                         })}
                         placeholder="7 days free, then automatically renews..."
-                        className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-pink-500 transition-all"
+                        className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] transition-all"
                       />
                     </div>
 
@@ -2692,11 +2716,11 @@ export default function AdminDashboard() {
               </div>
 
               {/* 3. Subscription Product Catalog & Mapping Table */}
-              <div className="glass-panel border-white/10 rounded-[30px] overflow-hidden shadow-2xl backdrop-blur-2xl space-y-4 p-6">
+              <div className="glass-panel border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-2xl space-y-4 p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/10">
                   <div>
                     <h3 className="text-base font-bold text-white flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-purple-400" />
+                      <CreditCard className="w-4 h-4 text-[#818CF8]" />
                       <span>Store Product Catalog & Package Mappings</span>
                     </h3>
                     <p className="text-xs text-slate-400 mt-0.5">
@@ -2712,7 +2736,7 @@ export default function AdminDashboard() {
                         googlePlayProductId: 'ai_notes_pro_monthly',
                         appStoreProductId: 'ai_notes_pro_monthly',
                         billingPeriod: 'MONTHLY',
-                        title: 'Mindora Pro Monthly',
+                        title: 'VyNotes Pro Monthly',
                         badgeText: '',
                         trialDays: 7,
                         order: (billingConfig.products?.length || 0) + 1,
@@ -2720,7 +2744,7 @@ export default function AdminDashboard() {
                       });
                       setIsProductModalOpen(true);
                     }}
-                    className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-purple-500/30 transition-all shadow-sm"
+                    className="px-4 py-2 bg-[#5E6AD2]/15 hover:bg-[#5E6AD2]/20 text-[#818CF8] rounded-xl text-xs font-bold flex items-center gap-1.5 border border-[#5E6AD2]/25 transition-all shadow-sm"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Product Mapping</span>
@@ -2729,7 +2753,7 @@ export default function AdminDashboard() {
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-300">
-                    <thead className="bg-[#05070D]/90 text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-white/10">
+                    <thead className="bg-[#121316] text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-white/10">
                       <tr>
                         <th className="py-3 px-4">Product / Title</th>
                         <th className="py-3 px-4">Period</th>
@@ -2750,7 +2774,7 @@ export default function AdminDashboard() {
                             <span className="block font-mono text-[10px] text-slate-500 font-normal">{prod.id}</span>
                           </td>
                           <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-300 border border-purple-500/20 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20 text-[10px] font-bold">
                               {prod.billingPeriod}
                             </span>
                           </td>
@@ -2758,7 +2782,7 @@ export default function AdminDashboard() {
                           <td className="py-3 px-4 text-emerald-300">{prod.googlePlayProductId}</td>
                           <td className="py-3 px-4 text-cyan-300">{prod.appStoreProductId}</td>
                           <td className="py-3 px-4 text-slate-300">{prod.trialDays ? `${prod.trialDays}d Free` : 'No Trial'}</td>
-                          <td className="py-3 px-4 font-sans text-pink-300">{prod.badgeText || '—'}</td>
+                          <td className="py-3 px-4 font-sans text-[#818CF8]">{prod.badgeText || '—'}</td>
                           <td className="py-3 px-4">
                             <button
                               type="button"
@@ -2807,7 +2831,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* 4. Live RevenueCat Webhook Telemetry */}
-              <div className="glass-panel border-white/10 rounded-[30px] overflow-hidden shadow-2xl backdrop-blur-2xl space-y-4 p-6">
+              <div className="glass-panel border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-2xl space-y-4 p-6">
                 <div className="flex items-center justify-between pb-2 border-b border-white/10">
                   <div className="flex items-center gap-2.5">
                     <div className="p-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-cyan-400">
@@ -2846,7 +2870,7 @@ export default function AdminDashboard() {
                         ? 'bg-red-500/10 text-red-400 border-red-500/30'
                         : isIssue
                         ? 'bg-orange-500/10 text-orange-400 border-orange-500/30'
-                        : 'bg-purple-500/10 text-purple-400 border-purple-500/30';
+                        : 'bg-[#5E6AD2]/10 text-[#818CF8] border-[#5E6AD2]/25';
 
                       return (
                         <div key={evt.id || i} className="py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-white/[0.02] rounded-xl transition-colors">
@@ -2886,7 +2910,7 @@ export default function AdminDashboard() {
                     })
                   ) : (
                     <div className="p-12 text-center text-xs text-slate-500 flex flex-col items-center justify-center gap-2">
-                      <ShieldCheck className="w-8 h-8 text-purple-400/80 mb-1" />
+                      <ShieldCheck className="w-8 h-8 text-[#818CF8]/80 mb-1" />
                       <span className="font-semibold text-slate-300">No Webhook Events Recorded Yet</span>
                       <span>Incoming transaction events from Google Play Billing and Apple StoreKit will display here in real time.</span>
                     </div>
@@ -2911,7 +2935,7 @@ export default function AdminDashboard() {
                             type="text"
                             value={editingProduct.title || ''}
                             onChange={(e) => setEditingProduct({ ...editingProduct, title: e.target.value })}
-                            className="w-full px-3 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white focus:outline-none focus:border-purple-500 font-medium"
+                            className="w-full px-3 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white focus:outline-none focus:border-[#5E6AD2] font-medium"
                           />
                         </div>
                         <div>
@@ -2919,7 +2943,7 @@ export default function AdminDashboard() {
                           <select
                             value={editingProduct.billingPeriod || 'MONTHLY'}
                             onChange={(e) => setEditingProduct({ ...editingProduct, billingPeriod: e.target.value })}
-                            className="w-full px-3 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white focus:outline-none focus:border-purple-500 font-medium"
+                            className="w-full px-3 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white focus:outline-none focus:border-[#5E6AD2] font-medium"
                           >
                             <option value="MONTHLY">MONTHLY</option>
                             <option value="ANNUAL">ANNUAL</option>
@@ -2936,7 +2960,7 @@ export default function AdminDashboard() {
                             value={editingProduct.revenueCatPackageId || ''}
                             onChange={(e) => setEditingProduct({ ...editingProduct, revenueCatPackageId: e.target.value })}
                             placeholder="$rc_monthly"
-                            className="w-full px-3 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-purple-500"
+                            className="w-full px-3 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-[#5E6AD2]"
                           />
                         </div>
                         <div>
@@ -2946,7 +2970,7 @@ export default function AdminDashboard() {
                             value={editingProduct.badgeText || ''}
                             onChange={(e) => setEditingProduct({ ...editingProduct, badgeText: e.target.value })}
                             placeholder="Best Value • Save 40%"
-                            className="w-full px-3 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white focus:outline-none focus:border-purple-500 font-medium"
+                            className="w-full px-3 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white focus:outline-none focus:border-[#5E6AD2] font-medium"
                           />
                         </div>
                       </div>
@@ -2958,7 +2982,7 @@ export default function AdminDashboard() {
                           value={editingProduct.googlePlayProductId || ''}
                           onChange={(e) => setEditingProduct({ ...editingProduct, googlePlayProductId: e.target.value })}
                           placeholder="ai_notes_pro_monthly"
-                          className="w-full px-3 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-purple-500"
+                          className="w-full px-3 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-[#5E6AD2]"
                         />
                       </div>
 
@@ -2969,7 +2993,7 @@ export default function AdminDashboard() {
                           value={editingProduct.appStoreProductId || ''}
                           onChange={(e) => setEditingProduct({ ...editingProduct, appStoreProductId: e.target.value })}
                           placeholder="ai_notes_pro_monthly"
-                          className="w-full px-3 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-purple-500"
+                          className="w-full px-3 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white font-mono focus:outline-none focus:border-[#5E6AD2]"
                         />
                       </div>
 
@@ -2981,7 +3005,7 @@ export default function AdminDashboard() {
                             min="0"
                             value={editingProduct.trialDays ?? 7}
                             onChange={(e) => setEditingProduct({ ...editingProduct, trialDays: parseInt(e.target.value, 10) || 0 })}
-                            className="w-full px-3 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white focus:outline-none focus:border-purple-500"
+                            className="w-full px-3 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white focus:outline-none focus:border-[#5E6AD2]"
                           />
                         </div>
                         <div className="pt-4 flex items-center gap-2">
@@ -2990,7 +3014,7 @@ export default function AdminDashboard() {
                             id="productEnabledCheck"
                             checked={editingProduct.isEnabled}
                             onChange={(e) => setEditingProduct({ ...editingProduct, isEnabled: e.target.checked })}
-                            className="rounded accent-purple-500"
+                            className="rounded accent-[#5E6AD2]"
                           />
                           <label htmlFor="productEnabledCheck" className="text-white font-semibold text-xs cursor-pointer">
                             Product Active in Store
@@ -3040,7 +3064,7 @@ export default function AdminDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-400">
+                  <div className="p-2.5 rounded-2xl bg-[#5E6AD2]/10 border border-[#5E6AD2]/25 text-[#818CF8]">
                     <Sliders className="w-5 h-5" />
                   </div>
                   <div>
@@ -3055,7 +3079,7 @@ export default function AdminDashboard() {
                 <button
                   onClick={handleSavePlanLimits}
                   disabled={isSavingPlanLimits}
-                  className="px-5 py-2.5 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] hover:opacity-95 text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-xl shadow-purple-600/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                  className="px-5 py-2.5 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-xl   transition-all disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isSavingPlanLimits ? 'animate-spin' : ''}`} />
                   <span>{isSavingPlanLimits ? 'Saving to Database...' : 'Save Plan Limits'}</span>
@@ -3068,7 +3092,7 @@ export default function AdminDashboard() {
                   const isPro = tierKey === 'PRO';
                   const isTrial = tierKey === 'TRIAL';
                   const badgeColor = isPro
-                    ? 'bg-purple-950 text-purple-300 border-purple-800'
+                    ? 'bg-[#191B20] text-[#818CF8] border-white/[0.08]'
                     : isTrial
                     ? 'bg-amber-950 text-amber-300 border-amber-800'
                     : 'bg-slate-800 text-slate-300 border-slate-700';
@@ -3085,7 +3109,7 @@ export default function AdminDashboard() {
                             <div className="text-[11px] text-slate-400 mt-0.5">
                               {tierKey === 'FREE' && 'Default tier for all registered users'}
                               {tierKey === 'TRIAL' && '7-day evaluation with expanded capabilities'}
-                              {tierKey === 'PRO' && 'Full unconstrained Second Brain access'}
+                              {tierKey === 'PRO' && 'Full unconstrained workspace access'}
                             </div>
                           </div>
                           <span className={`text-[10px] font-mono px-2.5 py-1 rounded-full border font-bold ${badgeColor}`}>
@@ -3114,7 +3138,7 @@ export default function AdminDashboard() {
                                   },
                                 })
                               }
-                              className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-mono transition-all"
+                              className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-mono transition-all"
                             />
                             <p className="text-[10px] text-slate-500 mt-1">Tracks prompt tokens + completion tokens for ModelFlare AI.</p>
                           </div>
@@ -3139,7 +3163,7 @@ export default function AdminDashboard() {
                                   },
                                 })
                               }
-                              className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-mono transition-all"
+                              className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-mono transition-all"
                             />
                             <p className="text-[10px] text-slate-500 mt-1">AssemblyAI quota. (Voice recording always remains active).</p>
                           </div>
@@ -3147,7 +3171,7 @@ export default function AdminDashboard() {
                           <div>
                             <label className="flex items-center justify-between text-xs text-slate-300 font-medium mb-1.5">
                               <span>Document Scans / OCR</span>
-                              <span className="text-[11px] font-mono text-purple-400">
+                              <span className="text-[11px] font-mono text-[#818CF8]">
                                 {limits.documentScans ?? 10} scans
                               </span>
                             </label>
@@ -3164,7 +3188,7 @@ export default function AdminDashboard() {
                                   },
                                 })
                               }
-                              className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-mono transition-all"
+                              className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-mono transition-all"
                             />
                             <p className="text-[10px] text-slate-500 mt-1">Monthly document OCR & image ingestion count.</p>
                           </div>
@@ -3191,7 +3215,7 @@ export default function AdminDashboard() {
                                     },
                                   })
                                 }
-                                className="w-4 h-4 text-purple-600 bg-slate-950 border-slate-800 rounded focus:ring-purple-500"
+                                className="w-4 h-4 text-[#5E6AD2] bg-slate-950 border-slate-800 rounded focus:ring-[#5E6AD2]"
                               />
                             </label>
                           </div>
@@ -3217,8 +3241,8 @@ export default function AdminDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
-                      <BrainCircuit className="w-5 h-5" />
+                    <div className="p-2.5 rounded-2xl bg-[#191B20] border border-white/[0.08] text-[#818CF8]">
+                      <Cpu className="w-5 h-5" />
                     </div>
                     <div>
                       <h2 className="text-xl font-black text-white tracking-tight">AI Provider Hot-Swap Gateway</h2>
@@ -3228,7 +3252,7 @@ export default function AdminDashboard() {
                 </div>
                 <button
                   onClick={handleOpenAddProvider}
-                  className="px-5 py-2.5 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] hover:opacity-95 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-xl shadow-purple-600/30 hover:scale-105 active:scale-95 transition-all"
+                  className="px-5 py-2.5 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-xl   transition-all"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add New Provider
@@ -3236,11 +3260,11 @@ export default function AdminDashboard() {
               </div>
 
               {/* Live AI Gateway Diagnostic Banner */}
-              <div className="glass-panel border-white/10 rounded-[32px] p-6 shadow-xl space-y-4 backdrop-blur-2xl bg-gradient-to-br from-[#0B0F19]/90 to-[#1E1B4B]/40 border border-purple-500/20">
+              <div className="glass-panel border-white/10 rounded-[32px] p-6 shadow-xl space-y-4 backdrop-blur-2xl bg-gradient-to-br from-[#0B0F19]/90 to-[#1E1B4B]/40 border border-[#5E6AD2]/20">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono text-purple-400 uppercase tracking-wider font-semibold">Live AI Gateway Status</span>
+                      <span className="text-xs font-mono text-[#818CF8] uppercase tracking-wider font-semibold">Live AI Gateway Status</span>
                       <span className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full font-bold ${
                         activeGatewayStatus?.activeSource === 'DATABASE_PROVIDER'
                           ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
@@ -3252,7 +3276,7 @@ export default function AdminDashboard() {
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5 text-sm text-white font-bold">
-                      <span>Provider: <span className="text-purple-300 font-mono font-medium">{activeGatewayStatus?.providerName || 'Loading...'}</span></span>
+                      <span>Provider: <span className="text-[#818CF8] font-mono font-medium">{activeGatewayStatus?.providerName || 'Loading...'}</span></span>
                       <span className="text-slate-600">•</span>
                       <span>Active Chat Model: <span className="text-emerald-400 font-mono px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/60 font-semibold">{activeGatewayStatus?.model || 'gpt-4o-mini'}</span></span>
                     </div>
@@ -3265,7 +3289,7 @@ export default function AdminDashboard() {
                     <button
                       onClick={handleTestActiveGateway}
                       disabled={isTestingActiveGateway}
-                      className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg shadow-purple-600/20 disabled:opacity-50 transition-all"
+                      className="px-4 py-2.5 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm disabled:opacity-50 transition-colors"
                     >
                       <Play className={`w-3.5 h-3.5 ${isTestingActiveGateway ? 'animate-spin' : ''}`} />
                       <span>{isTestingActiveGateway ? 'Testing AI Gateway...' : 'Ping Active AI Gateway'}</span>
@@ -3299,13 +3323,13 @@ export default function AdminDashboard() {
               <div className="glass-panel border-white/10 rounded-[32px] p-7 shadow-xl space-y-5 backdrop-blur-2xl">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-purple-950/80 border border-purple-800 text-purple-400">
+                    <div className="p-2.5 rounded-xl bg-[#191B20] border border-white/[0.08] text-[#818CF8]">
                       <Mic className="w-5 h-5" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-sm font-bold text-white">AssemblyAI Audio Transcription Engine</h3>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#191B20] text-[#818CF8] border border-white/[0.08]">
                           universal-2
                         </span>
                         {assemblyAiKey ? (
@@ -3332,7 +3356,7 @@ export default function AdminDashboard() {
                       value={assemblyAiKey}
                       onChange={(e) => setAssemblyAiKey(e.target.value)}
                       placeholder="Paste AssemblyAI API Key..."
-                      className="flex-1 px-4 py-3 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder:text-slate-600 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all"
+                      className="flex-1 px-4 py-3 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white font-mono placeholder:text-slate-600 focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 transition-all"
                     />
                     <button
                       type="submit"
@@ -3345,7 +3369,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={handleTestAssemblyAi}
                       disabled={isTestingAssemblyAi}
-                      className="px-4 py-2.5 bg-purple-950/80 hover:bg-purple-900 text-purple-200 border border-purple-800 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
+                      className="px-4 py-2.5 bg-[#191B20] hover:bg-[#191B20] text-[#F3F4F6] border border-white/[0.08] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50"
                     >
                       <Play className={`w-3.5 h-3.5 ${isTestingAssemblyAi ? 'animate-spin' : ''}`} />
                       <span>{isTestingAssemblyAi ? 'Testing...' : 'Test AssemblyAI'}</span>
@@ -3372,7 +3396,7 @@ export default function AdminDashboard() {
                   aiProviders.map((prov) => (
                     <div
                       key={prov.id}
-                      className="glass-panel glass-panel-hover border-white/10 rounded-[28px] p-6 shadow-lg space-y-4 backdrop-blur-2xl"
+                      className="glass-panel glass-panel-hover border-white/10 rounded-2xl p-6 shadow-lg space-y-4 backdrop-blur-2xl"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -3395,7 +3419,7 @@ export default function AdminDashboard() {
                         <div><span className="text-slate-500">API Key:</span> •••••••••••••••• (Stored securely)</div>
                         <div className="flex items-center gap-2">
                           <span className="text-slate-500">Chat Model:</span>
-                          <span className="px-2 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-800/80 font-bold">{prov.chatModel || 'gpt-4o-mini'}</span>
+                          <span className="px-2 py-0.5 rounded bg-[#191B20] text-[#818CF8] border border-white/[0.08] font-bold">{prov.chatModel || 'gpt-4o-mini'}</span>
                         </div>
                         {prov.reasoningModel && (
                           <div className="flex items-center gap-2">
@@ -3438,7 +3462,7 @@ export default function AdminDashboard() {
 
                           <button
                             onClick={() => handleEditProvider(prov)}
-                            className="p-1.5 text-slate-400 hover:text-purple-300 rounded-lg hover:bg-slate-800 border border-slate-800 transition-colors"
+                            className="p-1.5 text-slate-400 hover:text-[#818CF8] rounded-lg hover:bg-slate-800 border border-slate-800 transition-colors"
                             title="Edit Provider & Models"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -3486,7 +3510,7 @@ export default function AdminDashboard() {
                           value={providerForm.name}
                           onChange={(e) => setProviderForm({ ...providerForm, name: e.target.value })}
                           placeholder="e.g. ModelFlare, OpenAI, Groq, DeepSeek"
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-mono transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-mono transition-all"
                         />
                       </div>
 
@@ -3498,7 +3522,7 @@ export default function AdminDashboard() {
                           value={providerForm.baseUrl}
                           onChange={(e) => setProviderForm({ ...providerForm, baseUrl: e.target.value })}
                           placeholder="https://api.modelflare.ai/v1 or https://api.openai.com/v1"
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-mono transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-mono transition-all"
                         />
                       </div>
 
@@ -3512,17 +3536,17 @@ export default function AdminDashboard() {
                           value={providerForm.apiKey}
                           onChange={(e) => setProviderForm({ ...providerForm, apiKey: e.target.value })}
                           placeholder={providerForm.id ? "•••••••••••••••• (Leave blank to keep current key)" : "sk-..."}
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-mono transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-mono transition-all"
                         />
                       </div>
 
                       {/* Primary Chat Model ID */}
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <label className="block text-xs font-semibold text-purple-300">
+                          <label className="block text-xs font-semibold text-[#818CF8]">
                             Chat Model ID <span className="text-red-400">*</span>
                           </label>
-                          <span className="text-[10px] text-slate-400">Used for conversational reasoning & Second Brain</span>
+                          <span className="text-[10px] text-slate-400">Used for conversational reasoning & Workspace</span>
                         </div>
                         <input
                           type="text"
@@ -3530,7 +3554,7 @@ export default function AdminDashboard() {
                           value={providerForm.chatModel}
                           onChange={(e) => setProviderForm({ ...providerForm, chatModel: e.target.value })}
                           placeholder="e.g. gpt-4o-mini, meta-llama/llama-3.1-8b-instruct, deepseek-chat"
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-purple-500/30 rounded-2xl text-white text-xs focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-mono transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-[#5E6AD2]/25 rounded-2xl text-white text-xs focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-mono transition-all"
                         />
                         {/* Quick Suggestion Pills */}
                         <div className="flex flex-wrap gap-1.5 pt-1">
@@ -3542,7 +3566,7 @@ export default function AdminDashboard() {
                               onClick={() => setProviderForm({ ...providerForm, chatModel: m })}
                               className={`text-[10px] font-mono px-2 py-0.5 rounded-lg border transition-all ${
                                 providerForm.chatModel === m
-                                  ? 'bg-purple-900/80 text-purple-200 border-purple-500'
+                                  ? 'bg-[#191B20] text-[#F3F4F6] border-[#5E6AD2]'
                                   : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white'
                               }`}
                             >
@@ -3565,7 +3589,7 @@ export default function AdminDashboard() {
                           value={providerForm.reasoningModel}
                           onChange={(e) => setProviderForm({ ...providerForm, reasoningModel: e.target.value })}
                           placeholder="e.g. o1-mini, o3-mini, deepseek-reasoner"
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 font-mono transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-white text-xs focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 font-mono transition-all"
                         />
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           <span className="text-[10px] text-slate-500 self-center mr-1">Suggestions:</span>
@@ -3595,16 +3619,16 @@ export default function AdminDashboard() {
                             max="20"
                             value={providerForm.priority}
                             onChange={(e) => setProviderForm({ ...providerForm, priority: parseInt(e.target.value, 10) || 1 })}
-                            className="w-full px-4 py-2 bg-[#05070D] border border-white/10 rounded-xl text-white text-xs font-mono"
+                            className="w-full px-4 py-2 bg-[#0A0A0C] border border-white/10 rounded-xl text-white text-xs font-mono"
                           />
                         </div>
                         <div className="flex flex-col justify-end">
-                          <label className="flex items-center gap-2 p-2 bg-[#05070D] border border-white/10 rounded-xl cursor-pointer">
+                          <label className="flex items-center gap-2 p-2 bg-[#0A0A0C] border border-white/10 rounded-xl cursor-pointer">
                             <input
                               type="checkbox"
                               checked={providerForm.isEnabled}
                               onChange={(e) => setProviderForm({ ...providerForm, isEnabled: e.target.checked })}
-                              className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-slate-900 border-slate-700"
+                              className="w-4 h-4 rounded text-[#5E6AD2] focus:ring-[#5E6AD2] bg-slate-900 border-slate-700"
                             />
                             <span className="text-xs text-white font-semibold">Enable Provider</span>
                           </label>
@@ -3621,7 +3645,7 @@ export default function AdminDashboard() {
                         </button>
                         <button
                           type="submit"
-                          className="flex-1 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:opacity-95 text-white rounded-xl text-xs font-semibold shadow-lg shadow-purple-600/30 transition-all"
+                          className="flex-1 py-2.5 bg-gradient-to-r from-[#7C3AED] to-[#6366F1] hover:opacity-95 text-white rounded-xl text-xs font-semibold shadow-lg  transition-all"
                         >
                           {providerForm.id ? 'Update Provider' : 'Save Provider'}
                         </button>
@@ -3640,7 +3664,7 @@ export default function AdminDashboard() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold text-white tracking-tight">Notes & Second Brain Content Moderation</h2>
+                  <h2 className="text-xl font-bold text-white tracking-tight">Notes & Knowledge Content Moderation</h2>
                   <p className="text-xs text-slate-400">Direct database visibility across synchronized notes, semantic embeddings, and user content moderation</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -3654,13 +3678,13 @@ export default function AdminDashboard() {
                       onKeyDown={(e) => {
                         if (e.key === "Enter") fetchNotes(notesSearch, 1);
                       }}
-                      className="bg-[#111827] border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#7C3AED] w-64 transition-all"
+                      className="bg-[#111827] border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#5E6AD2] w-64 transition-all"
                     />
                   </div>
                   <button
                     onClick={() => fetchNotes(notesSearch, 1)}
                     disabled={isLoadingNotes}
-                    className="px-3 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-purple-600/20 disabled:opacity-50"
+                    className="px-3 py-2 bg-gradient-to-r from-[#7C3AED] to-[#6366F1] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md  disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isLoadingNotes ? "animate-spin" : ""}`} />
                     <span>Search</span>
@@ -3673,7 +3697,7 @@ export default function AdminDashboard() {
                 <div className="bg-[#111827] border border-slate-800/80 p-5 rounded-2xl shadow-sm">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs font-semibold uppercase">Total Database Notes</span>
-                    <FileText className="w-4 h-4 text-purple-400" />
+                    <FileText className="w-4 h-4 text-[#818CF8]" />
                   </div>
                   <div className="text-3xl font-extrabold text-white mt-2">{metrics?.content?.notes ?? notesPagination.total}</div>
                   <p className="text-[11px] text-slate-500 mt-1">Full text & pgvector semantic embeddings active</p>
@@ -3739,7 +3763,7 @@ export default function AdminDashboard() {
                             </td>
                             <td className="py-3 px-4">
                               {note.extractedEntities ? (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-950 text-purple-300 border border-purple-800">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#191B20] text-[#818CF8] border border-white/[0.08]">
                                   AI Extracted
                                 </span>
                               ) : (
@@ -3834,7 +3858,7 @@ export default function AdminDashboard() {
                       {selectedNotePreview.summary && (
                         <div>
                           <label className="text-[11px] font-semibold text-slate-400 block mb-1">AI Executive Summary</label>
-                          <div className="p-3 bg-purple-950/40 border border-purple-900/60 rounded-xl text-xs text-purple-200">
+                          <div className="p-3 bg-[#191B20] border border-white/[0.08] rounded-xl text-xs text-[#F3F4F6]">
                             {selectedNotePreview.summary}
                           </div>
                         </div>
@@ -3874,8 +3898,8 @@ export default function AdminDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-500/10 text-fuchsia-400 border border-fuchsia-500/20 uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="w-3 h-3 animate-spin" style={{ animationDuration: '4s' }} />
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20 uppercase tracking-wider flex items-center gap-1.5">
+                      <Flag className="w-3 h-3 text-[#818CF8]" />
                       Runtime Switchboard
                     </span>
                     <span className="text-xs text-slate-500">• Over-the-air updates</span>
@@ -3890,7 +3914,7 @@ export default function AdminDashboard() {
 
                 <div className="flex items-center gap-2.5">
                   <div className="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-mono text-slate-300 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
                     <span>{featureFlags.filter(f => f.isEnabled).length} / {featureFlags.length || 3} Active</span>
                   </div>
                 </div>
@@ -3907,16 +3931,16 @@ export default function AdminDashboard() {
                     return (
                       <div 
                         key={flag.key}
-                        className={`relative rounded-[28px] p-6 border transition-all duration-300 backdrop-blur-2xl overflow-hidden group ${
+                        className={`relative rounded-2xl p-6 border transition-all duration-300 backdrop-blur-2xl overflow-hidden group ${
                           flag.isEnabled 
-                            ? 'bg-gradient-to-b from-[#0F172A]/90 to-[#0A0E1A]/90 border-purple-500/30 shadow-xl shadow-purple-950/20' 
+                            ? 'bg-gradient-to-b from-[#0F172A]/90 to-[#0A0E1A]/90 border-[#5E6AD2]/25 shadow-xl ' 
                             : 'bg-[#0B0F19]/70 border-white/5 opacity-80 hover:opacity-100'
                         }`}
                       >
                         {/* Ambient glow accent */}
                         <div 
                           className={`absolute top-0 right-0 w-44 h-44 rounded-full blur-3xl pointer-events-none transition-opacity ${
-                            flag.isEnabled ? 'bg-purple-600/15 opacity-100' : 'bg-transparent opacity-0'
+                            flag.isEnabled ? 'bg-[#5E6AD2]/10 opacity-100' : 'bg-transparent opacity-0'
                           }`} 
                         />
 
@@ -3926,7 +3950,7 @@ export default function AdminDashboard() {
                             <div className="flex items-center gap-3">
                               <div className={`p-3 rounded-2xl border transition-all ${
                                 flag.isEnabled 
-                                  ? 'bg-gradient-to-br from-purple-500/20 to-fuchsia-500/20 border-purple-500/30 text-purple-300' 
+                                  ? 'bg-[#191B20] border-[#5E6AD2]/25 text-[#818CF8]' 
                                   : 'bg-white/5 border-white/10 text-slate-500'
                               }`}>
                                 {isVoice ? (
@@ -3934,9 +3958,9 @@ export default function AdminDashboard() {
                                 ) : isMeeting ? (
                                   <Video className="w-5 h-5" />
                                 ) : isAI ? (
-                                  <BrainCircuit className="w-5 h-5" />
+                                  <Cpu className="w-5 h-5" />
                                 ) : (
-                                  <Sparkles className="w-5 h-5" />
+                                  <Sliders className="w-5 h-5" />
                                 )}
                               </div>
                               <div>
@@ -3959,7 +3983,7 @@ export default function AdminDashboard() {
                               type="button"
                               onClick={() => handleToggleFeature(flag.key, !flag.isEnabled)}
                               className={`relative inline-flex h-7 w-13 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-300 ease-in-out focus:outline-none ${
-                                flag.isEnabled ? 'bg-gradient-to-r from-purple-600 to-fuchsia-600 shadow-md shadow-purple-600/30' : 'bg-slate-800'
+                                flag.isEnabled ? 'bg-[#5E6AD2] shadow-md ' : 'bg-slate-800'
                               }`}
                             >
                               <span
@@ -4011,9 +4035,9 @@ export default function AdminDashboard() {
                     );
                   })
                 ) : (
-                  <div className="col-span-2 p-12 text-center rounded-[30px] border border-dashed border-white/10 bg-white/[0.02]">
-                    <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center mx-auto mb-3">
-                      <Sparkles className="w-6 h-6" />
+                  <div className="col-span-2 p-12 text-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02]">
+                    <div className="w-12 h-12 rounded-2xl bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 text-[#818CF8] flex items-center justify-center mx-auto mb-3">
+                      <Flag className="w-6 h-6" />
                     </div>
                     <div className="text-sm font-bold text-white mb-1">No Custom Flags Initialized</div>
                     <div className="text-xs text-slate-400 max-w-md mx-auto">
@@ -4038,7 +4062,7 @@ export default function AdminDashboard() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                      <Radio className="w-3 h-3 text-indigo-400 animate-pulse" />
+                      <Radio className="w-3 h-3 text-indigo-400" />
                       Google AdMob Banner Engine
                     </span>
                     <span className="text-xs text-slate-500">• Monetization & Governance</span>
@@ -4085,9 +4109,9 @@ export default function AdminDashboard() {
                     type="button"
                     onClick={() => setShowPublishModal(true)}
                     disabled={isPublishingAds || !adsDraft}
-                    className="px-5 py-2 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#6366F1] hover:opacity-95 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xl shadow-purple-600/25 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                    className="px-5 py-2 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-white" />
+                    <Zap className="w-3.5 h-3.5 text-white" />
                     <span>Publish to Live</span>
                   </button>
                 </div>
@@ -4151,7 +4175,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => setAdsDraft(adsDraft ? { ...adsDraft, isEnabled: !adsDraft.isEnabled } : null)}
                       className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        adsDraft?.isEnabled ? 'bg-purple-600' : 'bg-slate-800'
+                        adsDraft?.isEnabled ? 'bg-[#5E6AD2]' : 'bg-slate-800'
                       }`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -4209,7 +4233,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => setAdsDraft(adsDraft ? { ...adsDraft, androidEnabled: !adsDraft.androidEnabled } : null)}
                       className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        adsDraft?.androidEnabled ? 'bg-purple-600' : 'bg-slate-800'
+                        adsDraft?.androidEnabled ? 'bg-[#5E6AD2]' : 'bg-slate-800'
                       }`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -4238,7 +4262,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={() => setAdsDraft(adsDraft ? { ...adsDraft, iosEnabled: !adsDraft.iosEnabled } : null)}
                       className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        adsDraft?.iosEnabled ? 'bg-purple-600' : 'bg-slate-800'
+                        adsDraft?.iosEnabled ? 'bg-[#5E6AD2]' : 'bg-slate-800'
                       }`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -4274,7 +4298,7 @@ export default function AdminDashboard() {
                         });
                       }}
                       className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        adsDraft?.placements?.home_dashboard?.enabled ? 'bg-purple-600' : 'bg-slate-800'
+                        adsDraft?.placements?.home_dashboard?.enabled ? 'bg-[#5E6AD2]' : 'bg-slate-800'
                       }`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -4306,7 +4330,7 @@ export default function AdminDashboard() {
                             },
                           });
                         }}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
                     <div>
@@ -4327,7 +4351,7 @@ export default function AdminDashboard() {
                             },
                           });
                         }}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
                   </div>
@@ -4356,7 +4380,7 @@ export default function AdminDashboard() {
                         });
                       }}
                       className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                        adsDraft?.placements?.notes_list?.enabled ? 'bg-purple-600' : 'bg-slate-800'
+                        adsDraft?.placements?.notes_list?.enabled ? 'bg-[#5E6AD2]' : 'bg-slate-800'
                       }`}
                     >
                       <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -4388,7 +4412,7 @@ export default function AdminDashboard() {
                             },
                           });
                         }}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
                     <div>
@@ -4409,7 +4433,7 @@ export default function AdminDashboard() {
                             },
                           });
                         }}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
                   </div>
@@ -4489,7 +4513,7 @@ export default function AdminDashboard() {
                         value={adsDraft?.androidAppId || ''}
                         onChange={(e) => setAdsDraft({ ...adsDraft, androidAppId: e.target.value.trim() })}
                         placeholder="ca-app-pub-3940256099942544~3347511713"
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
 
@@ -4509,7 +4533,7 @@ export default function AdminDashboard() {
                         value={adsDraft?.androidDefaultBannerUnitId || ''}
                         onChange={(e) => setAdsDraft({ ...adsDraft, androidDefaultBannerUnitId: e.target.value.trim() })}
                         placeholder="ca-app-pub-3940256099942544/6300978111"
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
                   </div>
@@ -4540,7 +4564,7 @@ export default function AdminDashboard() {
                         value={adsDraft?.iosAppId || ''}
                         onChange={(e) => setAdsDraft({ ...adsDraft, iosAppId: e.target.value.trim() })}
                         placeholder="ca-app-pub-3940256099942544~1458002511"
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
 
@@ -4560,7 +4584,7 @@ export default function AdminDashboard() {
                         value={adsDraft?.iosDefaultBannerUnitId || ''}
                         onChange={(e) => setAdsDraft({ ...adsDraft, iosDefaultBannerUnitId: e.target.value.trim() })}
                         placeholder="ca-app-pub-3940256099942544/2934735716"
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
                   </div>
@@ -4571,7 +4595,7 @@ export default function AdminDashboard() {
               <div className="glass-panel border-white/10 rounded-3xl p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-2.5 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-400">
+                    <div className="p-2.5 bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 rounded-xl text-[#818CF8]">
                       <History className="w-4 h-4" />
                     </div>
                     <div>
@@ -4625,7 +4649,7 @@ export default function AdminDashboard() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedRevertVersion(entry.version)}
-                                className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-purple-300 hover:text-white rounded-lg text-[11px] font-sans font-semibold border border-purple-500/20 transition-all"
+                                className="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-[#818CF8] hover:text-white rounded-lg text-[11px] font-sans font-semibold border border-[#5E6AD2]/20 transition-all"
                               >
                                 Revert to v{entry.version}
                               </button>
@@ -4647,8 +4671,8 @@ export default function AdminDashboard() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
                   <div className="bg-[#12121A] border border-white/10 rounded-3xl p-6 max-w-lg w-full space-y-5 shadow-2xl">
                     <div className="flex items-center gap-3">
-                      <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-2xl text-purple-400">
-                        <Sparkles className="w-5 h-5" />
+                      <div className="p-3 bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 rounded-2xl text-[#818CF8]">
+                        <Radio className="w-5 h-5" />
                       </div>
                       <div>
                         <h3 className="text-base font-bold text-white">Publish AdMob Configuration</h3>
@@ -4686,7 +4710,7 @@ export default function AdminDashboard() {
                         placeholder="e.g. Switched to production banner units for launch"
                         value={publishReason}
                         onChange={(e) => setPublishReason(e.target.value)}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2]"
                       />
                     </div>
 
@@ -4702,7 +4726,7 @@ export default function AdminDashboard() {
                         type="button"
                         onClick={handlePublishAds}
                         disabled={isPublishingAds}
-                        className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl text-xs font-bold shadow-lg shadow-purple-600/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                        className="px-5 py-2 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-xl text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
                       >
                         {isPublishingAds ? 'Publishing...' : 'Confirm & Publish'}
                       </button>
@@ -4763,8 +4787,8 @@ export default function AdminDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-500/10 text-fuchsia-400 border border-fuchsia-500/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                      <Megaphone className="w-3 h-3 text-fuchsia-400 animate-bounce" />
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                      <Megaphone className="w-3 h-3 text-[#818CF8]" />
                       Push Broadcast HQ
                     </span>
                     <span className="text-xs text-slate-500">• In-App Banners & Dialogs</span>
@@ -4790,7 +4814,7 @@ export default function AdminDashboard() {
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2 bg-fuchsia-500/10 border border-fuchsia-500/20 rounded-xl text-fuchsia-400">
+                      <div className="p-2 bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 rounded-xl text-[#818CF8]">
                         <Send className="w-4 h-4" />
                       </div>
                       <div>
@@ -4809,7 +4833,7 @@ export default function AdminDashboard() {
                         placeholder="e.g. ⚡️ Spring AI Upgrade: Fast Transcription Active"
                         value={newAnnouncement.title}
                         onChange={(e) => setNewAnnouncement({ ...newAnnouncement, title: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                        className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                       />
                     </div>
 
@@ -4819,7 +4843,7 @@ export default function AdminDashboard() {
                         <select
                           value={newAnnouncement.targetTier}
                           onChange={(e) => setNewAnnouncement({ ...newAnnouncement, targetTier: e.target.value })}
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                         >
                           <option value="ALL">All Users (Universal)</option>
                           <option value="FREE">Free Tier Only</option>
@@ -4832,7 +4856,7 @@ export default function AdminDashboard() {
                         <select
                           value={newAnnouncement.priority}
                           onChange={(e) => setNewAnnouncement({ ...newAnnouncement, priority: e.target.value })}
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                         >
                           <option value="LOW">Low (Informational)</option>
                           <option value="NORMAL">Normal (Standard)</option>
@@ -4845,7 +4869,7 @@ export default function AdminDashboard() {
                         <select
                           value={newAnnouncement.channel}
                           onChange={(e) => setNewAnnouncement({ ...newAnnouncement, channel: e.target.value })}
-                          className="w-full px-4 py-2.5 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                          className="w-full px-4 py-2.5 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                         >
                           <option value="BOTH">Push & In-App (Recommended)</option>
                           <option value="PUSH">Push Notification Only</option>
@@ -4862,7 +4886,7 @@ export default function AdminDashboard() {
                         placeholder="Type message text displayed inside the mobile app top banner or modal dialog..."
                         value={newAnnouncement.message}
                         onChange={(e) => setNewAnnouncement({ ...newAnnouncement, message: e.target.value })}
-                        className="w-full px-4 py-3 bg-[#05070D] border border-white/10 rounded-2xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 font-medium transition-all"
+                        className="w-full px-4 py-3 bg-[#0A0A0C] border border-white/10 rounded-2xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#5E6AD2] focus:ring-2 focus:ring-[#5E6AD2]/20 font-medium transition-all"
                       />
                     </div>
                   </div>
@@ -4873,7 +4897,7 @@ export default function AdminDashboard() {
                     </span>
                     <button
                       type="submit"
-                      className="px-6 py-2.5 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] hover:opacity-95 text-white rounded-2xl text-xs font-bold shadow-xl shadow-purple-600/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+                      className="px-6 py-2.5 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-2xl text-xs font-bold shadow-xl   transition-all flex items-center gap-2"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Transmit Broadcast</span>
@@ -4885,14 +4909,14 @@ export default function AdminDashboard() {
                 <div className="lg:col-span-5 glass-panel border-white/10 rounded-[32px] p-6 shadow-2xl backdrop-blur-2xl space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></div>
+                      <div className="w-2 h-2 rounded-full bg-cyan-400"></div>
                       <span className="text-xs font-bold text-white uppercase tracking-wider">Live Mobile App Preview</span>
                     </div>
                     <span className="text-[10px] font-mono text-slate-400">iOS / Android Mock</span>
                   </div>
 
                   {/* Phone screen mockup */}
-                  <div className="bg-[#05070D] border-2 border-white/10 rounded-[28px] p-4 shadow-inner relative overflow-hidden">
+                  <div className="bg-[#0A0A0C] border-2 border-white/10 rounded-2xl p-4 shadow-inner relative overflow-hidden">
                     {/* Mock phone status bar */}
                     <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono mb-3 px-1">
                       <span>9:41</span>
@@ -4905,21 +4929,19 @@ export default function AdminDashboard() {
                     {/* App header mock */}
                     <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/5">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-purple-600 to-fuchsia-600 flex items-center justify-center text-[10px] font-bold text-white shadow-md">
-                          AS
-                        </div>
-                        <span className="text-xs font-bold text-white">App Square</span>
+                        <VyNotesMark className="w-6 h-6" />
+                        <span className="text-xs font-bold text-white">VyNotes</span>
                       </div>
-                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-mono">
+                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#5E6AD2]/15 text-[#818CF8] font-mono">
                         {newAnnouncement.targetTier === 'ALL' ? 'UNIVERSAL' : newAnnouncement.targetTier}
                       </span>
                     </div>
 
                     {/* Announcement Banner Card inside phone */}
-                    <div className="relative rounded-2xl p-4 bg-gradient-to-r from-purple-900/60 via-fuchsia-950/60 to-[#0B0F19] border border-purple-500/40 shadow-lg space-y-2">
+                    <div className="relative rounded-2xl p-4 bg-[#191B20] border border-[#5E6AD2]/30 shadow-lg space-y-2">
                       <div className="flex items-start gap-2.5">
-                        <div className="p-1.5 rounded-xl bg-fuchsia-500/20 text-fuchsia-300">
-                          <Bell className="w-4 h-4 animate-bounce" />
+                        <div className="p-1.5 rounded-xl bg-[#5E6AD2]/15 text-[#818CF8]">
+                          <Bell className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="text-xs font-bold text-white truncate">
@@ -4932,7 +4954,7 @@ export default function AdminDashboard() {
                       </div>
                       <div className="pt-2 flex justify-end gap-2 border-t border-white/5 text-[10px]">
                         <span className="px-2.5 py-1 rounded-lg bg-white/10 text-slate-300 font-medium">Dismiss</span>
-                        <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold">Learn More</span>
+                        <span className="px-2.5 py-1 rounded-lg bg-[#5E6AD2] text-white font-bold">Learn More</span>
                       </div>
                     </div>
 
@@ -4946,10 +4968,10 @@ export default function AdminDashboard() {
               </div>
 
               {/* Broadcast History Table */}
-              <div className="glass-panel border-white/10 rounded-[30px] overflow-hidden shadow-2xl backdrop-blur-2xl">
+              <div className="glass-panel border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-2xl">
                 <div className="p-5 border-b border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <History className="w-4 h-4 text-purple-400" />
+                    <History className="w-4 h-4 text-[#818CF8]" />
                     <h3 className="text-sm font-bold text-white">Dispatched Announcement History</h3>
                   </div>
                   <span className="text-xs text-slate-500 font-mono">{announcements.length} records</span>
@@ -4971,7 +4993,7 @@ export default function AdminDashboard() {
                               {/* Status Badge */}
                               {isPublished && (
                                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                                   PUBLISHED
                                 </span>
                               )}
@@ -4987,7 +5009,7 @@ export default function AdminDashboard() {
                               )}
 
                               {/* Target Tier */}
-                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/25">
                                 {ann.targetTier || 'ALL'}
                               </span>
 
@@ -5027,7 +5049,7 @@ export default function AdminDashboard() {
                               <button
                                 type="button"
                                 onClick={() => handlePublishAnnouncement(ann.id)}
-                                className="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all"
+                                className="px-3 py-1.5 rounded-xl bg-[#5E6AD2]/15 hover:bg-[#5E6AD2]/30 text-[#818CF8] border border-[#5E6AD2]/25 text-xs font-semibold flex items-center gap-1.5 transition-all"
                               >
                                 <Send className="w-3.5 h-3.5" />
                                 <span>Publish</span>
@@ -5103,10 +5125,10 @@ export default function AdminDashboard() {
               </div>
 
               {/* Audit Table */}
-              <div className="glass-panel border-white/10 rounded-[30px] overflow-hidden shadow-2xl backdrop-blur-2xl">
+              <div className="glass-panel border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-2xl">
                 <div className="p-4 bg-[#080D1A]/80 border-b border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
                     <span>Streaming live audit events from PostgreSQL</span>
                   </div>
                   <span className="text-[11px] font-mono text-cyan-400 font-bold">{auditLogs.length} events logged</span>
@@ -5114,7 +5136,7 @@ export default function AdminDashboard() {
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs font-mono">
-                    <thead className="bg-[#05070D] text-[10px] uppercase text-slate-400 border-b border-white/10">
+                    <thead className="bg-[#0A0A0C] text-[10px] uppercase text-slate-400 border-b border-white/10">
                       <tr>
                         <th className="py-3.5 px-5">TIMESTAMP</th>
                         <th className="py-3.5 px-5">ADMINISTRATOR</th>
@@ -5143,7 +5165,7 @@ export default function AdminDashboard() {
                               </td>
                               <td className="py-3.5 px-5 text-slate-200">
                                 <div className="flex items-center gap-2">
-                                  <div className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-[10px] font-bold">
+                                  <div className="w-5 h-5 rounded-full bg-[#5E6AD2]/15 text-[#818CF8] flex items-center justify-center text-[10px] font-bold">
                                     {(log.adminEmail || 'A')[0].toUpperCase()}
                                   </div>
                                   <span className="font-semibold">{log.adminEmail}</span>
@@ -5154,7 +5176,7 @@ export default function AdminDashboard() {
                                   isDelete 
                                     ? 'bg-red-500/10 text-red-400 border-red-500/30' 
                                     : isUpdate 
-                                    ? 'bg-purple-500/10 text-purple-300 border-purple-500/30' 
+                                    ? 'bg-[#5E6AD2]/10 text-[#818CF8] border-[#5E6AD2]/25' 
                                     : isAuth 
                                     ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
                                     : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
@@ -5197,7 +5219,7 @@ export default function AdminDashboard() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                      <Activity className="w-3 h-3 text-emerald-400 animate-pulse" />
+                      <Activity className="w-3 h-3 text-emerald-400" />
                       Infrastructure Telemetry
                     </span>
                     <span className="text-xs text-slate-500">• 99.98% SLA Availability</span>
@@ -5218,13 +5240,13 @@ export default function AdminDashboard() {
 
               {/* 4 Health Bento Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-[28px] shadow-xl backdrop-blur-2xl relative overflow-hidden group">
+                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-2xl shadow-xl backdrop-blur-2xl relative overflow-hidden group">
                   <div className="flex items-center justify-between">
                     <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
                       <HardDrive className="w-4 h-4" />
                     </div>
                     <span className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 font-bold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                       HEALTHY
                     </span>
                   </div>
@@ -5238,9 +5260,9 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-[28px] shadow-xl backdrop-blur-2xl relative overflow-hidden group">
+                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-2xl shadow-xl backdrop-blur-2xl relative overflow-hidden group">
                   <div className="flex items-center justify-between">
-                    <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                    <div className="p-2.5 rounded-xl bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20">
                       <Server className="w-4 h-4" />
                     </div>
                     <span className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 font-bold">
@@ -5254,13 +5276,13 @@ export default function AdminDashboard() {
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
                     <span className="text-slate-500">HTTP 200:</span>
-                    <span className="text-purple-400 font-bold">99.96%</span>
+                    <span className="text-[#818CF8] font-bold">99.96%</span>
                   </div>
                 </div>
 
-                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-[28px] shadow-xl backdrop-blur-2xl relative overflow-hidden group">
+                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-2xl shadow-xl backdrop-blur-2xl relative overflow-hidden group">
                   <div className="flex items-center justify-between">
-                    <div className="p-2.5 rounded-xl bg-fuchsia-500/10 text-fuchsia-400 border border-fuchsia-500/20">
+                    <div className="p-2.5 rounded-xl bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20">
                       <Mic className="w-4 h-4" />
                     </div>
                     <span className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 font-bold">
@@ -5274,14 +5296,14 @@ export default function AdminDashboard() {
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
                     <span className="text-slate-500">Audio Queue:</span>
-                    <span className="text-fuchsia-400 font-bold">0 Pending</span>
+                    <span className="text-[#818CF8] font-bold">0 Pending</span>
                   </div>
                 </div>
 
-                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-[28px] shadow-xl backdrop-blur-2xl relative overflow-hidden group">
+                <div className="glass-panel glass-panel-hover border-white/10 p-5 rounded-2xl shadow-xl backdrop-blur-2xl relative overflow-hidden group">
                   <div className="flex items-center justify-between">
                     <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <BrainCircuit className="w-4 h-4" />
+                      <Cpu className="w-4 h-4" />
                     </div>
                     <span className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 font-bold">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -5300,7 +5322,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* Error Log Viewer */}
-              <div className="glass-panel border-white/10 rounded-[30px] overflow-hidden shadow-2xl backdrop-blur-2xl">
+              <div className="glass-panel border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-2xl">
                 <div className="p-5 border-b border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-400" />
@@ -5349,8 +5371,8 @@ export default function AdminDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                      <Settings className="w-3 h-3 text-purple-400" />
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                      <Settings className="w-3 h-3 text-[#818CF8]" />
                       Core Environment
                     </span>
                     <span className="text-xs text-slate-500">• Production Node Cluster</span>
@@ -5367,7 +5389,7 @@ export default function AdminDashboard() {
                 <div className="glass-panel border-white/10 rounded-[32px] p-7 space-y-5 shadow-2xl backdrop-blur-2xl">
                   <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-400">
+                      <div className="p-2 bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 rounded-xl text-[#818CF8]">
                         <Cpu className="w-4 h-4" />
                       </div>
                       <div>
@@ -5391,7 +5413,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="flex justify-between items-center p-3 bg-black/40 rounded-2xl border border-white/5">
                       <span className="text-slate-400">Audio Transcription:</span>
-                      <span className="text-purple-400 font-semibold">AssemblyAI Universal-2</span>
+                      <span className="text-[#818CF8] font-semibold">AssemblyAI Universal-2</span>
                     </div>
                     <div className="flex justify-between items-center p-3 bg-black/40 rounded-2xl border border-white/5">
                       <span className="text-slate-400">Reasoning Core:</span>
@@ -5670,7 +5692,7 @@ export default function AdminDashboard() {
                         type="button"
                         onClick={() => setGoogleAuthConfig((prev) => ({ ...prev, isEnabled: !prev.isEnabled }))}
                         className={`relative inline-flex h-7 w-13 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-300 ease-in-out focus:outline-none ${
-                          googleAuthConfig.isEnabled ? 'bg-gradient-to-r from-purple-600 to-pink-600' : 'bg-slate-800'
+                          googleAuthConfig.isEnabled ? 'bg-[#5E6AD2]' : 'bg-slate-800'
                         }`}
                       >
                         <span
@@ -5688,14 +5710,14 @@ export default function AdminDashboard() {
                     <div className="space-y-2">
                       <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
                         <span>Web Client ID (Server Client ID)</span>
-                        <span className="text-[10px] font-mono text-purple-400">CRITICAL FOR BOTH ANDROID & IOS</span>
+                        <span className="text-[10px] font-mono text-[#818CF8]">CRITICAL FOR BOTH ANDROID & IOS</span>
                       </label>
                       <input
                         type="text"
                         value={googleAuthConfig.webClientId}
                         onChange={(e) => setGoogleAuthConfig((prev) => ({ ...prev, webClientId: e.target.value.trim() }))}
                         placeholder="e.g. 1234567890-abcdefg.apps.googleusercontent.com"
-                        className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500/50 font-mono"
+                        className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2] font-mono"
                       />
                       <p className="text-[11px] text-slate-500">
                         Created under &quot;Web application&quot; in Google Cloud Console. Used by the mobile app to obtain ID tokens for backend exchange.
@@ -5713,7 +5735,7 @@ export default function AdminDashboard() {
                         value={googleAuthConfig.iosClientId}
                         onChange={(e) => setGoogleAuthConfig((prev) => ({ ...prev, iosClientId: e.target.value.trim() }))}
                         placeholder="e.g. 1234567890-iosclient.apps.googleusercontent.com"
-                        className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500/50 font-mono"
+                        className="w-full px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:border-[#5E6AD2] font-mono"
                       />
                       <p className="text-[11px] text-slate-500">
                         Created under &quot;iOS&quot; in Google Cloud Console with Bundle ID `com.vynotes.crazytech`.
@@ -5797,7 +5819,7 @@ export default function AdminDashboard() {
                       type="button"
                       onClick={handleSaveGoogleAuthConfig}
                       disabled={isSavingGoogleAuth}
-                      className="px-6 py-2.5 bg-gradient-to-r from-red-600 via-purple-600 to-pink-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition-all shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="px-6 py-2.5 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
                     >
                       {isSavingGoogleAuth ? (
                         <>
@@ -5816,14 +5838,14 @@ export default function AdminDashboard() {
                   {/* Step-by-Step Setup Guide Callout */}
                   <div className="p-5 rounded-2xl bg-black/40 border border-white/10 space-y-4">
                     <div className="flex items-center gap-2 text-white font-bold text-xs">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <Sliders className="w-4 h-4 text-amber-400" />
                       <span>Google Cloud Console &amp; Firebase Setup Instructions</span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300">
                       <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-1.5">
                         <div className="font-semibold text-white flex items-center gap-1.5">
-                          <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-center leading-5 text-[10px] font-bold">1</span>
+                          <span className="w-5 h-5 rounded-full bg-[#5E6AD2]/15 text-[#818CF8] text-center leading-5 text-[10px] font-bold">1</span>
                           <span>OAuth Consent Screen</span>
                         </div>
                         <p className="text-[11px] text-slate-400 leading-relaxed">
@@ -5833,7 +5855,7 @@ export default function AdminDashboard() {
 
                       <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-1.5">
                         <div className="font-semibold text-white flex items-center gap-1.5">
-                          <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-center leading-5 text-[10px] font-bold">2</span>
+                          <span className="w-5 h-5 rounded-full bg-[#5E6AD2]/15 text-[#818CF8] text-center leading-5 text-[10px] font-bold">2</span>
                           <span>Create Web Client ID</span>
                         </div>
                         <p className="text-[11px] text-slate-400 leading-relaxed">
@@ -5843,11 +5865,11 @@ export default function AdminDashboard() {
 
                       <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 space-y-1.5">
                         <div className="font-semibold text-white flex items-center gap-1.5">
-                          <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-center leading-5 text-[10px] font-bold">3</span>
+                          <span className="w-5 h-5 rounded-full bg-[#5E6AD2]/15 text-[#818CF8] text-center leading-5 text-[10px] font-bold">3</span>
                           <span>Android Client ID</span>
                         </div>
                         <p className="text-[11px] text-slate-400 leading-relaxed">
-                          Create an OAuth Client of type <strong>Android</strong>. Enter Package Name <code className="text-purple-300">com.vynotes.crazytech</code> and your SHA-1 fingerprint.
+                          Create an OAuth Client of type <strong>Android</strong>. Enter Package Name <code className="text-[#818CF8]">com.vynotes.crazytech</code> and your SHA-1 fingerprint.
                         </p>
                       </div>
                     </div>
@@ -5864,8 +5886,8 @@ export default function AdminDashboard() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
-                      <Cloud className="w-3 h-3 text-purple-400 animate-pulse" />
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20 uppercase tracking-wider flex items-center gap-1.5 font-mono">
+                      <Cloud className="w-3 h-3 text-[#818CF8]" />
                       Local-First Cloud Synchronization
                     </span>
                     <span className="text-xs text-slate-500">• Pro Gating & Storage Lifecycle</span>
@@ -5891,14 +5913,14 @@ export default function AdminDashboard() {
                     disabled={isExecutingCleanup}
                     className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-white/10 transition-all disabled:opacity-50"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isExecutingCleanup ? 'animate-spin' : 'text-purple-400'}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 ${isExecutingCleanup ? 'animate-spin' : 'text-[#818CF8]'}`} />
                     <span>Dry-Run Scan</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSaveSyncConfig()}
                     disabled={isSavingSyncConfig}
-                    className="px-5 py-2 bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#6366F1] hover:opacity-95 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xl shadow-purple-600/25 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                    className="px-5 py-2 bg-[#5E6AD2] hover:bg-[#4F5BC4] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
                   >
                     <Check className={`w-3.5 h-3.5 ${isSavingSyncConfig ? 'animate-spin' : ''}`} />
                     <span>{isSavingSyncConfig ? 'Saving...' : 'Save Sync Policy'}</span>
@@ -5911,7 +5933,7 @@ export default function AdminDashboard() {
                 <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-slate-400">Active Sync Users</span>
-                    <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                    <div className="p-2 rounded-xl bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20">
                       <Users className="w-4 h-4" />
                     </div>
                   </div>
@@ -5967,7 +5989,7 @@ export default function AdminDashboard() {
               <div className="p-6 rounded-2xl bg-[#0F172A]/80 border border-white/10 backdrop-blur-xl space-y-6">
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                    <div className="p-2.5 rounded-xl bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20">
                       <Sliders className="w-5 h-5" />
                     </div>
                     <div>
@@ -5982,7 +6004,7 @@ export default function AdminDashboard() {
                       onChange={(e) => setSyncConfig((prev) => ({ ...prev, enabled: e.target.checked }))}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-purple-600 peer-checked:to-pink-600"></div>
+                    <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#5E6AD2]"></div>
                   </label>
                 </div>
 
@@ -5990,7 +6012,7 @@ export default function AdminDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
                       <span>Pro Storage Quota per User</span>
-                      <span className="text-[11px] font-mono text-purple-400">
+                      <span className="text-[11px] font-mono text-[#818CF8]">
                         {Math.round(syncConfig.proQuotaBytes / (1024 * 1024))} MB default
                       </span>
                     </label>
@@ -6004,7 +6026,7 @@ export default function AdminDashboard() {
                           const mb = parseInt(e.target.value, 10) || 1;
                           setSyncConfig((prev) => ({ ...prev, proQuotaBytes: mb * 1024 * 1024 }));
                         }}
-                        className="flex-1 px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500/50 font-mono"
+                        className="flex-1 px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] font-mono"
                       />
                       <span className="text-xs text-slate-400 px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl font-mono">
                         MB / User
@@ -6018,7 +6040,7 @@ export default function AdminDashboard() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
                       <span>Max Single Note Size</span>
-                      <span className="text-[11px] font-mono text-purple-400">
+                      <span className="text-[11px] font-mono text-[#818CF8]">
                         {Math.round(syncConfig.maxNoteSizeBytes / 1024)} KB limit
                       </span>
                     </label>
@@ -6032,7 +6054,7 @@ export default function AdminDashboard() {
                           const kb = parseInt(e.target.value, 10) || 32;
                           setSyncConfig((prev) => ({ ...prev, maxNoteSizeBytes: kb * 1024 }));
                         }}
-                        className="flex-1 px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500/50 font-mono"
+                        className="flex-1 px-3.5 py-2.5 bg-black/40 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-[#5E6AD2] font-mono"
                       />
                       <span className="text-xs text-slate-400 px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl font-mono">
                         KB / Note
@@ -6078,7 +6100,7 @@ export default function AdminDashboard() {
                         max="365"
                         value={syncConfig.disabledRetentionDays}
                         onChange={(e) => setSyncConfig((prev) => ({ ...prev, disabledRetentionDays: parseInt(e.target.value, 10) || 1 }))}
-                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-500/50"
+                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-[#5E6AD2]"
                       />
                       <span className="text-[11px] text-slate-400 font-mono">days</span>
                     </div>
@@ -6094,7 +6116,7 @@ export default function AdminDashboard() {
                         max="90"
                         value={syncConfig.proGracePeriodDays}
                         onChange={(e) => setSyncConfig((prev) => ({ ...prev, proGracePeriodDays: parseInt(e.target.value, 10) || 0 }))}
-                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-500/50"
+                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-[#5E6AD2]"
                       />
                       <span className="text-[11px] text-slate-400 font-mono">days</span>
                     </div>
@@ -6110,7 +6132,7 @@ export default function AdminDashboard() {
                         max="180"
                         value={syncConfig.proExpiredRecoveryDays}
                         onChange={(e) => setSyncConfig((prev) => ({ ...prev, proExpiredRecoveryDays: parseInt(e.target.value, 10) || 1 }))}
-                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-500/50"
+                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-[#5E6AD2]"
                       />
                       <span className="text-[11px] text-slate-400 font-mono">days</span>
                     </div>
@@ -6126,7 +6148,7 @@ export default function AdminDashboard() {
                         max="90"
                         value={syncConfig.tombstoneRetentionDays}
                         onChange={(e) => setSyncConfig((prev) => ({ ...prev, tombstoneRetentionDays: parseInt(e.target.value, 10) || 1 }))}
-                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-500/50"
+                        className="w-full px-3 py-2 bg-black/40 border border-white/10 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-[#5E6AD2]"
                       />
                       <span className="text-[11px] text-slate-400 font-mono">days</span>
                     </div>
@@ -6180,7 +6202,7 @@ export default function AdminDashboard() {
               <div className="p-6 rounded-2xl bg-[#0F172A]/80 border border-white/10 backdrop-blur-xl space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                    <div className="p-2.5 rounded-xl bg-[#5E6AD2]/10 text-[#818CF8] border border-[#5E6AD2]/20">
                       <RefreshCw className="w-5 h-5" />
                     </div>
                     <div>
@@ -6215,7 +6237,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {cleanupResult && (
-                  <div className="p-4 rounded-xl bg-purple-950/40 border border-purple-500/30 space-y-3">
+                  <div className="p-4 rounded-xl bg-[#191B20] border border-[#5E6AD2]/25 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${
@@ -6244,7 +6266,7 @@ export default function AdminDashboard() {
                       </div>
                       <div className="p-2.5 rounded-lg bg-black/40 border border-white/5">
                         <div className="text-slate-400 text-[11px]">Tombstones Cleaned</div>
-                        <div className="text-base font-bold text-purple-400 font-mono mt-0.5">{cleanupResult.purgedTombstonesCount ?? 0}</div>
+                        <div className="text-base font-bold text-[#818CF8] font-mono mt-0.5">{cleanupResult.purgedTombstonesCount ?? 0}</div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-black/40 border border-white/5">
                         <div className="text-slate-400 text-[11px]">Storage Reclaimed</div>

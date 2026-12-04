@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/models/note_model.dart';
 import '../../../../core/models/task_model.dart';
+import '../../../../core/routing/editorial_page_route.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/fade_slide_in.dart';
 import '../../notes/presentation/note_editor_screen.dart';
 
 class GraphNode {
@@ -49,7 +53,11 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
   GraphNode? _selectedNode;
   String _selectedFilter = 'all'; // 'all', 'person', 'project', 'note', 'task'
 
-  ({List<GraphNode> nodes, List<GraphEdge> edges}) _buildGraphData(List<NoteModel> notes, List<TaskModel> tasks) {
+  ({List<GraphNode> nodes, List<GraphEdge> edges}) _buildGraphData(
+    List<NoteModel> notes,
+    List<TaskModel> tasks,
+    AppColorPalette colors,
+  ) {
     if (notes.isEmpty && tasks.isEmpty) {
       return (
         nodes: const <GraphNode>[],
@@ -97,7 +105,7 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
           id: 'task_${task.id}',
           label: task.title.length > 20 ? '${task.title.substring(0, 17)}...' : task.title,
           type: 'task',
-          color: task.isCompleted ? AppColors.emerald : AppColors.amber,
+          color: task.isCompleted ? colors.success : colors.warning,
           position: pos,
         ),
       );
@@ -118,15 +126,15 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final notes = ref.watch(notesProvider);
     final tasks = ref.watch(tasksProvider);
-    final graphData = _buildGraphData(notes, tasks);
+    final graphData = _buildGraphData(notes, tasks, colors);
     final currentNodes = graphData.nodes;
     final currentEdges = graphData.edges;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -134,17 +142,17 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
             child: Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 14,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
           onPressed: () {
@@ -161,10 +169,10 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.electricViolet.withValues(alpha: 0.15),
+                color: colors.accentMuted,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.hub_rounded, color: AppColors.electricViolet, size: 16),
+              child: Icon(Icons.hub_outlined, color: colors.accent, size: 16),
             ),
             const SizedBox(width: 8),
             Column(
@@ -178,30 +186,18 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-                        ),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Text(
-                        '✦ PRO',
-                        style: TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800),
-                      ),
-                    ),
+                    const EditorialBadge(label: 'PRO', compact: true),
                   ],
                 ),
                 Text(
-                  '${currentNodes.length} entities • ${currentEdges.length} neural links',
+                  '${currentNodes.length} items • ${currentEdges.length} connected notes',
                   style: TextStyle(
                     fontSize: 10,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
               ],
@@ -211,12 +207,13 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
         actions: [
           IconButton(
             onPressed: () {
+              HapticFeedback.selectionClick();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Vector similarity discovery completed: 5 connections indexed.')),
+                const SnackBar(content: Text('Updated note connections.')),
               );
             },
-            icon: const Icon(Icons.refresh_rounded, size: 18),
-            tooltip: 'Re-index Synapses',
+            icon: Icon(Icons.refresh_rounded, size: 18, color: colors.textSecondary),
+            tooltip: 'Refresh Connections',
           ),
           const SizedBox(width: 8),
         ],
@@ -234,11 +231,11 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 children: [
-                  _buildFilterPill('all', 'All Nodes', isDark),
-                  _buildFilterPill('person', 'People', isDark),
-                  _buildFilterPill('project', 'Projects', isDark),
-                  _buildFilterPill('task', 'Tasks', isDark),
-                  _buildFilterPill('note', 'Notes', isDark),
+                  _buildFilterPill('all', 'All Nodes', colors),
+                  _buildFilterPill('person', 'People', colors),
+                  _buildFilterPill('project', 'Projects', colors),
+                  _buildFilterPill('task', 'Tasks', colors),
+                  _buildFilterPill('note', 'Notes', colors),
                 ],
               ),
             ),
@@ -259,17 +256,22 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
                     break;
                   }
                 }
+                if (tapped != null) {
+                  HapticFeedback.selectionClick();
+                }
                 setState(() => _selectedNode = tapped);
               },
-              child: CustomPaint(
-                painter: _GraphPainter(
-                  nodes: currentNodes,
-                  edges: currentEdges,
-                  selectedNode: _selectedNode,
-                  filter: _selectedFilter,
-                  isDark: isDark,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _GraphPainter(
+                    nodes: currentNodes,
+                    edges: currentEdges,
+                    selectedNode: _selectedNode,
+                    filter: _selectedFilter,
+                    colors: colors,
+                  ),
+                  child: Container(),
                 ),
-                child: Container(),
               ),
             ),
           ),
@@ -280,88 +282,83 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
               left: 20,
               right: 20,
               bottom: 24,
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: _selectedNode!.color.withValues(alpha: 0.5),
-                    width: 1.2,
+              child: FadeSlideIn(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: _selectedNode!.color.withValues(alpha: 0.45),
+                      width: 1.0,
+                    ),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: _selectedNode!.color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: _selectedNode!.color.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.hub_outlined, color: _selectedNode!.color, size: 20),
                       ),
-                      child: Icon(Icons.bubble_chart_rounded, color: _selectedNode!.color, size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _selectedNode!.label,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Type: ${_selectedNode!.type.toUpperCase()} • 2 Connected Synapses',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_selectedNode!.noteId != null)
-                      ElevatedButton(
-                        onPressed: () {
-                          final notes = ref.read(notesProvider);
-                          final matchedNote = notes.where((n) => n.id == _selectedNode!.noteId).firstOrNull;
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => NoteEditorScreen(
-                                noteId: _selectedNode!.noteId!,
-                                initialTitle: matchedNote?.title ?? _selectedNode!.label,
-                                initialContent: matchedNote?.content ?? 'Extracted entity connected to knowledge graph.',
-                                tag: matchedNote?.tag ?? 'NOTE',
-                                tagColor: matchedNote?.tagColor ?? AppColors.primary,
-                                initialImagePaths: matchedNote?.imagePaths ?? const [],
-                                initialAudioPath: matchedNote?.audioPath,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _selectedNode!.label,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
                               ),
                             ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          minimumSize: Size.zero,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Type: ${_selectedNode!.type.toUpperCase()} • Connected notes',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: colors.textMuted,
+                              ),
+                            ),
+                          ],
                         ),
-                        child: const Text('Open Note', style: TextStyle(fontSize: 11, color: Colors.white)),
                       ),
-                  ],
+                      if (_selectedNode!.noteId != null)
+                        ElevatedButton(
+                          onPressed: () {
+                            final notes = ref.read(notesProvider);
+                            final matchedNote = notes.where((n) => n.id == _selectedNode!.noteId).firstOrNull;
+                            Navigator.push(
+                              context,
+                              EditorialPageRoute(
+                                builder: (context) => NoteEditorScreen(
+                                  noteId: _selectedNode!.noteId!,
+                                  initialTitle: matchedNote?.title ?? _selectedNode!.label,
+                                  initialContent: matchedNote?.content ?? 'Connected note in your workspace.',
+                                  tag: matchedNote?.tag ?? 'NOTE',
+                                  tagColor: matchedNote?.tagColor ?? colors.accent,
+                                  initialImagePaths: matchedNote?.imagePaths ?? const [],
+                                  initialAudioPath: matchedNote?.audioPath,
+                                ),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: colors.accent,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            minimumSize: Size.zero,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          child: const Text('Open Note', style: TextStyle(fontSize: 11, color: Colors.white)),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -370,22 +367,21 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
     );
   }
 
-  Widget _buildFilterPill(String filterKey, String label, bool isDark) {
+  Widget _buildFilterPill(String filterKey, String label, AppColorPalette colors) {
     final isSelected = _selectedFilter == filterKey;
     return GestureDetector(
-      onTap: () => setState(() => _selectedFilter = filterKey),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedFilter = filterKey);
+      },
       child: Container(
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle)
-              : Colors.transparent,
+          color: isSelected ? colors.surfaceElevated : Colors.transparent,
           borderRadius: BorderRadius.circular(100),
           border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : (isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+            color: isSelected ? colors.accent : colors.border,
             width: 0.8,
           ),
         ),
@@ -394,9 +390,7 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
           style: TextStyle(
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected
-                ? AppColors.primary
-                : (isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+            color: isSelected ? colors.accent : colors.textSecondary,
           ),
         ),
       ),
@@ -409,25 +403,25 @@ class _GraphPainter extends CustomPainter {
   final List<GraphEdge> edges;
   final GraphNode? selectedNode;
   final String filter;
-  final bool isDark;
+  final AppColorPalette colors;
 
   _GraphPainter({
     required this.nodes,
     required this.edges,
     required this.selectedNode,
     required this.filter,
-    required this.isDark,
+    required this.colors,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final edgePaint = Paint()
-      ..color = (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15)
+      ..color = colors.borderHighlight
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
     final activeEdgePaint = Paint()
-      ..color = AppColors.primary
+      ..color = colors.accent
       ..strokeWidth = 2.2
       ..style = PaintingStyle.stroke;
 
@@ -454,13 +448,12 @@ class _GraphPainter extends CustomPainter {
             : node.color.withValues(alpha: isSelected ? 1.0 : 0.85)
         ..style = PaintingStyle.fill;
 
-      // Outer glow for selected
       if (isSelected) {
-        final glowPaint = Paint()
-          ..color = node.color.withValues(alpha: 0.3)
+        final selectionRingPaint = Paint()
+          ..color = node.color.withValues(alpha: 0.5)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 6.0;
-        canvas.drawCircle(node.position, 22, glowPaint);
+          ..strokeWidth = 1.5;
+        canvas.drawCircle(node.position, 22, selectionRingPaint);
       }
 
       canvas.drawCircle(node.position, isSelected ? 18 : 14, nodePaint);
@@ -469,9 +462,7 @@ class _GraphPainter extends CustomPainter {
       final textSpan = TextSpan(
         text: node.label,
         style: TextStyle(
-          color: isFilteredOut
-              ? (isDark ? Colors.white38 : Colors.black38)
-              : (isDark ? Colors.white : Colors.black87),
+          color: isFilteredOut ? colors.textMuted : colors.textPrimary,
           fontSize: 10.5,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
         ),
@@ -492,6 +483,6 @@ class _GraphPainter extends CustomPainter {
   bool shouldRepaint(covariant _GraphPainter oldDelegate) {
     return oldDelegate.selectedNode != selectedNode ||
         oldDelegate.filter != filter ||
-        oldDelegate.isDark != isDark;
+        oldDelegate.colors != colors;
   }
 }

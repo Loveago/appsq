@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Mindora Admin Console",
-  description: "Administrative console for Mindora AI Second Brain",
+  title: "VyNotes Admin Console",
+  description: "Administrative console for VyNotes — your calm, connected workspace.",
 };
 
 export default function RootLayout({

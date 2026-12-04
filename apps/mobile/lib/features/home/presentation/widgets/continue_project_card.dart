@@ -11,14 +11,14 @@ class ContinueProjectCard extends StatelessWidget {
   const ContinueProjectCard({
     super.key,
     this.projectName = 'VyNotes Workspace v2.0',
-    this.activeTask = 'Design system architecture & neural canvas',
+    this.activeTask = 'Design system architecture & workspace',
     this.progress = 0.68,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     return FadeSlideIn(
       child: Padding(
@@ -38,9 +38,7 @@ class ContinueProjectCard extends StatelessWidget {
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 1.0,
-                      color: isDark
-                          ? AppColors.darkTextMuted
-                          : AppColors.textMuted,
+                      color: colors.textMuted,
                     ),
                   ),
                 ),
@@ -50,8 +48,7 @@ class ContinueProjectCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color:
-                        isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
               ],
@@ -63,11 +60,10 @@ class ContinueProjectCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(13),
                   border: Border.all(
-                    color:
-                        isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 1,
                   ),
                 ),
@@ -80,21 +76,13 @@ class ContinueProjectCard extends StatelessWidget {
                           width: 34,
                           height: 34,
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.darkSurfaceElevated
-                                : AppColors.surfaceSubtle,
+                            color: colors.surfaceElevated,
                             borderRadius: BorderRadius.circular(9),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.darkBorder
-                                  : AppColors.surfaceBorder,
-                            ),
+                            border: Border.all(color: colors.border),
                           ),
                           child: Icon(
                             Icons.folder_outlined,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.textSecondary,
+                            color: colors.textSecondary,
                             size: 16,
                           ),
                         ),
@@ -109,9 +97,7 @@ class ContinueProjectCard extends StatelessWidget {
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.2,
-                                  color: isDark
-                                      ? AppColors.darkTextPrimary
-                                      : AppColors.textPrimary,
+                                  color: colors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -121,9 +107,7 @@ class ContinueProjectCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.textSecondary,
+                                  color: colors.textSecondary,
                                 ),
                               ),
                             ],
@@ -135,9 +119,7 @@ class ContinueProjectCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.textSecondary,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],
@@ -149,11 +131,9 @@ class ContinueProjectCard extends StatelessWidget {
                         height: 3,
                         child: LinearProgressIndicator(
                           value: progress,
-                          backgroundColor: isDark
-                              ? AppColors.darkSurfaceElevated
-                              : AppColors.surfaceSubtle,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.primary,
+                          backgroundColor: colors.surfaceElevated,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            colors.accent,
                           ),
                         ),
                       ),

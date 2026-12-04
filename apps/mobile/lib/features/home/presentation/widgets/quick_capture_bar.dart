@@ -9,38 +9,39 @@ class QuickCaptureBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
+    final isDark = colors.isDark;
 
-    const items = [
+    final items = [
       (
         id: 'write',
         icon: Icons.edit_note_rounded,
         label: 'Write',
-        accent: AppColors.pillWriteTextDark,
+        accent: isDark ? AppColors.pillWriteTextDark : AppColors.pillWriteTextLight,
       ),
       (
         id: 'voice',
         icon: Icons.mic_rounded,
         label: 'Voice',
-        accent: AppColors.pillVoiceTextDark,
+        accent: isDark ? AppColors.pillVoiceTextDark : AppColors.pillVoiceTextLight,
       ),
       (
         id: 'scan',
         icon: Icons.document_scanner_rounded,
         label: 'Scan',
-        accent: AppColors.pillScanTextDark,
+        accent: isDark ? AppColors.pillScanTextDark : AppColors.pillScanTextLight,
       ),
       (
         id: 'photo',
         icon: Icons.camera_alt_rounded,
         label: 'Photo',
-        accent: AppColors.pillPhotoTextDark,
+        accent: isDark ? AppColors.pillPhotoTextDark : AppColors.pillPhotoTextLight,
       ),
       (
         id: 'list',
         icon: Icons.checklist_rounded,
         label: 'List',
-        accent: AppColors.pillListTextDark,
+        accent: isDark ? AppColors.pillListTextDark : AppColors.pillListTextLight,
       ),
     ];
 
@@ -55,7 +56,7 @@ class QuickCaptureBar extends StatelessWidget {
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
               letterSpacing: 1.0,
-              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              color: colors.textMuted,
             ),
           ),
         ),
@@ -76,7 +77,7 @@ class QuickCaptureBar extends StatelessWidget {
                   icon: item.icon,
                   title: item.label,
                   accent: item.accent,
-                  isDark: isDark,
+                  colors: colors,
                   isHighlighted: item.id == 'voice',
                   onTap: () => onCaptureSelected?.call(item.id),
                 ),
@@ -93,7 +94,7 @@ class QuickCaptureBar extends StatelessWidget {
     required IconData icon,
     required String title,
     required Color accent,
-    required bool isDark,
+    required AppColorPalette colors,
     required bool isHighlighted,
     required VoidCallback onTap,
   }) {
@@ -102,18 +103,10 @@ class QuickCaptureBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
-          color: isDark
-              ? (isHighlighted
-                  ? AppColors.darkSurfaceElevated
-                  : AppColors.darkSurface)
-              : Colors.white,
+          color: isHighlighted ? colors.surfaceElevated : colors.surface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isDark
-                ? (isHighlighted
-                    ? AppColors.darkBorderHighlight
-                    : AppColors.darkBorder)
-                : AppColors.surfaceBorder,
+            color: isHighlighted ? colors.borderHighlight : colors.border,
             width: 1,
           ),
         ),
@@ -132,7 +125,7 @@ class QuickCaptureBar extends StatelessWidget {
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.15,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
           ],

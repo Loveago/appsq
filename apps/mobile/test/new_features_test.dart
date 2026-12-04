@@ -50,7 +50,7 @@ void main() {
       expect(find.text('Monthly AI Usage'), findsOneWidget);
       expect(find.text('AI Model Engine'), findsOneWidget);
       expect(find.text('Automatic Task Extraction'), findsOneWidget);
-      expect(find.text('Export Second Brain'), findsOneWidget);
+      expect(find.text('Export Workspace'), findsOneWidget);
     });
   });
 
@@ -80,7 +80,7 @@ void main() {
 
       expect(find.text('Delivery App'), findsWidgets);
       expect(find.text('PROJECT OVERVIEW'), findsOneWidget);
-      expect(find.text('AI SECOND BRAIN SYNTHESIS'), findsOneWidget);
+      expect(find.text('PROJECT SUMMARY'), findsOneWidget);
       expect(find.text('NEXT ACTION ITEMS'), findsOneWidget);
     });
   });
@@ -91,7 +91,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Knowledge Graph'), findsOneWidget);
-      expect(find.text('✦ PRO'), findsOneWidget);
+      expect(find.text('PRO'), findsOneWidget);
       expect(find.text('All Nodes'), findsOneWidget);
       expect(find.text('People'), findsOneWidget);
       expect(find.text('Projects'), findsOneWidget);
@@ -108,10 +108,10 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const DailyBriefingDialog()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Daily AI Briefing'), findsOneWidget);
+      expect(find.text('Daily Briefing'), findsOneWidget);
       expect(find.text('Good morning!'), findsOneWidget);
       expect(find.text('NO CRITICAL PRIORITIES'), findsOneWidget);
-      expect(find.text('SECOND BRAIN CONTEXT INSIGHT'), findsOneWidget);
+      expect(find.text('DAILY FOCUS'), findsOneWidget);
       expect(find.text('Got It — Start My Day'), findsOneWidget);
     });
   });
@@ -121,7 +121,7 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const SmartListsView()));
       await tester.pumpAndSettle();
 
-      expect(find.text('AI SMART LIST GENERATOR'), findsOneWidget);
+      expect(find.text('SMART LIST GENERATOR'), findsOneWidget);
       expect(find.text('No smart lists yet. Use the prompt above to generate your first checklist.'), findsOneWidget);
 
       final promptField = find.byType(TextField);
@@ -150,7 +150,7 @@ void main() {
       await tester.tap(find.text('Stop Recording'));
       await tester.pump(const Duration(milliseconds: 1000));
 
-      expect(find.text('AI DETECTED ACTION ITEMS'), findsOneWidget);
+      expect(find.text('EXTRACTED ACTION ITEMS'), findsOneWidget);
       expect(find.text('Save Everything'), findsOneWidget);
     });
   });

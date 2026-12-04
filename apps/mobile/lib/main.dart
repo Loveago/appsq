@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_colors.dart';
+import 'core/routing/editorial_page_route.dart';
 import 'core/models/note_model.dart';
 import 'core/models/task_model.dart';
 import 'core/models/project_model.dart';
@@ -97,7 +98,7 @@ void main() {
           if (savedToken != null && savedToken.isNotEmpty)
             isAuthenticatedProvider.overrideWith((ref) => true),
         ],
-        child: MindoraApp(
+        child: VyNotesApp(
           initialProfile: savedProfile,
           initialNotes: savedNotes,
           initialTasks: savedTasks,
@@ -117,14 +118,17 @@ final isAuthenticatedProvider = StateProvider<bool>((ref) {
   return isTest || ApiClient.instance.authToken.isNotEmpty;
 });
 
-class MindoraApp extends ConsumerStatefulWidget {
+@Deprecated('Use VyNotesApp instead.')
+typedef MindoraApp = VyNotesApp;
+
+class VyNotesApp extends ConsumerStatefulWidget {
   final UserProfileState? initialProfile;
   final List<NoteModel>? initialNotes;
   final List<TaskModel>? initialTasks;
   final List<ProjectModel>? initialProjects;
   final List<SmartListModel>? initialSmartLists;
 
-  const MindoraApp({
+  const VyNotesApp({
     super.key,
     this.initialProfile,
     this.initialNotes,
@@ -134,10 +138,10 @@ class MindoraApp extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<MindoraApp> createState() => _MindoraAppState();
+  ConsumerState<VyNotesApp> createState() => _VyNotesAppState();
 }
 
-class _MindoraAppState extends ConsumerState<MindoraApp> {
+class _VyNotesAppState extends ConsumerState<VyNotesApp> {
   @override
   void initState() {
     super.initState();
@@ -242,42 +246,56 @@ class _MindoraAppState extends ConsumerState<MindoraApp> {
   @override
   Widget build(BuildContext context) {
     final isAuthenticated = ref.watch(isAuthenticatedProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return MaterialApp(
       title: 'VyNotes',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
-      home: !isAuthenticated
-          ? AuthScreen(
-              onAuthSuccess: () {
-                ref.read(isAuthenticatedProvider.notifier).state = true;
-                _syncWithBackend();
-              },
-            )
-          : Builder(
-              builder: (context) => HomeScreen(
-                onOpenSearch: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const AskNotesScreen()),
-                  );
+      themeMode: themeMode,
+      home: AnimatedSwitcher(
+        duration: disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 240),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: !isAuthenticated
+            ? AuthScreen(
+                key: const ValueKey('auth_screen'),
+                onAuthSuccess: () {
+                  ref.read(isAuthenticatedProvider.notifier).state = true;
+                  _syncWithBackend();
                 },
-                onOpenMeetingMode: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const MeetingModeScreen()),
-                  );
-                },
-                onOpenPaywall: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const PaywallScreen()),
-                  );
-                },
+              )
+            : Builder(
+                key: const ValueKey('home_screen'),
+                builder: (context) => HomeScreen(
+                  onOpenSearch: () {
+                    Navigator.push(
+                      context,
+                      EditorialPageRoute(
+                          builder: (context) => const AskNotesScreen()),
+                    );
+                  },
+                  onOpenMeetingMode: () {
+                    Navigator.push(
+                      context,
+                      EditorialPageRoute(
+                          builder: (context) => const MeetingModeScreen()),
+                    );
+                  },
+                  onOpenPaywall: () {
+                    Navigator.push(
+                      context,
+                      EditorialPageRoute(
+                          builder: (context) => const PaywallScreen()),
+                    );
+                  },
+                ),
               ),
-            ),
+      ),
     );
   }
 }

@@ -1,8 +1,12 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/routing/editorial_page_route.dart';
+import '../../../../core/widgets/editorial_badge.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import 'widgets/quick_capture_bar.dart';
 import 'widgets/today_metric_cards.dart';
@@ -64,16 +68,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _onSelectTab(int index) {
+    if (_currentNavIndex != index) {
+      HapticFeedback.selectionClick();
+    }
     setState(() => _currentNavIndex = index);
     widget.onNavTap?.call(index);
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
+    final isDark = colors.isDark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       body: AmbientBackgroundGlow(
         child: Stack(
           children: [
@@ -88,14 +96,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
 
+            // Subtle bottom fade scrim so scrolling content melts under the dock
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 80,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        colors.background.withValues(alpha: 0.0),
+                        colors.background.withValues(alpha: 0.78),
+                        colors.background,
+                      ],
+                      stops: const [0.0, 0.55, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
             // Floating Island Capsule Nav Bar
             Positioned(
               left: 0,
               right: 0,
-              bottom: 22,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: _buildBottomNav(context, isDark),
+              bottom: 14,
+              child: SafeArea(
+                top: false,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: _buildBottomNav(context, isDark),
+                ),
               ),
             ),
           ],
@@ -126,6 +161,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildHomeDashboard(BuildContext context, bool isDark) {
+    final colors = AppColors.of(context);
     return SafeArea(
       bottom: false,
       child: CustomScrollView(
@@ -149,13 +185,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             height: 34,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark
-                                  ? AppColors.darkSurfaceElevated
-                                  : AppColors.surfaceSubtle,
+                              color: colors.surfaceElevated,
                               border: Border.all(
-                                color: isDark
-                                    ? AppColors.darkBorderHighlight
-                                    : AppColors.surfaceBorder,
+                                color: colors.borderHighlight,
                                 width: 1,
                               ),
                             ),
@@ -167,13 +199,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     ? p.fullName[0].toUpperCase()
                                     : (p.email.isNotEmpty
                                         ? p.email[0].toUpperCase()
-                                        : 'M');
+                                        : 'V');
                                 return Text(
                                   initial,
                                   style: TextStyle(
-                                    color: isDark
-                                        ? AppColors.darkTextPrimary
-                                        : AppColors.textPrimary,
+                                    color: colors.textPrimary,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13,
                                   ),
@@ -195,9 +225,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 1.1,
-                                  color: isDark
-                                      ? AppColors.darkTextPrimary
-                                      : AppColors.textPrimary,
+                                  color: colors.textPrimary,
                                 ),
                               ),
                               const SizedBox(height: 1),
@@ -207,22 +235,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Container(
                                     width: 5,
                                     height: 5,
-                                    decoration: const BoxDecoration(
-                                      color: AppColors.matrixEmerald,
+                                    decoration: BoxDecoration(
+                                      color: colors.success,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
                                   const SizedBox(width: 5),
                                   Flexible(
                                     child: Text(
-                                      'Second Brain Synchronized',
+                                      'Workspace synchronized',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: 10.5,
-                                        color: isDark
-                                            ? AppColors.darkTextMuted
-                                            : AppColors.textMuted,
+                                        color: colors.textMuted,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -246,7 +272,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         constraints: const BoxConstraints(),
                         onPressed: () {
                           Navigator.of(context).push(
-                            MaterialPageRoute(
+                            EditorialPageRoute(
                               builder: (_) => const RemindersScreen(),
                             ),
                           );
@@ -254,23 +280,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         icon: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.darkSurfaceSubtle
-                                : Colors.white,
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isDark
-                                  ? AppColors.darkBorder
-                                  : AppColors.surfaceBorder,
+                              color: colors.border,
                               width: 0.8,
                             ),
                           ),
                           child: Icon(
                             Icons.alarm_rounded,
                             size: 14.5,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.textSecondary,
+                            color: colors.textSecondary,
                           ),
                         ),
                         tooltip: 'Reminders & Follow-ups',
@@ -285,7 +305,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             constraints: const BoxConstraints(),
                             onPressed: () {
                               Navigator.of(context).push(
-                                MaterialPageRoute(
+                                EditorialPageRoute(
                                   builder: (_) => const NotificationsScreen(),
                                 ),
                               );
@@ -296,23 +316,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: isDark
-                                        ? AppColors.darkSurfaceSubtle
-                                        : Colors.white,
+                                    color: colors.surface,
                                     borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
-                                      color: isDark
-                                          ? AppColors.darkBorder
-                                          : AppColors.surfaceBorder,
+                                      color: colors.border,
                                       width: 0.8,
                                     ),
                                   ),
                                   child: Icon(
                                     Icons.notifications_outlined,
                                     size: 14.5,
-                                    color: isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.textSecondary,
+                                    color: colors.textSecondary,
                                   ),
                                 ),
                                 if (unreadCount > 0)
@@ -321,8 +335,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     right: -3,
                                     child: Container(
                                       padding: const EdgeInsets.all(3),
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.rose,
+                                      decoration: BoxDecoration(
+                                        color: colors.danger,
                                         shape: BoxShape.circle,
                                       ),
                                       constraints: const BoxConstraints(
@@ -355,23 +369,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         icon: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.darkSurfaceSubtle
-                                : Colors.white,
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isDark
-                                  ? AppColors.darkBorder
-                                  : AppColors.surfaceBorder,
+                              color: colors.border,
                               width: 0.8,
                             ),
                           ),
                           child: Icon(
                             Icons.graphic_eq_rounded,
                             size: 14.5,
-                            color: isDark
-                                ? AppColors.phosphorCyan
-                                : AppColors.textSecondary,
+                            color: colors.isDark
+                                ? AppColors.sky
+                                : colors.textSecondary,
                           ),
                         ),
                         tooltip: 'Meeting Live Capture',
@@ -381,43 +391,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         padding: const EdgeInsets.all(3),
                         constraints: const BoxConstraints(),
                         onPressed: widget.onOpenPaywall,
-                        icon: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.darkSurfaceElevated
-                                : AppColors.textPrimary,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.darkBorderHighlight
-                                  : Colors.transparent,
-                              width: 1,
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.star_rounded,
-                                size: 11,
-                                color: AppColors.amberFilament,
-                              ),
-                              SizedBox(width: 3),
-                              Text(
-                                'PRO',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ],
-                          ),
+                        icon: EditorialBadge(
+                          label: 'PRO',
+                          icon: Icons.star_rounded,
+                          color: colors.accent,
+                          variant: EditorialBadgeVariant.solid,
+                          compact: true,
                         ),
                       ),
                     ],
@@ -443,12 +422,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.darkSurface : Colors.white,
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.surfaceBorder,
+                          color: colors.border,
                           width: 1,
                         ),
                       ),
@@ -456,9 +433,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         children: [
                           Icon(
                             Icons.search_rounded,
-                            color: isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.textMuted,
+                            color: colors.textMuted,
                             size: 16,
                           ),
                           const SizedBox(width: 10),
@@ -468,9 +443,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: isDark
-                                    ? AppColors.darkTextMuted
-                                    : AppColors.textMuted,
+                                color: colors.textMuted,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -482,14 +455,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.darkSurfaceSubtle
-                                  : AppColors.surfaceSubtle,
+                              color: colors.surfaceElevated,
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
-                                color: isDark
-                                    ? AppColors.darkBorder
-                                    : AppColors.surfaceBorder,
+                                color: colors.border,
                                 width: 1,
                               ),
                             ),
@@ -499,9 +468,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 Icon(
                                   Icons.keyboard_command_key_rounded,
                                   size: 10,
-                                  color: isDark
-                                      ? AppColors.darkTextMuted
-                                      : AppColors.textMuted,
+                                  color: colors.textMuted,
                                 ),
                                 const SizedBox(width: 2),
                                 Text(
@@ -509,9 +476,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? AppColors.darkTextMuted
-                                        : AppColors.textMuted,
+                                    color: colors.textMuted,
                                   ),
                                 ),
                               ],
@@ -535,12 +500,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       return Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkSurface : Colors.white,
+                          color: colors.surface,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isDark
-                                ? AppColors.darkBorder
-                                : AppColors.surfaceBorder,
+                            color: colors.border,
                             width: 1,
                           ),
                         ),
@@ -559,9 +522,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           width: 6,
                                           height: 6,
                                           decoration: BoxDecoration(
-                                            color: isDark
-                                                ? AppColors.matrixEmerald
-                                                : const Color(0xFF1F825C),
+                                            color: colors.success,
                                             shape: BoxShape.circle,
                                           ),
                                         ),
@@ -577,9 +538,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           style: TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
-                                            color: isDark
-                                                ? AppColors.darkTextSecondary
-                                                : AppColors.textSecondary,
+                                            color: colors.textSecondary,
                                           ),
                                         ),
                                       ),
@@ -592,9 +551,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w500,
-                                    color: isDark
-                                        ? AppColors.darkTextMuted
-                                        : AppColors.textMuted,
+                                    color: colors.textMuted,
                                   ),
                                 ),
                               ],
@@ -610,9 +567,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.45,
-                                color: isDark
-                                    ? AppColors.darkTextPrimary
-                                    : AppColors.textPrimary,
+                                color: colors.textPrimary,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -620,13 +575,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               pendingTasks.isNotEmpty
                                   ? '${pendingTasks.length} pending action ${pendingTasks.length == 1 ? 'item' : 'items'} queued for today.'
                                   : (notes.isNotEmpty
-                                      ? '${notes.length} notes captured in your Second Brain.'
-                                      : 'Your Second Brain is ready. Capture your first thought below.'),
+                                      ? '${notes.length} notes saved in your workspace.'
+                                      : 'Your workspace is ready. Capture your first thought below.'),
                               style: TextStyle(
                                 fontSize: 12.5,
-                                color: isDark
-                                    ? AppColors.darkTextSecondary
-                                    : AppColors.textSecondary,
+                                color: colors.textSecondary,
                                 fontWeight: FontWeight.w400,
                                 height: 1.4,
                               ),
@@ -667,7 +620,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onTapSynapse: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      EditorialPageRoute(
                         builder: (context) => const KnowledgeGraphScreen(),
                       ),
                     );
@@ -679,7 +632,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
           const SliverToBoxAdapter(child: SizedBox(height: 14)),
 
-          // AI Neural Daily Synthesis Card
+          // Daily Brief Card
           SliverToBoxAdapter(
             child: Consumer(
               builder: (context, ref, _) {
@@ -689,7 +642,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 return DailyBriefingCard(
                   headline: pendingTasks.isNotEmpty
                       ? 'Focus for today: ${pendingTasks.first.title}'
-                      : 'Welcome to VyNotes! Your Second Brain is ready.',
+                      : 'Welcome to VyNotes! Your workspace is ready.',
                   insight: pendingTasks.isNotEmpty
                       ? 'You have ${pendingTasks.length} tasks pending completion.'
                       : 'Capture a note or record an audio meeting to populate your daily brief.',
@@ -724,7 +677,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      EditorialPageRoute(
                         builder: (context) => ProjectDetailScreen(
                           projectId: proj.id,
                         ),
@@ -759,7 +712,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   if (note != null) {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      EditorialPageRoute(
                         builder: (context) => NoteEditorScreen(
                           noteId: note.id,
                           initialTitle: note.title,
@@ -776,7 +729,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 } catch (_) {}
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  EditorialPageRoute(
                     builder: (context) => const NoteEditorScreen(),
                   ),
                 );
@@ -799,12 +752,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const MeetingModeScreen()),
+      EditorialPageRoute(builder: (context) => const MeetingModeScreen()),
     );
   }
 
   void _showMeetingModeProGateModal(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -812,11 +765,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       builder: (ctx) => Container(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 34),
         decoration: BoxDecoration(
-          gradient: isDark ? AppColors.obsidianCardGradient : null,
-          color: isDark ? null : Colors.white,
+          color: colors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+            color: colors.border,
             width: 0.8,
           ),
         ),
@@ -828,41 +780,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: colors.borderHighlight,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.matrixEmerald.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.matrixEmerald.withValues(alpha: 0.4),
-                  width: 0.8,
-                ),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.lock_rounded,
-                    size: 12,
-                    color: AppColors.matrixEmerald,
-                  ),
-                  SizedBox(width: 5),
-                  Text(
-                    'PRO FEATURE',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                      color: AppColors.matrixEmerald,
-                    ),
-                  ),
-                ],
-              ),
+            EditorialBadge(
+              label: 'PRO FEATURE',
+              icon: Icons.lock_rounded,
+              color: colors.success,
+              variant: EditorialBadgeVariant.tonal,
             ),
             const SizedBox(height: 14),
             Text(
@@ -871,7 +798,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
-                color: isDark ? Colors.white : AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
             const SizedBox(height: 10),
@@ -881,9 +808,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
+                color: colors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),
@@ -892,7 +817,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               height: 48,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: colors.accent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -903,7 +828,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Navigator.pop(ctx);
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    EditorialPageRoute(
                       builder: (context) => const AccountProfileScreen(),
                     ),
                   );
@@ -921,9 +846,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 'Maybe Not Now',
                 style: TextStyle(
                   fontSize: 13,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.textSecondary,
+                  color: colors.textSecondary,
                 ),
               ),
             ),
@@ -933,17 +856,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _showScanningDialog(BuildContext context) {
+    final colors = AppColors.of(context);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => Center(
+        child: Container(
+          width: 240,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colors.border),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Scanning document...',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+              const SizedBox(height: 14),
+              const SkeletonBox(height: 12, borderRadius: 6),
+              const SizedBox(height: 8),
+              const SkeletonBox(width: 150, height: 12, borderRadius: 6),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _handleCaptureMode(BuildContext context, String mode) async {
     if (mode == 'write') {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => const NoteEditorScreen(
+        EditorialPageRoute(
+          builder: (context) => NoteEditorScreen(
             noteId: 'new',
             initialTitle: '',
             initialContent: '',
             tag: 'NOTE',
-            tagColor: AppColors.pillWriteTextDark,
+            tagColor: AppColors.of(context).isDark
+                ? AppColors.pillWriteTextDark
+                : AppColors.pillWriteTextLight,
           ),
         ),
       );
@@ -971,13 +934,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
           if (context.mounted) {
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (ctx) => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-            );
+            _showScanningDialog(context);
           }
 
           SmartScanResult? scanResult;
@@ -1043,13 +1000,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
           if (context.mounted) {
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (ctx) => const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
-              ),
-            );
+            _showScanningDialog(context);
           }
 
           SmartScanResult? scanResult;
@@ -1106,24 +1057,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildBottomNav(BuildContext context, bool isDark) {
+    final colors = AppColors.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final isCompact = screenWidth < 360;
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: isCompact ? 12 : 20),
+      margin: EdgeInsets.symmetric(horizontal: isCompact ? 14 : 26),
       decoration: BoxDecoration(
-        color: (isDark ? AppColors.darkSurface : Colors.white)
-            .withValues(alpha: isDark ? 0.94 : 0.96),
+        color: colors.surface.withValues(alpha: colors.isDark ? 0.90 : 0.94),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color:
-              isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
+          color: colors.borderHighlight,
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.06),
-            blurRadius: 20,
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.42 : 0.07),
+            blurRadius: 18,
             offset: const Offset(0, 8),
           ),
         ],
@@ -1133,42 +1083,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
+            constraints: const BoxConstraints(maxWidth: 336),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 6 : 10,
-                vertical: 6,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 6,
+                vertical: 4,
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildDockItem(
-                    index: 0,
-                    icon: Icons.grid_view_rounded,
-                    label: 'Home',
-                    isDark: isDark,
-                    isCompact: isCompact,
+                  Expanded(
+                    child: _buildDockItem(
+                      index: 0,
+                      icon: Icons.grid_view_outlined,
+                      activeIcon: Icons.grid_view_rounded,
+                      label: 'Home',
+                      isDark: isDark,
+                      isCompact: isCompact,
+                    ),
                   ),
-                  _buildDockItem(
-                    index: 1,
-                    icon: Icons.description_outlined,
-                    activeIcon: Icons.description_rounded,
-                    label: 'Notes',
-                    isDark: isDark,
-                    isCompact: isCompact,
+                  Expanded(
+                    child: _buildDockItem(
+                      index: 1,
+                      icon: Icons.description_outlined,
+                      activeIcon: Icons.description_rounded,
+                      label: 'Notes',
+                      isDark: isDark,
+                      isCompact: isCompact,
+                    ),
                   ),
-                  _buildCenterActionButton(context, isDark, isCompact),
-                  _buildDockItem(
-                    index: 2,
-                    icon: Icons.check_circle_outline_rounded,
-                    activeIcon: Icons.check_circle_rounded,
-                    label: 'Tasks',
-                    isDark: isDark,
-                    isCompact: isCompact,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: _buildCenterActionButton(context, isDark, isCompact),
                   ),
-                  _buildAiChatDockItem(
-                    isDark: isDark,
-                    isCompact: isCompact,
+                  Expanded(
+                    child: _buildDockItem(
+                      index: 2,
+                      icon: Icons.check_circle_outline_rounded,
+                      activeIcon: Icons.check_circle_rounded,
+                      label: 'Tasks',
+                      isDark: isDark,
+                      isCompact: isCompact,
+                    ),
+                  ),
+                  Expanded(
+                    child: _buildAiChatDockItem(
+                      isDark: isDark,
+                      isCompact: isCompact,
+                    ),
                   ),
                 ],
               ),
@@ -1187,58 +1148,51 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required bool isDark,
     bool isCompact = false,
   }) {
+    final colors = AppColors.of(context);
     final isSelected = _currentNavIndex == index;
 
-    return GestureDetector(
+    return PressableScale(
       onTap: () => _onSelectTab(index),
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
-        padding: EdgeInsets.symmetric(
-          horizontal:
-              isSelected ? (isCompact ? 8 : 12) : (isCompact ? 6 : 10),
-          vertical: 7,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
         decoration: BoxDecoration(
           color: isSelected
-              ? (isDark
-                  ? AppColors.darkSurfaceElevated
-                  : AppColors.surfaceSubtle)
+              ? colors.surfaceElevated
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          border: isSelected
-              ? Border.all(
-                  color: isDark
-                      ? AppColors.darkBorderHighlight
-                      : AppColors.surfaceBorder,
-                  width: 1,
-                )
-              : null,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isSelected ? colors.borderHighlight : Colors.transparent,
+            width: 1,
+          ),
         ),
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              isSelected ? (activeIcon ?? icon) : icon,
-              size: isCompact ? 17 : 19,
-              color: isSelected
-                  ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-                  : (isDark ? AppColors.darkTextMuted : AppColors.textMuted),
-            ),
-            if (isSelected) ...[
-              SizedBox(width: isCompact ? 4 : 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: isCompact ? 10.5 : 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.15,
-                  color:
-                      isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-                ),
+            AnimatedScale(
+              scale: isSelected ? 1.05 : 1.0,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              child: Icon(
+                isSelected ? (activeIcon ?? icon) : icon,
+                size: 17,
+                color: isSelected ? colors.textPrimary : colors.textMuted,
               ),
-            ],
+            ),
+            const SizedBox(height: 1),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9.5,
+                height: 1.1,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                letterSpacing: -0.1,
+                color: isSelected ? colors.textPrimary : colors.textMuted,
+              ),
+            ),
           ],
         ),
       ),
@@ -1249,57 +1203,53 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required bool isDark,
     bool isCompact = false,
   }) {
+    final colors = AppColors.of(context);
     final isSelected = _currentNavIndex == 3;
 
-    return GestureDetector(
+    return PressableScale(
       onTap: () => _onSelectTab(3),
-      behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
-        padding: EdgeInsets.symmetric(
-          horizontal:
-              isSelected ? (isCompact ? 8 : 12) : (isCompact ? 6 : 10),
-          vertical: 7,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primary
-              : (isDark
-                  ? AppColors.darkSurfaceSubtle
-                  : AppColors.surfaceSubtle),
-          borderRadius: BorderRadius.circular(16),
+              ? colors.accent.withValues(alpha: colors.isDark ? 0.18 : 0.12)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
-                ? AppColors.primary
-                : (isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                ? colors.accent.withValues(alpha: 0.45)
+                : Colors.transparent,
             width: 1,
           ),
         ),
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.psychology_rounded,
-              size: isCompact ? 17 : 19,
-              color: isSelected
-                  ? Colors.white
-                  : (isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.textSecondary),
-            ),
-            if (isSelected) ...[
-              SizedBox(width: isCompact ? 4 : 6),
-              Text(
-                'AI Chat',
-                style: TextStyle(
-                  fontSize: isCompact ? 10.5 : 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.15,
-                  color: Colors.white,
-                ),
+            AnimatedScale(
+              scale: isSelected ? 1.05 : 1.0,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              child: Icon(
+                isSelected ? Icons.forum_rounded : Icons.forum_outlined,
+                size: 17,
+                color: isSelected ? colors.accent : colors.textMuted,
               ),
-            ],
+            ),
+            const SizedBox(height: 1),
+            Text(
+              'Ask',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 9.5,
+                height: 1.1,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                letterSpacing: -0.1,
+                color: isSelected ? colors.accent : colors.textMuted,
+              ),
+            ),
           ],
         ),
       ),
@@ -1311,26 +1261,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     bool isDark,
     bool isCompact,
   ) {
+    final colors = AppColors.of(context);
     return PressableScale(
-      onTap: () => _showCaptureBottomSheet(context),
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        _showCaptureBottomSheet(context);
+      },
       child: Container(
-        width: isCompact ? 36 : 38,
-        height: isCompact ? 36 : 38,
+        width: 34,
+        height: 34,
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-          borderRadius: BorderRadius.circular(12),
+          color: colors.textPrimary,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: colors.isDark ? 0.30 : 0.12),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Icon(
           Icons.add_rounded,
-          color: isDark ? AppColors.darkBackground : Colors.white,
-          size: isCompact ? 19 : 21,
+          color: colors.background,
+          size: 18,
         ),
       ),
     );
   }
 
   void _showCaptureBottomSheet(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     showModalBottomSheet(
       context: context,
@@ -1340,13 +1301,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return Container(
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
           decoration: BoxDecoration(
-            gradient: isDark ? AppColors.obsidianCardGradient : null,
-            color: isDark ? null : Colors.white,
+            color: colors.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
             border: Border.all(
-              color: isDark
-                  ? AppColors.darkBorderHighlight
-                  : AppColors.surfaceBorder,
+              color: colors.borderHighlight,
               width: 0.8,
             ),
           ),
@@ -1360,9 +1318,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.darkBorderHighlight
-                          : AppColors.surfaceBorder,
+                      color: colors.borderHighlight,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1374,7 +1330,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.3,
-                    color: isDark ? AppColors.electricViolet : AppColors.textMuted,
+                    color: colors.isDark ? colors.accent : colors.textMuted,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1383,9 +1339,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.textSecondary,
+                    color: colors.isDark
+                        ? colors.textPrimary
+                        : colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -1397,24 +1353,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const NoteEditorScreen(
+                      EditorialPageRoute(
+                        builder: (context) => NoteEditorScreen(
                           noteId: 'new',
                           initialTitle: '',
                           initialContent: '',
                           tag: 'NOTE',
-                          tagColor: AppColors.pillWriteTextDark,
+                          tagColor: colors.isDark
+                              ? AppColors.pillWriteTextDark
+                              : AppColors.pillWriteTextLight,
                         ),
                       ),
                     );
                   },
-                  isDark: isDark,
+                  colors: colors,
                 ),
                 const SizedBox(height: 8),
                 _buildCaptureTile(
                   icon: Icons.mic_rounded,
-                  title: 'Voice Whisper Memo',
-                  subtitle: 'Transcribed in real-time with AI summaries',
+                  title: 'Voice Memo',
+                  subtitle: 'Transcribed in real-time with action summaries',
                   onTap: () {
                     Navigator.pop(context);
                     showModalBottomSheet(
@@ -1424,19 +1382,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       builder: (context) => const VoiceCaptureSheet(),
                     );
                   },
-                  isDark: isDark,
+                  colors: colors,
                 ),
                 const SizedBox(height: 8),
                 _buildCaptureTile(
                   icon: Icons.graphic_eq_rounded,
-                  title: 'Meeting Intelligence Mode',
+                  title: 'Meeting Live Capture',
                   subtitle: 'Continuous audio recording with action items',
                   badge: 'PRO',
                   onTap: () {
                     Navigator.pop(context);
                     _openMeetingMode(context);
                   },
-                  isDark: isDark,
+                  colors: colors,
                 ),
                 const SizedBox(height: 8),
                 _buildCaptureTile(
@@ -1456,7 +1414,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     );
                   },
-                  isDark: isDark,
+                  colors: colors,
                 ),
               ],
             ),
@@ -1471,7 +1429,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
-    required bool isDark,
+    required AppColorPalette colors,
     String? badge,
   }) {
     return PressableScale(
@@ -1479,11 +1437,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color:
-              isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+          color: colors.surfaceElevated,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+            color: colors.border,
             width: 0.8,
           ),
         ),
@@ -1493,12 +1450,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.15),
+                color: colors.accentMuted,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(
                 icon,
-                color: isDark ? AppColors.electricViolet : AppColors.textPrimary,
+                color: colors.isDark ? colors.accent : colors.textPrimary,
                 size: 18,
               ),
             ),
@@ -1518,31 +1475,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.2,
-                            color: isDark
-                                ? AppColors.darkTextPrimary
-                                : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ),
                       if (badge != null) ...[
                         const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryGradient,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            badge,
-                            style: const TextStyle(
-                              fontSize: 8.5,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
+                        EditorialBadge(
+                          label: badge,
+                          color: colors.accent,
+                          variant: EditorialBadgeVariant.solid,
+                          compact: true,
                         ),
                       ],
                     ],
@@ -1552,9 +1495,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
@@ -1563,7 +1504,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Icon(
               Icons.chevron_right_rounded,
               size: 16,
-              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              color: colors.textMuted,
             ),
           ],
         ),

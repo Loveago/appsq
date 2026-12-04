@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
 import '../../../../core/models/note_model.dart';
 import '../../../../core/models/meeting_speaker_model.dart';
@@ -52,16 +53,16 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
 
   // Speaker Palette
   final List<Color> _speakerColors = [
-    AppColors.matrixEmerald,
-    AppColors.phosphorCyan,
-    const Color(0xFF8B5CF6), // Violet
-    const Color(0xFFF59E0B), // Amber
-    const Color(0xFFEC4899), // Pink
-    const Color(0xFF06B6D4), // Cyan
+    AppColors.emerald,
+    AppColors.sky,
+    const Color(0xFF7B85E6), // Indigo
+    AppColors.amber,
+    AppColors.rose,
+    AppColors.quantumCyan,
   ];
 
   Color _getSpeakerColor(String key) {
-    if (key == 'YOU' || key == 'You') return AppColors.matrixEmerald;
+    if (key == 'YOU' || key == 'You') return AppColors.emerald;
     final code = key.codeUnitAt(0);
     return _speakerColors[code % _speakerColors.length];
   }
@@ -69,6 +70,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
   @override
   void initState() {
     super.initState();
+    HapticFeedback.mediumImpact();
     _startTime = DateFormat.jm().format(DateTime.now());
     final isTesting = WidgetsBinding.instance.runtimeType.toString().contains('Test');
     _animController = AnimationController(
@@ -205,6 +207,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
 
   Future<void> _handleEndMeeting() async {
     if (_isSynthesizing) return;
+    HapticFeedback.mediumImpact();
     _timer?.cancel();
     final isTesting = WidgetsBinding.instance.runtimeType.toString().contains('Test');
     final durationStr = _formatTimer();
@@ -368,14 +371,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
+        final colors = AppColors.of(ctx);
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppColors.darkSurface,
+              color: colors.surface,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border.all(color: AppColors.darkBorderHighlight, width: 0.8),
+              border: Border.all(color: colors.borderHighlight, width: 0.8),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -386,7 +390,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.darkBorderHighlight,
+                      color: colors.borderHighlight,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -405,8 +409,8 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     const SizedBox(width: 8),
                     Text(
                       'Rename Speaker $speakerKey',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: colors.textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -414,27 +418,27 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   ],
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Renaming will apply to all existing and future speech blocks attributed to this speaker.',
-                  style: TextStyle(color: AppColors.darkTextSecondary, fontSize: 12),
+                  style: TextStyle(color: colors.textSecondary, fontSize: 12),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: controller,
                   autofocus: true,
-                  style: const TextStyle(color: Colors.white, fontSize: 15),
+                  style: TextStyle(color: colors.textPrimary, fontSize: 15),
                   decoration: InputDecoration(
                     hintText: 'Enter participant name (e.g. Emmanuel)',
-                    hintStyle: const TextStyle(color: AppColors.darkTextMuted),
+                    hintStyle: TextStyle(color: colors.textMuted),
                     filled: true,
-                    fillColor: AppColors.darkSurfaceSubtle,
+                    fillColor: colors.surfaceElevated,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.darkBorder),
+                      borderSide: BorderSide(color: colors.border),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                      borderSide: BorderSide(color: colors.accent, width: 1.5),
                     ),
                   ),
                 ),
@@ -444,14 +448,14 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     Expanded(
                       child: TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Cancel', style: TextStyle(color: AppColors.darkTextSecondary)),
+                        child: Text('Cancel', style: TextStyle(color: colors.textSecondary)),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: colors.accent,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
@@ -500,14 +504,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (modalContext) {
+        final colors = AppColors.of(modalContext);
         return Container(
           height: MediaQuery.of(modalContext).size.height * 0.88,
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           decoration: BoxDecoration(
-            color: AppColors.darkSurface,
+            color: colors.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             border: Border.all(
-              color: AppColors.darkBorderHighlight,
+              color: colors.borderHighlight,
               width: 0.8,
             ),
           ),
@@ -522,7 +527,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                       width: 38,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.darkBorderHighlight,
+                        color: colors.borderHighlight,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -533,16 +538,16 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: AppColors.emerald.withValues(alpha: 0.15),
+                          color: colors.success.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.check_circle_rounded, color: AppColors.emerald, size: 16),
+                        child: Icon(Icons.check_circle_rounded, color: colors.success, size: 16),
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'MEETING SYNTHESIS ($duration)',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        'MEETING SUMMARY ($duration)',
+                        style: TextStyle(
+                          color: colors.textPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.2,
@@ -564,10 +569,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   // Participants Header
                   if (speakers.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'PARTICIPANTS',
                       style: TextStyle(
-                        color: AppColors.darkTextPrimary,
+                        color: colors.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
@@ -581,7 +586,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                         return Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: AppColors.darkSurfaceSubtle,
+                            color: colors.surfaceElevated,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: _getSpeakerColor(spk.key).withValues(alpha: 0.4), width: 0.8),
                           ),
@@ -599,7 +604,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                               const SizedBox(width: 6),
                               Text(
                                 spk.displayName,
-                                style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: colors.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -610,10 +615,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
 
                   // Executive Summary
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'EXECUTIVE SUMMARY',
                     style: TextStyle(
-                      color: AppColors.darkTextPrimary,
+                      color: colors.textPrimary,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.0,
@@ -624,14 +629,14 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.darkSurfaceSubtle,
+                      color: colors.surfaceElevated,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.darkBorder, width: 0.8),
+                      border: Border.all(color: colors.border, width: 0.8),
                     ),
                     child: Text(
                       summary,
-                      style: const TextStyle(
-                        color: AppColors.darkTextSecondary,
+                      style: TextStyle(
+                        color: colors.textSecondary,
                         fontSize: 13,
                         height: 1.5,
                       ),
@@ -641,10 +646,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   // Key Discussion Points
                   if (keyPoints.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'KEY DISCUSSION POINTS',
                       style: TextStyle(
-                        color: AppColors.darkTextPrimary,
+                        color: colors.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
@@ -655,9 +660,9 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.darkSurfaceSubtle,
+                        color: colors.surfaceElevated,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.darkBorder, width: 0.8),
+                        border: Border.all(color: colors.border, width: 0.8),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,11 +672,11 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('• ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                                Text('• ', style: TextStyle(color: colors.accent, fontWeight: FontWeight.bold)),
                                 Expanded(
                                   child: Text(
                                     point,
-                                    style: const TextStyle(color: AppColors.darkTextSecondary, fontSize: 12.5, height: 1.4),
+                                    style: TextStyle(color: colors.textSecondary, fontSize: 12.5, height: 1.4),
                                   ),
                                 ),
                               ],
@@ -684,10 +689,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
 
                   // Executive Decisions
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'EXECUTIVE DECISIONS',
                     style: TextStyle(
-                      color: AppColors.darkTextPrimary,
+                      color: colors.textPrimary,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.0,
@@ -698,9 +703,9 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.darkSurfaceSubtle,
+                      color: colors.surfaceElevated,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.darkBorder, width: 0.8),
+                      border: Border.all(color: colors.border, width: 0.8),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -709,8 +714,8 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Text(
                                   '• $d',
-                                  style: const TextStyle(
-                                    color: AppColors.darkTextSecondary,
+                                  style: TextStyle(
+                                    color: colors.textSecondary,
                                     fontSize: 13,
                                     height: 1.45,
                                   ),
@@ -720,12 +725,12 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     ),
                   ),
 
-                  // Synthesized Action Items
+                  // Action Items
                   const SizedBox(height: 16),
                   Text(
-                    'SYNTHESIZED ACTION ITEMS (${actionItems.length})',
-                    style: const TextStyle(
-                      color: AppColors.darkTextPrimary,
+                    'ACTION ITEMS (${actionItems.length})',
+                    style: TextStyle(
+                      color: colors.textPrimary,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.0,
@@ -736,16 +741,17 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     _buildActionRow(
                       item['assignee'] ?? 'Self',
                       item['task'] ?? '',
-                      AppColors.primary,
+                      colors.accent,
+                      colors,
                     ),
 
                   // Open Questions
                   if (openQuestions.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'OPEN QUESTIONS & UNRESOLVED TOPICS',
                       style: TextStyle(
-                        color: AppColors.darkTextPrimary,
+                        color: colors.textPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
@@ -756,15 +762,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.darkSurfaceSubtle,
+                        color: colors.surfaceElevated,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.darkBorder, width: 0.8),
+                        border: Border.all(color: colors.border, width: 0.8),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: openQuestions.map((q) => Padding(
                           padding: const EdgeInsets.only(bottom: 4),
-                          child: Text('? $q', style: const TextStyle(color: AppColors.darkTextSecondary, fontSize: 12.5)),
+                          child: Text('? $q', style: TextStyle(color: colors.textSecondary, fontSize: 12.5)),
                         )).toList(),
                       ),
                     ),
@@ -776,10 +782,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'SYNCHRONIZED SPEAKER TRANSCRIPT',
                           style: TextStyle(
-                            color: AppColors.darkTextPrimary,
+                            color: colors.textPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.0,
@@ -788,7 +794,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                         Text(
                           'Tap timestamp to jump',
                           style: TextStyle(
-                            color: AppColors.phosphorCyan.withValues(alpha: 0.8),
+                            color: colors.accent.withValues(alpha: 0.85),
                             fontSize: 10,
                             fontFamily: 'monospace',
                           ),
@@ -798,15 +804,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
-                        color: AppColors.darkSurfaceSubtle,
+                        color: colors.surfaceElevated,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.darkBorder, width: 0.8),
+                        border: Border.all(color: colors.border, width: 0.8),
                       ),
                       child: ListView.separated(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: segments.length,
-                        separatorBuilder: (_, __) => const Divider(color: AppColors.darkBorder, height: 1),
+                        separatorBuilder: (_, __) => Divider(color: colors.border, height: 1),
                         itemBuilder: (ctx, idx) {
                           final seg = segments[idx];
                           final color = _getSpeakerColor(seg.speakerKey);
@@ -837,13 +843,13 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: AppColors.darkBackground,
+                                          color: colors.surface,
                                           borderRadius: BorderRadius.circular(6),
                                         ),
                                         child: Text(
                                           '${seg.formattedStartTime} → ${seg.formattedEndTime}',
-                                          style: const TextStyle(
-                                            color: AppColors.darkTextMuted,
+                                          style: TextStyle(
+                                            color: colors.textMuted,
                                             fontSize: 9.5,
                                             fontFamily: 'monospace',
                                           ),
@@ -854,7 +860,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                   const SizedBox(height: 4),
                                   Text(
                                     seg.text,
-                                    style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                                    style: TextStyle(color: colors.textPrimary, fontSize: 13, height: 1.4),
                                   ),
                                 ],
                               ),
@@ -873,10 +879,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     runSpacing: 8,
                     children: [
                       ActionChip(
-                        avatar: const Icon(Icons.email_outlined, size: 14, color: AppColors.primary),
+                        avatar: Icon(Icons.email_outlined, size: 14, color: colors.accent),
                         label: const Text('Follow-up Email', style: TextStyle(fontSize: 11)),
-                        backgroundColor: AppColors.darkSurfaceSubtle,
-                        side: const BorderSide(color: AppColors.darkBorder, width: 0.8),
+                        backgroundColor: colors.surfaceElevated,
+                        side: BorderSide(color: colors.border, width: 0.8),
                         onPressed: () {
                           final emailDraft = StringBuffer();
                           emailDraft.writeln('Subject: Meeting Follow-up & Next Steps ($duration)\n');
@@ -906,10 +912,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                         },
                       ),
                       ActionChip(
-                        avatar: const Icon(Icons.psychology_outlined, size: 14, color: AppColors.emerald),
+                        avatar: Icon(Icons.auto_awesome_outlined, size: 14, color: colors.success),
                         label: const Text('Ask AI about Meeting', style: TextStyle(fontSize: 11)),
-                        backgroundColor: AppColors.darkSurfaceSubtle,
-                        side: const BorderSide(color: AppColors.darkBorder, width: 0.8),
+                        backgroundColor: colors.surfaceElevated,
+                        side: BorderSide(color: colors.border, width: 0.8),
                         onPressed: () {
                           _showAskMeetingAiModal(context, transcript ?? '');
                         },
@@ -925,7 +931,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     height: 48,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: colors.accent,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
@@ -954,7 +960,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                             date: 'Just now',
                             category: 'Meetings',
                             tag: 'Executive Sync',
-                            tagColor: AppColors.matrixEmerald,
+                            tagColor: AppColors.emerald,
                             icon: Icons.groups_rounded,
                             audioPath: audioPath,
                             extractedTasks: taskTitles,
@@ -994,7 +1000,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                           Navigator.maybePop(context);
                         }
                       },
-                      child: const Text('Sync with Neural Brain', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      child: const Text('Save to Workspace', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     ),
                   ),
                 ],
@@ -1018,47 +1024,48 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
+            final colors = AppColors.of(ctx);
             return Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
               child: Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: AppColors.darkSurface,
+                  color: colors.surface,
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                  border: Border.all(color: AppColors.darkBorderHighlight, width: 0.8),
+                  border: Border.all(color: colors.borderHighlight, width: 0.8),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.psychology_outlined, color: AppColors.emerald, size: 20),
-                        SizedBox(width: 8),
+                        Icon(Icons.auto_awesome_outlined, color: colors.success, size: 20),
+                        const SizedBox(width: 8),
                         Text(
                           'Ask AI About This Meeting',
-                          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                          style: TextStyle(color: colors.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Ask specific speaker-aware questions, such as "What did Sarah commit to?" or "Who suggested moving the date?".',
-                      style: TextStyle(color: AppColors.darkTextSecondary, fontSize: 12),
+                      style: TextStyle(color: colors.textSecondary, fontSize: 12),
                     ),
                     const SizedBox(height: 14),
                     TextField(
                       controller: queryController,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      style: TextStyle(color: colors.textPrimary, fontSize: 14),
                       decoration: InputDecoration(
                         hintText: 'Ask anything about the meeting...',
-                        hintStyle: const TextStyle(color: AppColors.darkTextMuted),
+                        hintStyle: TextStyle(color: colors.textMuted),
                         filled: true,
-                        fillColor: AppColors.darkSurfaceSubtle,
+                        fillColor: colors.surfaceElevated,
                         suffixIcon: IconButton(
                           icon: isAsking
-                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary))
-                              : const Icon(Icons.send_rounded, color: AppColors.primary),
+                              ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: colors.accent))
+                              : Icon(Icons.send_rounded, color: colors.accent),
                           onPressed: isAsking
                               ? null
                               : () async {
@@ -1075,7 +1082,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                   });
                                 },
                         ),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.darkBorder)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: colors.border)),
                       ),
                     ),
                     if (answer != null) ...[
@@ -1084,13 +1091,13 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.darkSurfaceSubtle,
+                          color: colors.surfaceElevated,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppColors.emerald.withValues(alpha: 0.4), width: 0.8),
+                          border: Border.all(color: colors.success.withValues(alpha: 0.4), width: 0.8),
                         ),
                         child: Text(
                           answer!,
-                          style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.45),
+                          style: TextStyle(color: colors.textPrimary, fontSize: 13, height: 1.45),
                         ),
                       ),
                     ],
@@ -1104,14 +1111,14 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     );
   }
 
-  Widget _buildActionRow(String assignee, String task, Color accent) {
+  Widget _buildActionRow(String assignee, String task, Color accent, AppColorPalette colors) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.darkSurfaceSubtle,
+        color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.darkBorder, width: 0.8),
+        border: Border.all(color: colors.border, width: 0.8),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1135,8 +1142,8 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
           Expanded(
             child: Text(
               task,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: colors.textPrimary,
                 fontSize: 12.5,
                 height: 1.35,
               ),
@@ -1147,7 +1154,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     );
   }
 
-  Widget _buildSpeakerChip(String name, String activity, Color accent, bool isActive, {VoidCallback? onTap}) {
+  Widget _buildSpeakerChip(String name, String activity, Color accent, bool isActive, AppColorPalette colors, {VoidCallback? onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -1155,10 +1162,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         margin: const EdgeInsets.only(right: 8),
         decoration: BoxDecoration(
-          color: AppColors.darkSurfaceSubtle,
+          color: colors.surfaceElevated,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isActive ? accent.withValues(alpha: 0.6) : AppColors.darkBorder,
+            color: isActive ? accent.withValues(alpha: 0.6) : colors.border,
             width: 0.8,
           ),
         ),
@@ -1176,15 +1183,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
             const SizedBox(width: 6),
             Text(
               name,
-              style: const TextStyle(
-                color: AppColors.darkTextPrimary,
+              style: TextStyle(
+                color: colors.textPrimary,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
               ),
             ),
             if (onTap != null) ...[
               const SizedBox(width: 4),
-              const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.darkTextMuted, size: 14),
+              Icon(Icons.keyboard_arrow_down_rounded, color: colors.textMuted, size: 14),
             ],
           ],
         ),
@@ -1194,14 +1201,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
     if (_isProLocked) {
       return Scaffold(
-        backgroundColor: AppColors.darkBackground,
+        backgroundColor: colors.background,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 16),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: colors.textPrimary, size: 16),
             onPressed: () => Navigator.pop(context),
           ),
         ),
@@ -1214,22 +1222,22 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.matrixEmerald.withValues(alpha: 0.12),
+                    color: colors.success.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.matrixEmerald.withValues(alpha: 0.3)),
+                    border: Border.all(color: colors.success.withValues(alpha: 0.3)),
                   ),
-                  child: const Icon(Icons.lock_rounded, size: 40, color: AppColors.matrixEmerald),
+                  child: Icon(Icons.lock_rounded, size: 40, color: colors.success),
                 ),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   'Meeting Mode is Locked',
-                  style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: colors.textPrimary, fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Meeting Mode is available exclusively on VyNotes Pro. Upgrade to unlock multi-speaker diarization and continuous meeting intelligence.',
+                Text(
+                  'Meeting Mode is available exclusively on VyNotes Pro. Upgrade to unlock multi-speaker diarization and continuous meeting notes.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.darkTextSecondary, fontSize: 13, height: 1.5),
+                  style: TextStyle(color: colors.textSecondary, fontSize: 13, height: 1.5),
                 ),
                 const SizedBox(height: 28),
                 SizedBox(
@@ -1237,7 +1245,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   height: 48,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.accent,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     ),
@@ -1245,7 +1253,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                       Navigator.pop(context);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const AccountProfileScreen()),
+                        EditorialPageRoute(builder: (context) => const AccountProfileScreen()),
                       );
                     },
                     child: const Text('Upgrade to Pro', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -1261,7 +1269,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     final activeSpeakers = _streamClient?.speakers ?? [];
 
     return Scaffold(
-      backgroundColor: AppColors.darkBackground,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -1269,13 +1277,13 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.darkSurface,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.darkBorder, width: 0.8),
+              border: Border.all(color: colors.border, width: 0.8),
             ),
             child: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: _isSynthesizing ? Colors.white38 : Colors.white,
+              color: _isSynthesizing ? colors.textMuted : colors.textPrimary,
               size: 14,
             ),
           ),
@@ -1284,9 +1292,9 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
         title: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.emerald.withValues(alpha: 0.15),
+            color: colors.success.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(100),
-            border: Border.all(color: AppColors.emerald.withValues(alpha: 0.3), width: 0.6),
+            border: Border.all(color: colors.success.withValues(alpha: 0.3), width: 0.6),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1298,20 +1306,20 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                 child: Container(
                   width: 6,
                   height: 6,
-                  decoration: const BoxDecoration(
-                    color: AppColors.emerald,
+                  decoration: BoxDecoration(
+                    color: colors.success,
                     shape: BoxShape.circle,
                   ),
                 ),
               ),
               const SizedBox(width: 6),
-              const Flexible(
+              Flexible(
                 child: Text(
                   'STUDIO RECORDING',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: AppColors.emerald,
+                    color: colors.success,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.8,
@@ -1325,7 +1333,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
         actions: [
           IconButton(
             onPressed: () {},
-            icon: const Icon(Icons.settings_outlined, color: AppColors.darkTextSecondary, size: 20),
+            icon: Icon(Icons.settings_outlined, color: colors.textSecondary, size: 20),
           ),
         ],
       ),
@@ -1340,8 +1348,8 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                 Text(
                   'Meeting Session • $_startTime',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
@@ -1353,9 +1361,9 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.darkSurface,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.darkBorder, width: 0.8),
+                    border: Border.all(color: colors.border, width: 0.8),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1376,29 +1384,29 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                   width: 6,
                                   height: 6,
                                   decoration: const BoxDecoration(
-                                    color: AppColors.phosphorCyan,
+                                    color: AppColors.sky,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                const Text(
+                                Text(
                                   'RECORDING STATUS',
                                   style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 1.2,
-                                    color: AppColors.darkTextMuted,
+                                    color: colors.textMuted,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const Text(
-                            'AI Diarization Active',
+                          Text(
+                            'Speaker Detection Active',
                             style: TextStyle(
                               fontSize: 10,
                               fontFamily: 'monospace',
-                              color: AppColors.darkTextMuted,
+                              color: colors.textMuted,
                             ),
                           ),
                         ],
@@ -1409,7 +1417,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                         child: Row(
                           children: [
                             // Always present: You / Primary User
-                            _buildSpeakerChip('You', 'Recording', AppColors.matrixEmerald, true),
+                            _buildSpeakerChip('You', 'Recording', colors.success, true, colors),
                             // Dynamic speakers detected via AssemblyAI Diarization
                             for (final spk in activeSpeakers)
                               if (spk.key != 'A' && spk.key != 'YOU')
@@ -1418,6 +1426,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                   'Speaker ${spk.key}',
                                   _getSpeakerColor(spk.key),
                                   true,
+                                  colors,
                                   onTap: () => _showRenameSpeakerModal(spk.key, spk.displayName),
                                 ),
                           ],
@@ -1433,18 +1442,18 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.phosphorCyan.withValues(alpha: 0.12),
+                      color: AppColors.sky.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.phosphorCyan.withValues(alpha: 0.4), width: 0.8),
+                      border: Border.all(color: AppColors.sky.withValues(alpha: 0.4), width: 0.8),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.person_pin_circle_outlined, color: AppColors.phosphorCyan, size: 20),
+                        const Icon(Icons.person_pin_circle_outlined, color: AppColors.sky, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Assign Speaker ${_pendingIntroSuggestion!['speakerKey']} → "${_pendingIntroSuggestion!['suggestedName']}"?',
-                            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: colors.textPrimary, fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                         ),
                         TextButton(
@@ -1454,12 +1463,12 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                               _pendingIntroSuggestion = null;
                             });
                           },
-                          child: const Text('Dismiss', style: TextStyle(color: AppColors.darkTextMuted, fontSize: 11)),
+                          child: Text('Dismiss', style: TextStyle(color: colors.textMuted, fontSize: 11)),
                         ),
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.phosphorCyan,
-                            foregroundColor: Colors.black,
+                            backgroundColor: AppColors.sky,
+                            foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             minimumSize: Size.zero,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -1486,52 +1495,48 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
 
                 const SizedBox(height: 14),
 
-                // Ambient Glowing Sound Orb
-                AnimatedBuilder(
-                  animation: _animController,
-                  builder: (context, child) {
-                    final scale = _isPaused ? 1.0 : 1.0 + (_animController.value * 0.12);
-                    return Container(
-                      width: 110 * scale,
-                      height: 110 * scale,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            AppColors.emerald.withValues(alpha: 0.22),
-                            AppColors.primary.withValues(alpha: 0.12),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                      child: Center(
+                // Calm Recording Pulse Ring (RepaintBoundary isolated, zero neon glow)
+                RepaintBoundary(
+                  child: AnimatedBuilder(
+                    animation: _animController,
+                    builder: (context, child) {
+                      final scale = _isPaused ? 1.0 : 1.0 + (_animController.value * 0.12);
+                      return Transform.scale(
+                        scale: scale,
                         child: Container(
-                          width: 64,
-                          height: 64,
+                          width: 92,
+                          height: 92,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF141A24),
                             shape: BoxShape.circle,
+                            color: colors.success.withValues(alpha: 0.08 + (_animController.value * 0.06)),
                             border: Border.all(
-                              color: AppColors.emerald.withValues(alpha: 0.6),
-                              width: 1.5,
+                              color: colors.success.withValues(alpha: 0.25),
+                              width: 1,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.emerald.withValues(alpha: 0.3),
-                                blurRadius: 20,
-                                spreadRadius: 2,
-                              ),
-                            ],
                           ),
-                          child: const Icon(
-                            Icons.graphic_eq_rounded,
-                            color: AppColors.emerald,
-                            size: 28,
+                          child: Center(
+                            child: Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                color: colors.surfaceElevated,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: colors.success.withValues(alpha: 0.55),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.graphic_eq_rounded,
+                                color: colors.success,
+                                size: 28,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
 
                 const SizedBox(height: 10),
@@ -1539,12 +1544,12 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                 // Timer Display
                 Text(
                   _formatTimer(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 48,
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: colors.textPrimary,
                     letterSpacing: 2,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
 
@@ -1555,9 +1560,9 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   constraints: const BoxConstraints(minHeight: 180, maxHeight: 320),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.darkSurface,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.darkBorder, width: 0.8),
+                    border: Border.all(color: colors.border, width: 0.8),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1570,13 +1575,13 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.15),
+                              color: colors.accentMuted,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              _isSynthesizing ? 'AI SYNTHESIZING' : (_isPaused ? 'PAUSED' : 'MULTI-SPEAKER STREAM'),
-                              style: const TextStyle(
-                                color: AppColors.primary,
+                              _isSynthesizing ? 'SUMMARIZING' : (_isPaused ? 'PAUSED' : 'MULTI-SPEAKER STREAM'),
+                              style: TextStyle(
+                                color: colors.accent,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -1586,8 +1591,8 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                             _isSynthesizing ? 'Distilling decisions & tasks...' : 'Live Speaker Attributions',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.darkTextMuted,
+                            style: TextStyle(
+                              color: colors.textMuted,
                               fontSize: 11,
                               fontStyle: FontStyle.italic,
                             ),
@@ -1601,10 +1606,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                 child: Text(
                                   _liveTranscript.isNotEmpty
                                       ? _liveTranscript
-                                      : 'Continuous meeting capture active ($_formatTimer()).\nSpeak into microphone — speech will be partitioned by speaker...',
+                                      : 'Continuous meeting capture active (${_formatTimer()}).\nSpeak into microphone — speech will be partitioned by speaker...',
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: AppColors.darkTextMuted,
+                                  style: TextStyle(
+                                    color: colors.textMuted,
                                     fontSize: 12.5,
                                     height: 1.45,
                                   ),
@@ -1620,10 +1625,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                   return Container(
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                      color: AppColors.darkSurfaceSubtle,
+                                      color: colors.surfaceElevated,
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: seg.isPartial ? color.withValues(alpha: 0.6) : AppColors.darkBorder,
+                                        color: seg.isPartial ? color.withValues(alpha: 0.6) : colors.border,
                                         width: 0.7,
                                       ),
                                     ),
@@ -1652,15 +1657,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                                     ),
                                                   ),
                                                   const SizedBox(width: 4),
-                                                  const Icon(Icons.edit, color: AppColors.darkTextMuted, size: 10),
+                                                  Icon(Icons.edit, color: colors.textMuted, size: 10),
                                                 ],
                                               ),
                                             ),
                                             const Spacer(),
                                             Text(
                                               seg.formattedStartTime,
-                                              style: const TextStyle(
-                                                color: AppColors.darkTextMuted,
+                                              style: TextStyle(
+                                                color: colors.textMuted,
                                                 fontSize: 9.5,
                                                 fontFamily: 'monospace',
                                               ),
@@ -1670,7 +1675,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                                         const SizedBox(height: 4),
                                         Text(
                                           seg.text,
-                                          style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                                          style: TextStyle(color: colors.textPrimary, fontSize: 13, height: 1.4),
                                         ),
                                       ],
                                     ),
@@ -1691,24 +1696,24 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: _buildControlDock(context),
+          child: _buildControlDock(context, colors),
         ),
       ),
     );
   }
 
-  Widget _buildControlDock(BuildContext context) {
+  Widget _buildControlDock(BuildContext context, AppColorPalette colors) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF131620),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: AppColors.darkBorderHighlight, width: 0.8),
+        border: Border.all(color: colors.borderHighlight, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -1731,11 +1736,15 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   ),
                 );
               },
-              icon: Badge(
-                isLabelVisible: _bookmarkCount > 0,
-                label: Text('$_bookmarkCount'),
-                backgroundColor: AppColors.primary,
-                child: const Icon(Icons.bookmark_add_outlined, color: AppColors.darkTextSecondary),
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: Badge(
+                  key: ValueKey<int>(_bookmarkCount),
+                  isLabelVisible: _bookmarkCount > 0,
+                  label: Text('$_bookmarkCount'),
+                  backgroundColor: colors.accent,
+                  child: Icon(Icons.bookmark_add_outlined, color: colors.textSecondary),
+                ),
               ),
               tooltip: 'Bookmark Moment',
             ),
@@ -1744,8 +1753,9 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
             // Pause / Resume Button
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: _isPaused ? AppColors.emerald : AppColors.darkSurfaceSubtle,
-                foregroundColor: _isPaused ? Colors.black : Colors.white,
+                backgroundColor: _isPaused ? colors.success : colors.surfaceElevated,
+                foregroundColor: _isPaused ? Colors.white : colors.textPrimary,
+                elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
               ),
@@ -1760,11 +1770,12 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
             ),
             const SizedBox(width: 8),
 
-            // End & Synthesize Button
+            // End & Summarize Button
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: colors.accent,
                 foregroundColor: Colors.white,
+                elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
               ),
@@ -1773,7 +1784,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : const Icon(Icons.auto_awesome_rounded, size: 16),
               label: Text(
-                _isSynthesizing ? 'Distilling...' : 'End & Synthesize',
+                _isSynthesizing ? 'Summarizing...' : 'End & Summarize',
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
               ),
             ),

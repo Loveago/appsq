@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/editorial_badge.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
 import '../../../../core/models/task_model.dart';
 import '../../../../core/providers/app_state_providers.dart';
@@ -101,7 +103,7 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final allTasks = ref.watch(tasksProvider);
     final filteredTasks = _filterTasks(allTasks);
     final activeCount = allTasks.where((t) => !t.isCompleted).length;
@@ -111,7 +113,7 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
         allTasks.where((t) => t.isAiExtracted && !t.isCompleted).length;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -120,20 +122,17 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                 icon: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurfaceSubtle : Colors.white,
+                    color: colors.surfaceElevated,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isDark
-                          ? AppColors.darkBorderHighlight
-                          : AppColors.surfaceBorder,
+                      color: colors.borderHighlight,
                       width: 0.8,
                     ),
                   ),
                   child: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 14,
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 onPressed: widget.onBack,
@@ -145,19 +144,13 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceElevated
-                    : AppColors.surfaceSubtle,
+                color: colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(9),
-                border: Border.all(
-                  color: isDark
-                      ? AppColors.darkBorderHighlight
-                      : AppColors.surfaceBorder,
-                ),
+                border: Border.all(color: colors.borderHighlight),
               ),
-              child: const Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.emerald,
+              child: Icon(
+                Icons.check_circle_outline_rounded,
+                color: colors.success,
                 size: 15,
               ),
             ),
@@ -171,16 +164,15 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
-                    color:
-                        isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: colors.textPrimary,
                   ),
                 ),
                 Text(
-                  '$activeCount active tasks • AI Synced',
+                  '$activeCount active tasks • Synced',
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
               ],
@@ -190,10 +182,11 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
         actions: [
           IconButton(
             onPressed: () {
+              HapticFeedback.selectionClick();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
-                    'AI re-analyzed your notes and extracted 1 new task.',
+                    'Reviewed your notes and extracted 1 new task.',
                   ),
                   duration: Duration(milliseconds: 1400),
                 ),
@@ -202,23 +195,17 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
             icon: Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkSurfaceSubtle
-                    : AppColors.surfaceSubtle,
+                color: colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(9),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-                ),
+                border: Border.all(color: colors.border),
               ),
               child: Icon(
-                Icons.auto_awesome_rounded,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary,
+                Icons.auto_awesome_outlined,
+                color: colors.textSecondary,
                 size: 15,
               ),
             ),
-            tooltip: 'Sync AI Tasks',
+            tooltip: 'Sync Tasks from Notes',
           ),
           const SizedBox(width: 8),
         ],
@@ -231,33 +218,28 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
             child: Container(
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : AppColors.surfaceSubtle,
+                color: colors.surface,
                 borderRadius: BorderRadius.circular(11),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-                ),
+                border: Border.all(color: colors.border),
               ),
               child: Row(
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => setState(() => _mainTab = 0),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _mainTab = 0);
+                      },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(vertical: 7.5),
                         decoration: BoxDecoration(
                           color: _mainTab == 0
-                              ? (isDark
-                                  ? AppColors.darkSurfaceElevated
-                                  : Colors.white)
+                              ? colors.surfaceElevated
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
                           border: _mainTab == 0
-                              ? Border.all(
-                                  color: isDark
-                                      ? AppColors.darkBorderHighlight
-                                      : AppColors.surfaceBorder,
-                                )
+                              ? Border.all(color: colors.borderHighlight)
                               : null,
                         ),
                         alignment: Alignment.center,
@@ -268,12 +250,8 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                             fontWeight:
                                 _mainTab == 0 ? FontWeight.w600 : FontWeight.w500,
                             color: _mainTab == 0
-                                ? (isDark
-                                    ? AppColors.darkTextPrimary
-                                    : AppColors.textPrimary)
-                                : (isDark
-                                    ? AppColors.darkTextMuted
-                                    : AppColors.textMuted),
+                                ? colors.textPrimary
+                                : colors.textMuted,
                           ),
                         ),
                       ),
@@ -282,39 +260,32 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                   const SizedBox(width: 4),
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => setState(() => _mainTab = 1),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _mainTab = 1);
+                      },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(vertical: 7.5),
                         decoration: BoxDecoration(
                           color: _mainTab == 1
-                              ? (isDark
-                                  ? AppColors.darkSurfaceElevated
-                                  : Colors.white)
+                              ? colors.surfaceElevated
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(8),
                           border: _mainTab == 1
-                              ? Border.all(
-                                  color: isDark
-                                      ? AppColors.darkBorderHighlight
-                                      : AppColors.surfaceBorder,
-                                )
+                              ? Border.all(color: colors.borderHighlight)
                               : null,
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          '✦ Smart Lists',
+                          'Smart Lists',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight:
                                 _mainTab == 1 ? FontWeight.w600 : FontWeight.w500,
                             color: _mainTab == 1
-                                ? (isDark
-                                    ? AppColors.darkTextPrimary
-                                    : AppColors.textPrimary)
-                                : (isDark
-                                    ? AppColors.darkTextMuted
-                                    : AppColors.textMuted),
+                                ? colors.textPrimary
+                                : colors.textMuted,
                           ),
                         ),
                       ),
@@ -335,10 +306,10 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 children: [
-                  _buildFilterChip(0, 'All (${allTasks.length})', isDark),
-                  _buildFilterChip(1, 'Urgent ($urgentCount)', isDark),
-                  _buildFilterChip(2, '✦ AI Extracted ($aiCount)', isDark),
-                  _buildFilterChip(3, 'Completed', isDark),
+                  _buildFilterChip(0, 'All (${allTasks.length})', colors),
+                  _buildFilterChip(1, 'Urgent ($urgentCount)', colors),
+                  _buildFilterChip(2, 'From Notes ($aiCount)', colors),
+                  _buildFilterChip(3, 'Completed', colors),
                 ],
               ),
             ),
@@ -349,22 +320,15 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorder
-                        : AppColors.surfaceBorder,
-                    width: 1,
-                  ),
+                  border: Border.all(color: colors.border, width: 1),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.add_task_rounded,
-                      color: isDark
-                          ? AppColors.darkTextMuted
-                          : AppColors.textMuted,
+                      color: colors.textMuted,
                       size: 17,
                     ),
                     const SizedBox(width: 10),
@@ -373,37 +337,31 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                         controller: _newTaskController,
                         style: TextStyle(
                           fontSize: 13,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                         decoration: InputDecoration(
                           hintText: 'Add an action or type raw thought...',
                           hintStyle: TextStyle(
                             fontSize: 13,
-                            color: isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.textMuted,
+                            color: colors.textMuted,
                           ),
                           border: InputBorder.none,
                         ),
                         onSubmitted: _addNewTask,
                       ),
                     ),
-                    GestureDetector(
+                    PressableScale(
                       onTap: () => _addNewTask(_newTaskController.text),
                       child: Container(
                         padding: const EdgeInsets.all(6.5),
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.textPrimary,
+                          color: colors.textPrimary,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
                           Icons.arrow_upward_rounded,
                           size: 13.5,
-                          color: isDark ? AppColors.darkBackground : Colors.white,
+                          color: colors.background,
                         ),
                       ),
                     ),
@@ -422,9 +380,7 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                         'No tasks in this category',
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                     )
@@ -436,7 +392,7 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                           const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final task = filteredTasks[index];
-                        return _buildTaskCard(task, isDark, index);
+                        return _buildTaskCard(task, colors, index);
                       },
                     ),
             ),
@@ -446,23 +402,22 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
     );
   }
 
-  Widget _buildFilterChip(int index, String label, bool isDark) {
+  Widget _buildFilterChip(int index, String label, AppColorPalette colors) {
     final isSelected = _selectedFilterIndex == index;
     return GestureDetector(
-      onTap: () => setState(() => _selectedFilterIndex = index),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedFilterIndex = index);
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         margin: const EdgeInsets.only(right: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-              : (isDark ? AppColors.darkSurface : Colors.white),
+          color: isSelected ? colors.textPrimary : colors.surface,
           borderRadius: BorderRadius.circular(9),
           border: Border.all(
-            color: isSelected
-                ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-                : (isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+            color: isSelected ? colors.textPrimary : colors.border,
             width: 1,
           ),
         ),
@@ -471,269 +426,217 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected
-                ? (isDark ? AppColors.darkBackground : Colors.white)
-                : (isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.textSecondary),
+            color: isSelected ? colors.background : colors.textSecondary,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTaskCard(TaskModel task, bool isDark, int index) {
-    Color priorityColor;
+  Widget _buildTaskCard(TaskModel task, AppColorPalette colors, int index) {
+    final Color priorityColor;
     if (task.priority == 'high') {
-      priorityColor = AppColors.danger;
+      priorityColor = colors.danger;
     } else if (task.priority == 'medium') {
-      priorityColor = AppColors.amber;
+      priorityColor = colors.warning;
     } else {
-      priorityColor = AppColors.emerald;
+      priorityColor = colors.success;
     }
 
     return FadeSlideIn(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            ref.read(tasksProvider.notifier).toggleTask(task.id);
-          },
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
-                width: 1,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Things 3 / Linear style tactile checkbox indicator
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
+      child: PressableScale(
+        enableHaptic: false,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          ref.read(tasksProvider.notifier).toggleTask(task.id);
+        },
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: colors.border, width: 1),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Things 3 / Linear style tactile checkbox indicator
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: task.isCompleted
+                        ? colors.success
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
                       color: task.isCompleted
-                          ? AppColors.emerald
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: task.isCompleted
-                            ? AppColors.emerald
-                            : (isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.textMuted),
-                        width: 1.4,
-                      ),
+                          ? colors.success
+                          : colors.textMuted,
+                      width: 1.4,
                     ),
-                    child: task.isCompleted
-                        ? const Icon(
-                            Icons.check_rounded,
-                            size: 13,
-                            color: Colors.white,
-                          )
-                        : null,
                   ),
+                  child: task.isCompleted
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 13,
+                          color: Colors.white,
+                        )
+                      : null,
                 ),
+              ),
 
-                const SizedBox(width: 14),
+              const SizedBox(width: 14),
 
-                // Task Details
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          // Priority Dot
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: priorityColor,
-                              shape: BoxShape.circle,
-                            ),
+              // Task Details
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        // Priority Dot
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: priorityColor,
+                            shape: BoxShape.circle,
                           ),
+                        ),
+                        const SizedBox(width: 6),
+                        // Project Tag
+                        Text(
+                          task.project.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                            color: colors.textMuted,
+                          ),
+                        ),
+                        if (task.stepNumber != null) ...[
                           const SizedBox(width: 6),
-                          // Project Tag
-                          Text(
-                            task.project.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.8,
-                              color: isDark
-                                  ? AppColors.darkTextMuted
-                                  : AppColors.textMuted,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1,
                             ),
-                          ),
-                          if (task.stepNumber != null) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black)
-                                    .withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                'STEP ${task.stepNumber}',
-                                style: TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.textSecondary,
-                                ),
-                              ),
+                            decoration: BoxDecoration(
+                              color: colors.surfaceElevated,
+                              borderRadius: BorderRadius.circular(4),
                             ),
-                          ],
-                          if (task.isAiExtracted) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 1.5,
+                            child: Text(
+                              'STEP ${task.stepNumber}',
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                                color: colors.textSecondary,
                               ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.18),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.auto_awesome_rounded,
-                                    size: 8,
-                                    color: AppColors.electricViolet,
-                                  ),
-                                  SizedBox(width: 3),
-                                  Text(
-                                    'AI EXTRACTED',
-                                    style: TextStyle(
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.electricViolet,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                          const Spacer(),
-                          Text(
-                            task.dueTime,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? AppColors.darkTextMuted
-                                  : AppColors.textMuted,
                             ),
                           ),
                         ],
-                      ),
-
-                      const SizedBox(height: 6),
-
-                      // Title
-                      Text(
-                        task.title,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          decoration: task.isCompleted
-                              ? TextDecoration.lineThrough
-                              : null,
-                          color: task.isCompleted
-                              ? (isDark
-                                  ? AppColors.darkTextMuted
-                                  : AppColors.textMuted)
-                              : (isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary),
-                        ),
-                      ),
-
-                      if (task.description != null &&
-                          task.description!.trim().isNotEmpty &&
-                          task.description!.trim() != task.title.trim()) ...[
-                        const SizedBox(height: 4),
+                        if (task.isAiExtracted) ...[
+                          const SizedBox(width: 8),
+                          const EditorialBadge(
+                            label: 'From Note',
+                            icon: Icons.auto_awesome_outlined,
+                            compact: true,
+                          ),
+                        ],
+                        const Spacer(),
                         Text(
-                          task.description!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          task.dueTime,
                           style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w400,
-                            color: isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.textMuted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textMuted,
                           ),
                         ),
                       ],
+                    ),
 
-                      if (task.sourceNote != null) ...[
-                        const SizedBox(height: 8),
-                        GestureDetector(
-                          onTap: () => widget.onOpenSource?.call(task.id),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.darkSurfaceSubtle
-                                  : AppColors.surfaceSubtle,
-                              borderRadius: BorderRadius.circular(7),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.darkBorder
-                                    : AppColors.surfaceBorder,
-                                width: 0.6,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.link_rounded,
-                                  size: 11,
-                                  color: AppColors.electricViolet,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  task.sourceNote!,
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.electricViolet,
-                                  ),
-                                ),
-                              ],
+                    const SizedBox(height: 6),
+
+                    // Title
+                    Text(
+                      task.title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                        decoration: task.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: task.isCompleted
+                            ? colors.textMuted
+                            : colors.textPrimary,
+                      ),
+                    ),
+
+                    if (task.description != null &&
+                        task.description!.trim().isNotEmpty &&
+                        task.description!.trim() != task.title.trim()) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        task.description!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w400,
+                          color: colors.textMuted,
+                        ),
+                      ),
+                    ],
+
+                    if (task.sourceNote != null) ...[
+                      const SizedBox(height: 8),
+                      GestureDetector(
+                        onTap: () => widget.onOpenSource?.call(task.id),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(7),
+                            border: Border.all(
+                              color: colors.border,
+                              width: 0.6,
                             ),
                           ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.link_rounded,
+                                size: 11,
+                                color: colors.accent,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                task.sourceNote!,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.accent,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

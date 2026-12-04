@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/models/project_model.dart';
 import '../../../../core/providers/app_state_providers.dart';
+import '../../../../core/routing/editorial_page_route.dart';
+import '../../../../core/widgets/fade_slide_in.dart';
 import '../../notes/presentation/note_editor_screen.dart';
 
 class ProjectDetailScreen extends ConsumerWidget {
@@ -13,9 +15,27 @@ class ProjectDetailScreen extends ConsumerWidget {
     required this.projectId,
   });
 
+  static Widget _heroFlightShuttleBuilder(
+    BuildContext flightContext,
+    Animation<double> animation,
+    HeroFlightDirection flightDirection,
+    BuildContext fromHeroContext,
+    BuildContext toHeroContext,
+  ) {
+    final Widget toHero = toHeroContext.widget;
+    return Material(
+      type: MaterialType.transparency,
+      child: DefaultTextStyle.merge(
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        child: toHero,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final projects = ref.watch(projectsProvider);
     final notes = ref.watch(notesProvider);
     final tasks = ref.watch(tasksProvider);
@@ -39,7 +59,7 @@ class ProjectDetailScreen extends ConsumerWidget {
     final projectTasks = tasks.where((t) => t.project == project.name || t.project.contains(project.name)).toList();
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      backgroundColor: colors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -47,17 +67,17 @@ class ProjectDetailScreen extends ConsumerWidget {
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
             child: Icon(
               Icons.arrow_back_ios_new_rounded,
               size: 14,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+              color: colors.textPrimary,
             ),
           ),
           onPressed: () => Navigator.maybePop(context),
@@ -68,10 +88,10 @@ class ProjectDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.15),
+                color: colors.accentMuted,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.folder_special_rounded, color: AppColors.primary, size: 16),
+              child: Icon(Icons.folder_special_rounded, color: colors.accent, size: 16),
             ),
             const SizedBox(width: 8),
             Flexible(
@@ -82,7 +102,7 @@ class ProjectDetailScreen extends ConsumerWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.3,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
             ),
@@ -94,13 +114,20 @@ class ProjectDetailScreen extends ConsumerWidget {
         physics: const BouncingScrollPhysics(),
         children: [
           // Project Headline & Description
-          Text(
-            project.name,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+          Hero(
+            tag: 'project-title-${project.id}',
+            flightShuttleBuilder: _heroFlightShuttleBuilder,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Text(
+                project.name,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                  color: colors.textPrimary,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -108,7 +135,7 @@ class ProjectDetailScreen extends ConsumerWidget {
             project.description,
             style: TextStyle(
               fontSize: 13,
-              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: colors.textSecondary,
               height: 1.4,
             ),
           ),
@@ -119,10 +146,10 @@ class ProjectDetailScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
@@ -135,17 +162,17 @@ class ProjectDetailScreen extends ConsumerWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.0,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildMetricCol('${project.noteCount} Notes', Icons.description_rounded, AppColors.primary, isDark),
-                    _buildMetricCol('${projectTasks.isNotEmpty ? projectTasks.length : project.taskCount} Tasks', Icons.check_circle_rounded, AppColors.emerald, isDark),
-                    _buildMetricCol('${project.meetingCount} Audio', Icons.graphic_eq_rounded, AppColors.electricViolet, isDark),
-                    _buildMetricCol('${project.people.length} People', Icons.people_alt_rounded, AppColors.amber, isDark),
+                    _buildMetricCol('${project.noteCount} Notes', Icons.description_rounded, colors.accent, colors),
+                    _buildMetricCol('${projectTasks.isNotEmpty ? projectTasks.length : project.taskCount} Tasks', Icons.check_circle_rounded, colors.success, colors),
+                    _buildMetricCol('${project.meetingCount} Audio', Icons.graphic_eq_rounded, colors.accent, colors),
+                    _buildMetricCol('${project.people.length} People', Icons.people_alt_rounded, colors.warning, colors),
                   ],
                 ),
               ],
@@ -154,14 +181,14 @@ class ProjectDetailScreen extends ConsumerWidget {
 
           const SizedBox(height: 16),
 
-          // AI Synthesis Summary Card
+          // Project Summary Card
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF141926) : const Color(0xFFF1F5FD),
+              color: colors.accentMuted,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
+                color: colors.accent.withValues(alpha: 0.25),
                 width: 0.8,
               ),
             ),
@@ -170,15 +197,15 @@ class ProjectDetailScreen extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.auto_awesome_rounded, size: 15, color: AppColors.primary),
+                    Icon(Icons.auto_awesome_outlined, size: 15, color: colors.accent),
                     const SizedBox(width: 8),
                     Text(
-                      'AI SECOND BRAIN SYNTHESIS',
+                      'PROJECT SUMMARY',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                   ],
@@ -188,9 +215,8 @@ class ProjectDetailScreen extends ConsumerWidget {
                   project.aiSummary,
                   style: TextStyle(
                     fontSize: 13,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                    color: colors.textPrimary,
                     height: 1.45,
-                    fontStyle: FontStyle.italic,
                   ),
                 ),
               ],
@@ -206,17 +232,17 @@ class ProjectDetailScreen extends ConsumerWidget {
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.9,
-              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              color: colors.textMuted,
             ),
           ),
           const SizedBox(height: 8),
 
           Container(
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
@@ -227,10 +253,10 @@ class ProjectDetailScreen extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.radio_button_unchecked_rounded,
                           size: 16,
-                          color: AppColors.primary,
+                          color: colors.accent,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -239,7 +265,7 @@ class ProjectDetailScreen extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                              color: colors.textPrimary,
                             ),
                           ),
                         ),
@@ -247,7 +273,7 @@ class ProjectDetailScreen extends ConsumerWidget {
                     ),
                   ),
                   if (i < project.nextTasks.length - 1)
-                    Divider(height: 1, color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder),
+                    Divider(height: 1, color: colors.border),
                 ],
               ],
             ),
@@ -262,17 +288,17 @@ class ProjectDetailScreen extends ConsumerWidget {
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.9,
-              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+              color: colors.textMuted,
             ),
           ),
           const SizedBox(height: 8),
 
           for (final note in projectNotes)
-            GestureDetector(
+            PressableScale(
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
+                  EditorialPageRoute(
                     builder: (context) => NoteEditorScreen(
                       noteId: note.id,
                       initialTitle: note.title,
@@ -289,10 +315,10 @@ class ProjectDetailScreen extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 0.8,
                   ),
                 ),
@@ -307,7 +333,7 @@ class ProjectDetailScreen extends ConsumerWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                              color: colors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -317,13 +343,13 @@ class ProjectDetailScreen extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
-                              color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                              color: colors.textMuted,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded, size: 12),
+                    Icon(Icons.arrow_forward_ios_rounded, size: 12, color: colors.textMuted),
                   ],
                 ),
               ),
@@ -333,7 +359,7 @@ class ProjectDetailScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildMetricCol(String label, IconData icon, Color color, bool isDark) {
+  Widget _buildMetricCol(String label, IconData icon, Color color, AppColorPalette colors) {
     return Column(
       children: [
         Icon(icon, size: 18, color: color),
@@ -343,7 +369,7 @@ class ProjectDetailScreen extends ConsumerWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+            color: colors.textPrimary,
           ),
         ),
       ],

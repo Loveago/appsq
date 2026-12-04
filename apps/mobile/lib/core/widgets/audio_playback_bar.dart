@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/audio_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import 'fade_slide_in.dart';
 
 class AudioPlaybackController {
   _AudioPlaybackBarState? _state;
@@ -251,17 +254,19 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final isPlaying = _playerState == PlayerState.playing;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161F2E) : const Color(0xFFEEF2FF),
+        color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.35),
-          width: 0.8,
+          color: isPlaying
+              ? colors.accent.withValues(alpha: 0.45)
+              : colors.border,
+          width: 1,
         ),
       ),
       child: Column(
@@ -270,13 +275,17 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
           Row(
             children: [
               // Play/Pause Action Button
-              GestureDetector(
-                onTap: _togglePlayPause,
+              PressableScale(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  _togglePlayPause();
+                },
+                enableHaptic: false,
                 child: Container(
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: colors.accent,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -297,18 +306,19 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.1,
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${_formatDuration(_position)} / ${_formatDuration(_duration)}',
-                      style: TextStyle(
+                      style: AppTheme.monoStyle(
+                        context,
                         fontSize: 11,
-                        fontFamily: 'monospace',
-                        color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                        color: colors.textMuted,
                       ),
                     ),
                   ],
@@ -319,8 +329,9 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
                 icon: Icon(
                   Icons.ios_share_rounded,
                   size: 18,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  color: colors.textSecondary,
                 ),
+                color: colors.surface,
                 tooltip: 'Export / Share',
                 onSelected: (val) {
                   if (val == 'audio') {
@@ -330,24 +341,29 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
                   }
                 },
                 itemBuilder: (ctx) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'audio',
                     child: Row(
                       children: [
-                        Icon(Icons.audio_file_rounded, size: 16),
-                        SizedBox(width: 8),
-                        Text('Export Audio File (.m4a/.wav)'),
+                        Icon(Icons.audio_file_rounded,
+                            size: 16, color: colors.textPrimary),
+                        const SizedBox(width: 8),
+                        Text('Export Audio File (.m4a/.wav)',
+                            style: TextStyle(color: colors.textPrimary)),
                       ],
                     ),
                   ),
-                  if (widget.transcript != null && widget.transcript!.trim().isNotEmpty)
-                    const PopupMenuItem(
+                  if (widget.transcript != null &&
+                      widget.transcript!.trim().isNotEmpty)
+                    PopupMenuItem(
                       value: 'transcript',
                       child: Row(
                         children: [
-                          Icon(Icons.description_rounded, size: 16),
-                          SizedBox(width: 8),
-                          Text('Export Transcript (.txt)'),
+                          Icon(Icons.description_rounded,
+                              size: 16, color: colors.textPrimary),
+                          const SizedBox(width: 8),
+                          Text('Export Transcript (.txt)',
+                              style: TextStyle(color: colors.textPrimary)),
                         ],
                       ),
                     ),
@@ -355,25 +371,28 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
               ),
               if (widget.onRemove != null)
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 16),
+                  icon: Icon(Icons.close_rounded,
+                      size: 16, color: colors.textMuted),
                   tooltip: 'Detach Audio',
                   onPressed: widget.onRemove,
                 ),
             ],
           ),
           if (_duration.inMilliseconds > 0) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             SliderTheme(
               data: SliderTheme.of(context).copyWith(
                 thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
                 trackHeight: 3,
-                activeTrackColor: AppColors.primary,
-                inactiveTrackColor: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.1),
-                thumbColor: AppColors.primary,
+                activeTrackColor: colors.accent,
+                inactiveTrackColor: colors.border,
+                thumbColor: colors.accent,
                 overlayShape: SliderComponentShape.noOverlay,
               ),
               child: Slider(
-                value: _position.inMilliseconds.clamp(0, _duration.inMilliseconds).toDouble(),
+                value: _position.inMilliseconds
+                    .clamp(0, _duration.inMilliseconds)
+                    .toDouble(),
                 max: _duration.inMilliseconds.toDouble(),
                 onChanged: (val) {
                   _player.seek(Duration(milliseconds: val.toInt()));

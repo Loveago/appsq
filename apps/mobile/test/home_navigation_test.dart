@@ -35,16 +35,16 @@ void main() {
     expect(find.text('Action Items'), findsOneWidget);
     expect(find.text('Tasks'), findsOneWidget); // Now selected label in dock
 
-    // Switch to AI tab via dock icon
-    await tester.tap(find.byIcon(Icons.psychology_rounded).last);
+    // Switch to Ask tab via dock icon
+    await tester.tap(find.byIcon(Icons.forum_outlined).last);
     await tester.pumpAndSettle();
 
     expect(find.byType(AskNotesScreen), findsOneWidget);
-    expect(find.text('Neural Query'), findsOneWidget);
-    expect(find.text('AI Chat'), findsOneWidget); // Now selected label in dock
+    expect(find.text('Ask Notes'), findsWidgets);
+    expect(find.text('Ask'), findsOneWidget); // Now selected label in dock
 
     // Switch back to Home via dock icon
-    await tester.tap(find.byIcon(Icons.grid_view_rounded));
+    await tester.tap(find.byIcon(Icons.grid_view_outlined));
     await tester.pumpAndSettle();
 
     expect(find.text('VYNOTES'), findsOneWidget);
@@ -114,15 +114,15 @@ void main() {
     // Verify center Quick Capture button is present
     expect(find.byIcon(Icons.add_rounded), findsWidgets);
 
-    // Verify AI Chat item is rendered and tap it
-    final aiIcon = find.byIcon(Icons.psychology_rounded).last;
+    // Verify Ask item is rendered and tap it
+    final aiIcon = find.byIcon(Icons.forum_outlined).last;
     expect(aiIcon, findsOneWidget);
     await tester.tap(aiIcon);
     await tester.pumpAndSettle();
 
-    // Verify AI Chat tab is selected and input field is visible and accessible
+    // Verify Ask tab is selected and input field is visible and accessible
     expect(find.byType(AskNotesScreen), findsOneWidget);
-    expect(find.text('AI Chat'), findsOneWidget);
+    expect(find.text('Ask'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

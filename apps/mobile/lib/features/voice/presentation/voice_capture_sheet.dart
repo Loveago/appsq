@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/models/note_model.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/services/audio_service.dart';
@@ -39,6 +41,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
   @override
   void initState() {
     super.initState();
+    HapticFeedback.mediumImpact();
     _voiceNoteId = 'vn_${DateTime.now().millisecondsSinceEpoch}';
     _pulseController = AnimationController(
       vsync: this,
@@ -148,6 +151,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
 
   Future<void> _stopRecording() async {
     if (_isProcessing || !_isRecording) return;
+    HapticFeedback.mediumImpact();
     _recordTimer?.cancel();
     final isTesting = WidgetsBinding.instance.runtimeType.toString().contains('Test');
     if (isTesting) {
@@ -269,7 +273,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
       date: 'Just now',
       category: 'Ideas',
       tag: 'VOICE',
-      tagColor: AppColors.electricViolet,
+      tagColor: AppColors.primary,
       icon: Icons.mic_rounded,
       extractedTasks: _detectedTasks,
       audioPath: _audioPath,
@@ -318,15 +322,15 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 34),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF11141C) : Colors.white,
+        color: colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+          color: colors.border,
           width: 0.8,
         ),
       ),
@@ -338,7 +342,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
+              color: colors.borderHighlight,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -353,10 +357,10 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppColors.electricViolet.withValues(alpha: 0.15),
+                      color: colors.accentMuted,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.mic_rounded, size: 16, color: AppColors.electricViolet),
+                    child: Icon(Icons.mic_rounded, size: 16, color: colors.accent),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -365,13 +369,13 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
-                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                      color: colors.textPrimary,
                     ),
                   ),
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: Icon(Icons.close_rounded, size: 18, color: colors.textSecondary),
                 onPressed: () {
                   ref.read(adSuppressionProvider.notifier).state = false;
                   Navigator.pop(context);
@@ -384,27 +388,29 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
 
           // Pulsing Mic or Finished indicator
           if (_isRecording) ...[
-            AnimatedBuilder(
-              animation: _pulseController,
-              builder: (context, child) {
-                final scale = 1.0 + (_pulseController.value * 0.15);
-                return Transform.scale(
-                  scale: scale,
-                  child: Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.15 + (_pulseController.value * 0.1)),
-                      border: Border.all(
-                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
-                        width: 2,
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _pulseController,
+                builder: (context, child) {
+                  final scale = 1.0 + (_pulseController.value * 0.15);
+                  return Transform.scale(
+                    scale: scale,
+                    child: Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.accent.withValues(alpha: 0.15 + (_pulseController.value * 0.1)),
+                        border: Border.all(
+                          color: colors.accent.withValues(alpha: 0.5),
+                          width: 2,
+                        ),
                       ),
+                      child: Icon(Icons.mic_rounded, size: 36, color: colors.accent),
                     ),
-                    child: const Icon(Icons.mic_rounded, size: 36, color: Color(0xFF8B5CF6)),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 14),
             Text(
@@ -414,16 +420,16 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                 fontWeight: FontWeight.w800,
                 fontFamily: 'monospace',
                 letterSpacing: -0.5,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Listening...',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.electricViolet,
+                color: colors.accent,
               ),
             ),
             const SizedBox(height: 16),
@@ -432,10 +438,10 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
               constraints: const BoxConstraints(minHeight: 64, maxHeight: 130),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : AppColors.surfaceSubtle,
+                color: colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                  color: colors.border,
                   width: 0.8,
                 ),
               ),
@@ -451,8 +457,8 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                     fontSize: 13,
                     fontStyle: _transcript.isEmpty ? FontStyle.italic : FontStyle.normal,
                     color: _transcript.isNotEmpty
-                        ? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)
-                        : (isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                        ? colors.textPrimary
+                        : colors.textMuted,
                     height: 1.4,
                   ),
                   textAlign: _transcript.isEmpty ? TextAlign.center : TextAlign.start,
@@ -463,7 +469,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
             ElevatedButton(
               onPressed: _stopRecording,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFF43F5E),
+                backgroundColor: colors.danger,
                 padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
               ),
@@ -477,11 +483,13 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
               ),
             ),
           ] else if (_isProcessing) ...[
-            const CircularProgressIndicator(color: AppColors.primary),
+            const SkeletonBox(width: 200, height: 14, borderRadius: 6),
+            const SizedBox(height: 10),
+            const SkeletonBox(width: 150, height: 12, borderRadius: 6),
             const SizedBox(height: 14),
             Text(
-              'Transcribing audio & extracting intelligence...',
-              style: TextStyle(fontSize: 12, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+              'Transcribing audio & extracting tasks...',
+              style: TextStyle(fontSize: 12, color: colors.textMuted),
             ),
           ] else ...[
             // Recorded Audio Playback Bar
@@ -498,10 +506,10 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
+                  color: colors.surfaceElevated,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                    color: colors.border,
                     width: 0.8,
                   ),
                 ),
@@ -510,7 +518,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.notes_rounded, size: 14, color: AppColors.primary),
+                        Icon(Icons.notes_rounded, size: 14, color: colors.accent),
                         const SizedBox(width: 6),
                         Text(
                           'TRANSCRIPTION',
@@ -518,7 +526,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.8,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ],
@@ -529,7 +537,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                   ],
@@ -542,10 +550,10 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : Colors.white,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: AppColors.emerald.withValues(alpha: 0.4),
+                    color: colors.success.withValues(alpha: 0.4),
                     width: 1,
                   ),
                 ),
@@ -554,27 +562,27 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.auto_awesome_rounded, size: 14, color: AppColors.emerald),
+                        Icon(Icons.auto_awesome_rounded, size: 14, color: colors.success),
                         const SizedBox(width: 6),
                         Text(
-                          'AI DETECTED ACTION ITEMS',
+                          'EXTRACTED ACTION ITEMS',
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.8,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.amber.withValues(alpha: 0.15),
+                            color: colors.warning.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             'Due: $_detectedDue',
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.amber),
+                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: colors.warning),
                           ),
                         ),
                       ],
@@ -585,7 +593,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
                           children: [
-                            const Icon(Icons.check_circle_outline_rounded, size: 16, color: AppColors.emerald),
+                            Icon(Icons.check_circle_outline_rounded, size: 16, color: colors.success),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -593,7 +601,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                                  color: colors.textPrimary,
                                 ),
                               ),
                             ),
@@ -611,7 +619,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
               child: ElevatedButton(
                 onPressed: _saveEverything,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: colors.accent,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),

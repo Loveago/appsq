@@ -141,15 +141,15 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
 
         // If Google AdMob banner loaded successfully
         if (_isLoaded && _bannerAd != null) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
+          final colors = AppColors.of(context);
           return Container(
             margin: widget.margin,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF131720) : const Color(0xFFF8FAFC),
+              color: colors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 0.8,
               ),
             ),
@@ -168,8 +168,8 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
         return NativeAdCard(
           title: widget.placement == 'home_dashboard'
               ? 'Supercharge your notes with VyNotes Pro'
-              : 'Organize with seamless AI vector intelligence',
-          description: 'Try 7 days of unlimited AI voice memos, instant task extraction, and meeting summaries.',
+              : 'Organize with instant semantic search',
+          description: 'Try 7 days of unlimited voice & meeting notes, instant task extraction, and calm summaries.',
           ctaText: 'Unlock VyNotes Pro →',
           onCtaTap: () {
             // Can trigger upgrade sheet or pro preview

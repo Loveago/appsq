@@ -35,7 +35,7 @@ class _RecentNotesListView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final allNotes = ref.watch(notesProvider);
     final notes = allNotes.take(3).toList();
 
@@ -56,8 +56,7 @@ class _RecentNotesListView extends ConsumerWidget {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.0,
-                    color:
-                        isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                    color: colors.textMuted,
                   ),
                 ),
               ),
@@ -69,9 +68,7 @@ class _RecentNotesListView extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.textSecondary,
+                    color: colors.textSecondary,
                   ),
                 ),
               ),
@@ -80,10 +77,10 @@ class _RecentNotesListView extends ConsumerWidget {
           const SizedBox(height: 8),
           Container(
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(13),
               border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                color: colors.border,
                 width: 1,
               ),
             ),
@@ -95,9 +92,7 @@ class _RecentNotesListView extends ConsumerWidget {
                         'No notes captured yet',
                         style: TextStyle(
                           fontSize: 12,
-                          color: isDark
-                              ? AppColors.darkTextMuted
-                              : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                     ),
@@ -110,168 +105,156 @@ class _RecentNotesListView extends ConsumerWidget {
                     separatorBuilder: (context, index) => Divider(
                       height: 1,
                       thickness: 0.8,
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.surfaceBorder,
+                      color: colors.border,
                     ),
                     itemBuilder: (context, index) {
                       final note = notes[index];
 
                       return FadeSlideIn(
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => onNoteTap?.call(note.id),
-                            borderRadius: index == 0
-                                ? const BorderRadius.vertical(
-                                    top: Radius.circular(13),
-                                  )
-                                : index == notes.length - 1
-                                    ? const BorderRadius.vertical(
-                                        bottom: Radius.circular(13),
-                                      )
-                                    : BorderRadius.zero,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? AppColors.darkSurfaceElevated
-                                          : AppColors.surfaceSubtle,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: isDark
-                                            ? AppColors.darkBorder
-                                            : AppColors.surfaceBorder,
-                                      ),
-                                    ),
-                                    child: Icon(
-                                      note.icon,
-                                      color: note.tagColor,
-                                      size: 15,
-                                    ),
+                        child: PressableScale(
+                          onTap: () => onNoteTap?.call(note.id),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: colors.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: colors.border),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                note.title,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 13.5,
-                                                  fontWeight: FontWeight.w600,
-                                                  letterSpacing: -0.2,
-                                                  color: isDark
-                                                      ? AppColors
-                                                          .darkTextPrimary
-                                                      : AppColors.textPrimary,
+                                  child: Icon(
+                                    note.icon,
+                                    color: note.tagColor,
+                                    size: 15,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Hero(
+                                              tag: 'note_title_${note.id}',
+                                              flightShuttleBuilder: (
+                                                flightContext,
+                                                animation,
+                                                flightDirection,
+                                                fromHeroContext,
+                                                toHeroContext,
+                                              ) {
+                                                return Material(
+                                                  type: MaterialType.transparency,
+                                                  child: DefaultTextStyle.merge(
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    child: toHeroContext.widget,
+                                                  ),
+                                                );
+                                              },
+                                              child: Material(
+                                                type: MaterialType.transparency,
+                                                child: Text(
+                                                  note.title,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 13.5,
+                                                    fontWeight: FontWeight.w600,
+                                                    letterSpacing: -0.2,
+                                                    color: colors.textPrimary,
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(width: 8),
-                                            Text(
-                                              note.date,
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w500,
-                                                color: isDark
-                                                    ? AppColors.darkTextMuted
-                                                    : AppColors.textMuted,
-                                              ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            note.date,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w500,
+                                              color: colors.textMuted,
                                             ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 3),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              note.tag,
-                                              style: TextStyle(
-                                                fontSize: 10.5,
-                                                fontWeight: FontWeight.w600,
-                                                color: note.tagColor,
-                                              ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            note.tag,
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w600,
+                                              color: note.tagColor,
                                             ),
-                                            if (note.imagePaths.isNotEmpty) ...[
-                                              Text(
-                                                ' · ',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  color: isDark
-                                                      ? AppColors.darkTextMuted
-                                                      : AppColors.textMuted,
-                                                ),
-                                              ),
-                                              Icon(
-                                                Icons.image_outlined,
-                                                size: 11,
-                                                color: isDark
-                                                    ? AppColors.darkTextMuted
-                                                    : AppColors.textMuted,
-                                              ),
-                                            ],
-                                            if (note.audioPath != null &&
-                                                note.audioPath!.isNotEmpty) ...[
-                                              Text(
-                                                ' · ',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  color: isDark
-                                                      ? AppColors.darkTextMuted
-                                                      : AppColors.textMuted,
-                                                ),
-                                              ),
-                                              const Icon(
-                                                Icons.mic_rounded,
-                                                size: 11,
-                                                color: AppColors.primary,
-                                              ),
-                                            ],
+                                          ),
+                                          if (note.imagePaths.isNotEmpty) ...[
                                             Text(
                                               ' · ',
                                               style: TextStyle(
                                                 fontSize: 11,
-                                                color: isDark
-                                                    ? AppColors.darkTextMuted
-                                                    : AppColors.textMuted,
+                                                color: colors.textMuted,
                                               ),
                                             ),
-                                            Expanded(
-                                              child: Text(
-                                                note.snippet,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 11.5,
-                                                  color: isDark
-                                                      ? AppColors
-                                                          .darkTextSecondary
-                                                      : AppColors.textSecondary,
-                                                ),
-                                              ),
+                                            Icon(
+                                              Icons.image_outlined,
+                                              size: 11,
+                                              color: colors.textMuted,
                                             ),
                                           ],
-                                        ),
-                                      ],
-                                    ),
+                                          if (note.audioPath != null &&
+                                              note.audioPath!.isNotEmpty) ...[
+                                            Text(
+                                              ' · ',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: colors.textMuted,
+                                              ),
+                                            ),
+                                            Icon(
+                                              Icons.mic_rounded,
+                                              size: 11,
+                                              color: colors.accent,
+                                            ),
+                                          ],
+                                          Text(
+                                            ' · ',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: colors.textMuted,
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Text(
+                                              note.snippet,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                color: colors.textSecondary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ),

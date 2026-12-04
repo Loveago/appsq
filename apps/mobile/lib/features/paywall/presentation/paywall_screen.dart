@@ -1,10 +1,13 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/services/revenuecat_service.dart';
@@ -33,10 +36,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   String _headline = 'Unlimited Second Brain.';
   String _subheadline =
-      'Unlock continuous audio recording, neural RAG indexing, and automatic synthesis.';
+      'Unlock continuous audio recording, instant semantic search, and automatic synthesis.';
   List<String> _proBenefits = [
-    'Unlimited Neural Audio Recordings',
-    'RAG Grounded Intelligence & Graph',
+    'Unlimited voice & meeting notes',
+    'Grounded answers from your notes',
     'Daily Executive Briefings & Audio Recap',
     'Zero Latency Processing & Encryption',
   ];
@@ -315,14 +318,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ? null
                 : _handleRestorePurchases,
             child: _isRestoring
-                ? const SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.primary,
-                    ),
-                  )
+                ? const SkeletonBox(width: 48, height: 14, borderRadius: 4)
                 : Text(
                     'Restore',
                     style: TextStyle(
@@ -465,13 +461,19 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         title: 'Annual (Save 33%)',
                         isSelected: _isAnnual,
                         isDark: isDark,
-                        onTap: () => setState(() => _isAnnual = true),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _isAnnual = true);
+                        },
                       ),
                       _buildToggleItem(
                         title: 'Monthly',
                         isSelected: !_isAnnual,
                         isDark: isDark,
-                        onTap: () => setState(() => _isAnnual = false),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _isAnnual = false);
+                        },
                       ),
                     ],
                   ),
@@ -533,30 +535,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 ),
                               ],
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    AppColors.emerald.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color:
-                                      AppColors.emerald.withValues(alpha: 0.28),
-                                  width: 1,
-                                ),
-                              ),
-                              child: const Text(
-                                '7-DAY FREE TRIAL',
-                                style: TextStyle(
-                                  color: AppColors.emerald,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
+                            EditorialBadge(
+                              label: '7-DAY FREE TRIAL',
+                              color: AppColors.of(context).success,
                             ),
                           ],
                         ),
@@ -584,51 +565,49 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         const SizedBox(height: 24),
 
                         // Action Button
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: (_isProcessing || _maintenanceMode)
-                                ? null
-                                : _handleSubscribe,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: isDark
-                                  ? AppColors.darkTextPrimary
-                                  : AppColors.textPrimary,
-                              foregroundColor: isDark
-                                  ? AppColors.darkBackground
-                                  : Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(vertical: 15),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                        PressableScale(
+                          onTap: (_isProcessing || _maintenanceMode)
+                              ? null
+                              : _handleSubscribe,
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: (_isProcessing || _maintenanceMode)
+                                  ? null
+                                  : _handleSubscribe,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: isDark
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.textPrimary,
+                                foregroundColor: isDark
+                                    ? AppColors.darkBackground
+                                    : Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(vertical: 15),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
-                            ),
-                            child: _isProcessing
-                                ? SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        isDark
+                              child: _isProcessing
+                                  ? const SkeletonBox(
+                                      width: 20,
+                                      height: 20,
+                                      borderRadius: 10,
+                                    )
+                                  : Text(
+                                      _maintenanceMode
+                                          ? 'Billing Under Maintenance'
+                                          : 'Start 7-Day Free Trial',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.2,
+                                        color: isDark
                                             ? AppColors.darkBackground
                                             : Colors.white,
                                       ),
                                     ),
-                                  )
-                                : Text(
-                                    _maintenanceMode
-                                        ? 'Billing Under Maintenance'
-                                        : 'Start 7-Day Free Trial',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.2,
-                                      color: isDark
-                                          ? AppColors.darkBackground
-                                          : Colors.white,
-                                    ),
-                                  ),
+                            ),
                           ),
                         ),
 

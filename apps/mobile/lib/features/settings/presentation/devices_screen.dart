@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 
 class DevicesScreen extends StatefulWidget {
   const DevicesScreen({super.key});
@@ -45,12 +48,12 @@ class _DevicesScreenState extends State<DevicesScreen> {
   }
 
   Future<void> _revokeDevice(String deviceId, String deviceName) async {
+    HapticFeedback.mediumImpact();
+    final colors = AppColors.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? AppColors.darkSurface
-            : Colors.white,
+        backgroundColor: colors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Revoke Device Session?'),
         content: Text(
@@ -65,7 +68,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.rose,
+              backgroundColor: colors.danger,
               foregroundColor: Colors.white,
             ),
             child: const Text('Revoke Access'),
@@ -89,10 +92,10 @@ class _DevicesScreenState extends State<DevicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.surface,
+      backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Devices & Sessions', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         backgroundColor: Colors.transparent,
@@ -105,13 +108,13 @@ class _DevicesScreenState extends State<DevicesScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? const ShimmerListPlaceholder(itemCount: 4)
           : _errorMessage != null
               ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(_errorMessage!, style: const TextStyle(color: AppColors.rose)),
+                      Text(_errorMessage!, style: TextStyle(color: colors.danger)),
                       const SizedBox(height: 12),
                       ElevatedButton(onPressed: _fetchDevices, child: const Text('Retry')),
                     ],
@@ -122,13 +125,13 @@ class _DevicesScreenState extends State<DevicesScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.devices_rounded, size: 48, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                          Icon(Icons.devices_rounded, size: 48, color: colors.textMuted),
                           const SizedBox(height: 12),
-                          const Text('Current Device Active', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                          Text('Current Device Active', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: colors.textPrimary)),
                           const SizedBox(height: 4),
                           Text(
                             'Your current device is authorized for VyNotes cloud services.',
-                            style: TextStyle(fontSize: 12, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                            style: TextStyle(fontSize: 12, color: colors.textSecondary),
                           ),
                         ],
                       ),
@@ -149,10 +152,10 @@ class _DevicesScreenState extends State<DevicesScreen> {
                         return Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkSurface : Colors.white,
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
-                              color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+                              color: colors.border,
                               width: 0.8,
                             ),
                           ),
@@ -161,12 +164,12 @@ class _DevicesScreenState extends State<DevicesScreen> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.12),
+                                  color: colors.accentMuted,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
                                 child: Icon(
                                   isApple ? Icons.phone_iphone_rounded : Icons.phone_android_rounded,
-                                  color: AppColors.primary,
+                                  color: colors.accent,
                                   size: 24,
                                 ),
                               ),
@@ -177,39 +180,32 @@ class _DevicesScreenState extends State<DevicesScreen> {
                                   children: [
                                     Row(
                                       children: [
-                                        Text(name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                                        const SizedBox(width: 8),
-                                        if (isActive)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.matrixEmerald.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(6),
-                                            ),
-                                            child: const Text('ACTIVE', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.matrixEmerald)),
-                                          )
-                                        else
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.rose.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(6),
-                                            ),
-                                            child: const Text('REVOKED', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.rose)),
+                                        Flexible(
+                                          child: Text(
+                                            name,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: colors.textPrimary),
                                           ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        EditorialBadge(
+                                          label: isActive ? 'ACTIVE' : 'REVOKED',
+                                          color: isActive ? colors.success : colors.danger,
+                                          compact: true,
+                                        ),
                                       ],
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
                                       lastSeen != null ? 'Last active: ${lastSeen.split('T').first}' : 'Recently active',
-                                      style: TextStyle(fontSize: 11, color: isDark ? AppColors.darkTextMuted : AppColors.textMuted),
+                                      style: TextStyle(fontSize: 11, color: colors.textMuted),
                                     ),
                                   ],
                                 ),
                               ),
                               if (isActive && dev['id'] != null)
                                 IconButton(
-                                  icon: const Icon(Icons.remove_circle_outline_rounded, color: AppColors.rose, size: 20),
+                                  icon: Icon(Icons.remove_circle_outline_rounded, color: colors.danger, size: 20),
                                   tooltip: 'Revoke Device',
                                   onPressed: () => _revokeDevice(dev['id'].toString(), name),
                                 ),

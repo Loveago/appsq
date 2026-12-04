@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/app_state_providers.dart';
+import '../../../../core/widgets/editorial_badge.dart';
+import '../../../../core/widgets/fade_slide_in.dart';
 
 class DailyBriefingDialog extends ConsumerWidget {
   const DailyBriefingDialog({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = AppColors.of(context);
     final profile = ref.watch(userProfileProvider);
 
     final tasks = ref.watch(tasksProvider);
@@ -18,10 +20,10 @@ class DailyBriefingDialog extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 14, 22, 34),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
+        color: colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.surfaceBorder,
+          color: colors.border,
           width: 0.8,
         ),
       ),
@@ -37,7 +39,7 @@ class DailyBriefingDialog extends ConsumerWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
+                color: colors.borderHighlight,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -53,10 +55,10 @@ class DailyBriefingDialog extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      color: AppColors.emerald.withValues(alpha: 0.15),
+                      color: colors.success.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.wb_sunny_rounded, color: AppColors.emerald, size: 18),
+                    child: Icon(Icons.wb_sunny_outlined, color: colors.success, size: 18),
                   ),
                   const SizedBox(width: 10),
                   Column(
@@ -65,37 +67,25 @@ class DailyBriefingDialog extends ConsumerWidget {
                       Row(
                         children: [
                           Text(
-                            'Daily AI Briefing',
+                            'Daily Briefing',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.3,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                              color: colors.textPrimary,
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-                              ),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Text(
-                              '✦ PRO',
-                              style: TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w800),
-                            ),
-                          ),
+                          const EditorialBadge(label: 'PRO', compact: true),
                         ],
                       ),
                       Text(
                         notes.isNotEmpty
-                            ? '07:00 AM • Synthesized from ${notes.length} active ${notes.length == 1 ? 'note' : 'notes'}'
-                            : '07:00 AM • Second Brain Initialized',
+                            ? '07:00 AM • Summary from ${notes.length} active ${notes.length == 1 ? 'note' : 'notes'}'
+                            : '07:00 AM • Ready for your day',
                         style: TextStyle(
                           fontSize: 10.5,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          color: colors.textMuted,
                         ),
                       ),
                     ],
@@ -103,7 +93,7 @@ class DailyBriefingDialog extends ConsumerWidget {
                 ],
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: Icon(Icons.close_rounded, size: 18, color: colors.textSecondary),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -115,10 +105,10 @@ class DailyBriefingDialog extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF141F1A) : const Color(0xFFF0FDF4),
+              color: colors.success.withValues(alpha: colors.isDark ? 0.12 : 0.08),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: AppColors.emerald.withValues(alpha: 0.3),
+                color: colors.success.withValues(alpha: 0.28),
                 width: 0.8,
               ),
             ),
@@ -137,7 +127,7 @@ class DailyBriefingDialog extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -147,7 +137,7 @@ class DailyBriefingDialog extends ConsumerWidget {
                             : 'Your workspace is clear. Capture thoughts or tasks anytime.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ],
@@ -165,7 +155,7 @@ class DailyBriefingDialog extends ConsumerWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFF43F5E)),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: colors.danger),
               ),
               const SizedBox(width: 6),
               Text(
@@ -176,7 +166,7 @@ class DailyBriefingDialog extends ConsumerWidget {
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
             ],
@@ -184,7 +174,7 @@ class DailyBriefingDialog extends ConsumerWidget {
           const SizedBox(height: 8),
 
           if (pendingTasks.isNotEmpty)
-            ...pendingTasks.map((t) => _buildPriorityItem(t.title, '${t.project} • ${t.dueTime}', isDark))
+            ...pendingTasks.map((t) => _buildPriorityItem(t.title, '${t.project} • ${t.dueTime}', colors))
           else
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -192,25 +182,25 @@ class DailyBriefingDialog extends ConsumerWidget {
                 'No pending priorities right now. All caught up!',
                 style: TextStyle(
                   fontSize: 12,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
             ),
 
           const SizedBox(height: 16),
 
-          // Contextual AI Insight
+          // Contextual Insight
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline_rounded, size: 14, color: AppColors.amber),
+              Icon(Icons.lightbulb_outline_rounded, size: 14, color: colors.warning),
               const SizedBox(width: 6),
               Text(
-                'SECOND BRAIN CONTEXT INSIGHT',
+                'DAILY FOCUS',
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  color: colors.textMuted,
                 ),
               ),
             ],
@@ -219,20 +209,20 @@ class DailyBriefingDialog extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1B1812) : const Color(0xFFFEFCE8),
+              color: colors.warning.withValues(alpha: colors.isDark ? 0.12 : 0.08),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.amber.withValues(alpha: 0.3),
+                color: colors.warning.withValues(alpha: 0.28),
                 width: 0.8,
               ),
             ),
             child: Text(
               pendingTasks.isNotEmpty
                   ? 'You have ${pendingTasks.length} pending items queued. Tackle your top priority first to maintain steady momentum.'
-                  : 'Start capturing thoughts, recordings, or notes to let VyNotes synthesize strategic insights for your day.',
+                  : 'Start capturing thoughts, recordings, or notes to surface helpful context for your day.',
               style: TextStyle(
                 fontSize: 12,
-                color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                color: colors.textPrimary,
                 height: 1.4,
               ),
             ),
@@ -246,7 +236,7 @@ class DailyBriefingDialog extends ConsumerWidget {
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: colors.accent,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
@@ -262,41 +252,43 @@ class DailyBriefingDialog extends ConsumerWidget {
     );
   }
 
-  Widget _buildPriorityItem(String title, String subtitle, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceSubtle : AppColors.surfaceSubtle,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.check_circle_outline_rounded, size: 16, color: AppColors.emerald),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+  Widget _buildPriorityItem(String title, String subtitle, AppColorPalette colors) {
+    return FadeSlideIn(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: colors.surfaceElevated,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_outline_rounded, size: 16, color: colors.success),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: colors.textPrimary,
+                    ),
                   ),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: colors.textMuted,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

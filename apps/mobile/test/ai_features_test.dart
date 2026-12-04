@@ -16,7 +16,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify header and empty state
-    expect(find.text('Neural Query'), findsOneWidget);
+    expect(find.text('Ask Notes'), findsWidgets);
     expect(find.text('Ask VyNotes Anything'), findsOneWidget);
 
     // Tap suggested prompt chip
@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify reset to empty neural assistant state
-    expect(find.text('Neural Query'), findsOneWidget);
+    expect(find.text('Ask Notes'), findsWidgets);
   });
 
   testWidgets('AiExtractSheet renders extracted people, projects, deadlines, and task checkboxes', (WidgetTester tester) async {
@@ -69,7 +69,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('SECOND BRAIN DOCUMENT INTELLIGENCE'), findsOneWidget);
+    expect(find.text('DOCUMENT EXTRACTION'), findsOneWidget);
     expect(find.textContaining('ACTIONABLE COMMITMENTS'), findsOneWidget);
 
     // Ensure action items commit button is visible and tap it

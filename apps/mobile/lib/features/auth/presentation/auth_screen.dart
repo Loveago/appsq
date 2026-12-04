@@ -1,11 +1,13 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../../../core/widgets/vynotes_mark.dart';
 import '../../../../core/providers/app_state_providers.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
@@ -185,13 +187,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
+            final colors = AppColors.of(context);
             return Container(
               padding: EdgeInsets.fromLTRB(24, 20, 24, MediaQuery.of(context).viewInsets.bottom + 24),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF131722) : Colors.white,
+                color: colors.surface,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border.all(
-                  color: isDark ? AppColors.darkBorderHighlight : AppColors.surfaceBorder,
+                  color: colors.borderHighlight,
                   width: 0.8,
                 ),
               ),
@@ -394,28 +397,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Top Logo & Branding
-                      Center(
-                        child: Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkSurface : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.darkBorderHighlight
-                                  : AppColors.surfaceBorder,
-                              width: 1,
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.psychology_rounded,
-                            size: 28,
-                            color: isDark
-                                ? AppColors.darkTextPrimary
-                                : AppColors.textPrimary,
-                          ),
-                        ),
+                      const Center(
+                        child: VyNotesMark(size: 56),
                       ),
                     const SizedBox(height: 16),
                     Center(
@@ -432,7 +415,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const SizedBox(height: 4),
                     Center(
                       child: Text(
-                        _isSignUp ? 'Create your Second Brain account' : 'Welcome back to your neural workspace',
+                        _isSignUp ? 'Create your VyNotes account' : 'Welcome back to your calm, connected workspace',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13,
@@ -487,6 +470,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: GestureDetector(
                               onTap: () {
                                 if (_isSignUp) {
+                                  HapticFeedback.selectionClick();
                                   setState(() {
                                     _isSignUp = false;
                                     _errorMessage = null;
@@ -529,6 +513,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: GestureDetector(
                               onTap: () {
                                 if (!_isSignUp) {
+                                  HapticFeedback.selectionClick();
                                   setState(() {
                                     _isSignUp = true;
                                     _errorMessage = null;
@@ -638,31 +623,34 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const SizedBox(height: 20),
 
                     // Primary Action Button (Sign In / Sign Up)
-                    ElevatedButton(
-                      onPressed: _isLoading ? null : _handleAuth,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: isDark ? const Color(0xFFF3F4F6) : AppColors.textPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        elevation: 0,
+                    PressableScale(
+                      onTap: _isLoading ? null : _handleAuth,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _handleAuth,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          elevation: 0,
+                        ),
+                        child: _isLoading
+                            ? SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: isDark ? Colors.black : Colors.white,
+                                ),
+                              )
+                            : Text(
+                                _isSignUp ? 'Create Account' : 'Sign In',
+                                style: TextStyle(
+                                  color: isDark ? Colors.black : Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                       ),
-                      child: _isLoading
-                          ? SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: isDark ? Colors.black : Colors.white,
-                              ),
-                            )
-                          : Text(
-                              _isSignUp ? 'Create Account' : 'Sign In',
-                              style: TextStyle(
-                                color: isDark ? Colors.black : Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
                     ),
                     const SizedBox(height: 16),
 
