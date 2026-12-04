@@ -14,6 +14,7 @@ import '../../../../core/network/transcription_stream_client.dart';
 import '../../../../core/storage/local_storage_service.dart';
 import '../../../../core/services/audio_service.dart';
 import '../../../../core/models/note_model.dart';
+import '../../../../core/models/project_model.dart';
 import '../../notes/presentation/note_editor_screen.dart';
 
 class AskNotesScreen extends StatelessWidget {
@@ -678,14 +679,35 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
 
     _currentCancelToken = CancelToken();
 
+    final accentColor = AppColors.of(context).accent;
     final notes = ref.read(notesProvider);
-    final metadata = isAudio
-        ? {
-            'isAudio': true,
-            'audioPath': audioPath,
-            'durationSec': durationSec,
-          }
-        : null;
+    final tasks = ref.read(tasksProvider);
+    final reminders = ref.read(remindersProvider);
+    final projects = ref.read(projectsProvider);
+    final metadata = <String, dynamic>{
+      if (isAudio) 'isAudio': true,
+      if (isAudio && audioPath != null) 'audioPath': audioPath,
+      if (isAudio && durationSec != null) 'durationSec': durationSec,
+      'localTasks': tasks
+          .take(40)
+          .map((t) => {
+                'id': t.id,
+                'title': t.title,
+                'priority': t.priority,
+                'dueTime': t.dueTime,
+                'isCompleted': t.isCompleted,
+                'project': t.project,
+              })
+          .toList(),
+      'localReminders': reminders
+          .take(25)
+          .map((r) => {'id': r.id, 'title': r.title, 'status': r.status})
+          .toList(),
+      'localProjects': projects
+          .take(20)
+          .map((p) => {'id': p.id, 'name': p.name})
+          .toList(),
+    };
 
     bool streamSucceeded = false;
     Map<String, dynamic>? finalResult;
@@ -789,19 +811,200 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
           content: content,
           snippet: snippet,
           date: 'Just now',
-          category: 'Ideas',
+          category: params['category']?.toString() ?? 'Ideas',
           tag: 'NOTE',
-          tagColor: AppColors.electricViolet,
-          icon: Icons.auto_awesome_rounded,
+          tagColor: accentColor,
+          icon: Icons.description_outlined,
         );
         ref.read(notesProvider.notifier).addNote(newNote);
+        HapticFeedback.lightImpact();
+      } else if (tool == 'update_note') {
+        final targetId = (params['noteId'] ?? res['id'] ?? res['noteId'])?.toString();
+        final targetTitle = params['targetTitle']?.toString();
+        final currentNotes = ref.read(notesProvider);
+        final match = currentNotes.where((n) {
+          if (targetId != null && targetId.isNotEmpty && n.id == targetId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return n.title.toLowerCase().contains(targetTitle.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          final nextTitle = params['title']?.toString() ?? res['title']?.toString() ?? match.title;
+          var nextContent = match.content;
+          if (params['content'] is String) {
+            nextContent = params['content'].toString();
+          } else if (params['appendContent'] is String && params['appendContent'].toString().trim().isNotEmpty) {
+            final extra = params['appendContent'].toString().trim();
+            nextContent = nextContent.isNotEmpty ? '$nextContent\n\n$extra' : extra;
+          }
+          final nextSnippet = nextContent.length > 80 ? '${nextContent.substring(0, 80)}...' : nextContent;
+          ref.read(notesProvider.notifier).updateNote(
+                match.copyWith(
+                  title: nextTitle,
+                  content: nextContent,
+                  snippet: nextSnippet,
+                  date: 'Just now',
+                  category: params['category']?.toString() ?? match.category,
+                  isPinned: params['isPinned'] is bool ? params['isPinned'] as bool : match.isPinned,
+                ),
+              );
+          createdNoteId = match.id;
+          HapticFeedback.lightImpact();
+        }
+      } else if (tool == 'delete_note' || tool == 'archive_note') {
+        final targetId = (params['noteId'] ?? res['noteId'])?.toString();
+        final targetTitle = params['targetTitle']?.toString();
+        final currentNotes = ref.read(notesProvider);
+        final match = currentNotes.where((n) {
+          if (targetId != null && targetId.isNotEmpty && n.id == targetId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return n.title.toLowerCase().contains(targetTitle.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          ref.read(notesProvider.notifier).deleteNote(match.id);
+          HapticFeedback.lightImpact();
+        }
+      } else if (tool == 'pin_note') {
+        final targetId = (params['noteId'] ?? res['noteId'])?.toString();
+        final targetTitle = params['targetTitle']?.toString();
+        final currentNotes = ref.read(notesProvider);
+        final match = currentNotes.where((n) {
+          if (targetId != null && targetId.isNotEmpty && n.id == targetId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return n.title.toLowerCase().contains(targetTitle.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          final desiredPin = params['isPinned'] is bool ? params['isPinned'] as bool : !match.isPinned;
+          ref.read(notesProvider.notifier).updateNote(match.copyWith(isPinned: desiredPin));
+          HapticFeedback.lightImpact();
+        }
       } else if (tool == 'create_task') {
         final title = params['title']?.toString() ?? 'New Task';
         ref.read(tasksProvider.notifier).addExtractedTasks(
-          [title],
-          project: 'AI Assistant',
-          sourceNote: 'Smart Assistant',
+          [
+            {
+              'title': title,
+              'priority': params['priority']?.toString() ?? 'MEDIUM',
+              'dueDate': params['dueTimeStr']?.toString() ?? 'Tomorrow',
+            }
+          ],
+          project: params['projectId']?.toString() ?? 'Workspace',
+          sourceNote: 'Ask Notes',
         );
+        HapticFeedback.lightImpact();
+      } else if (tool == 'update_task') {
+        final taskId = (params['id'] ?? res['id'])?.toString();
+        final targetTitle = params['targetTitle']?.toString();
+        final currentTasks = ref.read(tasksProvider);
+        final match = currentTasks.where((t) {
+          if (taskId != null && taskId.isNotEmpty && t.id == taskId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return t.title.toLowerCase().contains(targetTitle.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          ref.read(tasksProvider.notifier).updateTask(
+                match.copyWith(
+                  title: params['title']?.toString() ?? match.title,
+                  priority: params['priority']?.toString().toLowerCase() ?? match.priority,
+                  dueTime: params['dueTimeStr']?.toString() ?? match.dueTime,
+                  isCompleted: params['isCompleted'] is bool ? params['isCompleted'] as bool : match.isCompleted,
+                ),
+              );
+          HapticFeedback.lightImpact();
+        }
+      } else if (tool == 'complete_task') {
+        final taskId = (params['id'] ?? res['id'])?.toString();
+        final targetTitle = params['targetTitle']?.toString();
+        final currentTasks = ref.read(tasksProvider);
+        final match = currentTasks.where((t) {
+          if (taskId != null && taskId.isNotEmpty && t.id == taskId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return t.title.toLowerCase().contains(targetTitle.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          ref.read(tasksProvider.notifier).setTaskCompleted(match.id, true);
+          HapticFeedback.lightImpact();
+        }
+      } else if (tool == 'delete_task') {
+        final taskId = (params['id'] ?? res['id'])?.toString();
+        final targetTitle = params['targetTitle']?.toString();
+        final currentTasks = ref.read(tasksProvider);
+        final match = currentTasks.where((t) {
+          if (taskId != null && taskId.isNotEmpty && t.id == taskId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return t.title.toLowerCase().contains(targetTitle.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          ref.read(tasksProvider.notifier).deleteTask(match.id);
+          HapticFeedback.lightImpact();
+        }
+      } else if (tool == 'create_reminder') {
+        final title = params['title']?.toString() ?? 'Reminder';
+        final now = DateTime.now();
+        final remindAt = DateTime.tryParse(params['dueAt']?.toString() ?? '') ??
+            now.add(const Duration(hours: 24));
+        ref.read(remindersProvider.notifier).addReminder(
+              title: title,
+              remindAt: remindAt,
+            );
+        HapticFeedback.lightImpact();
+      } else if (tool == 'delete_reminder') {
+        final reminderId = (params['id'] ?? res['id'])?.toString();
+        final targetTitle = params['targetTitle']?.toString();
+        final currentReminders = ref.read(remindersProvider);
+        final match = currentReminders.where((r) {
+          if (reminderId != null && reminderId.isNotEmpty && r.id == reminderId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return r.title.toLowerCase().contains(targetTitle.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          ref.read(remindersProvider.notifier).deleteReminder(match.id);
+          HapticFeedback.lightImpact();
+        }
+      } else if (tool == 'create_project') {
+        final name = params['name']?.toString() ?? 'New Project';
+        ref.read(projectsProvider.notifier).addProject(
+              ProjectModel(
+                id: res['id']?.toString() ?? 'proj_${DateTime.now().millisecondsSinceEpoch}',
+                name: name,
+                description: params['description']?.toString() ?? '',
+                colorHex: '#5E6AD2',
+                icon: 'folder',
+                aiSummary: 'Project initialized via Ask Notes.',
+                noteCount: 0,
+                taskCount: 0,
+                meetingCount: 0,
+              ),
+            );
+        HapticFeedback.lightImpact();
+      } else if (tool == 'delete_project') {
+        final projectId = (params['id'] ?? res['id'])?.toString();
+        final targetName = params['targetName']?.toString();
+        final currentProjects = ref.read(projectsProvider);
+        final match = currentProjects.where((p) {
+          if (projectId != null && projectId.isNotEmpty && p.id == projectId) return true;
+          if (targetName != null && targetName.isNotEmpty) {
+            return p.name.toLowerCase().contains(targetName.toLowerCase());
+          }
+          return false;
+        }).firstOrNull;
+        if (match != null) {
+          ref.read(projectsProvider.notifier).deleteProject(match.id);
+          HapticFeedback.lightImpact();
+        }
       } else if (tool == 'create_list') {
         final title = params['title']?.toString() ?? 'Checklist';
         final items = params['items'] is List
@@ -809,29 +1012,36 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             : <String>[];
         if (items.isNotEmpty) {
           ref.read(smartListsProvider.notifier).generateAiList(title, items);
+          HapticFeedback.lightImpact();
         }
       } else if (tool == 'open_note') {
         final noteId = (params['noteId'] ?? res['noteId'])?.toString();
-        if (noteId != null && noteId.isNotEmpty) {
-          final target = notes.where((n) => n.id == noteId).firstOrNull;
-          if (target != null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                Navigator.push(
-                  context,
-                  EditorialPageRoute(
-                    builder: (context) => NoteEditorScreen(
-                      noteId: target.id,
-                      initialTitle: target.title,
-                      initialContent: target.content,
-                      tag: target.tag,
-                      tagColor: target.tagColor,
-                    ),
-                  ),
-                );
-              }
-            });
+        final targetTitle = params['targetTitle']?.toString();
+        final currentNotes = ref.read(notesProvider);
+        final target = currentNotes.where((n) {
+          if (noteId != null && noteId.isNotEmpty && n.id == noteId) return true;
+          if (targetTitle != null && targetTitle.isNotEmpty) {
+            return n.title.toLowerCase().contains(targetTitle.toLowerCase());
           }
+          return false;
+        }).firstOrNull;
+        if (target != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              Navigator.push(
+                context,
+                EditorialPageRoute(
+                  builder: (context) => NoteEditorScreen(
+                    noteId: target.id,
+                    initialTitle: target.title,
+                    initialContent: target.content,
+                    tag: target.tag,
+                    tagColor: target.tagColor,
+                  ),
+                ),
+              );
+            }
+          });
         }
       }
     }

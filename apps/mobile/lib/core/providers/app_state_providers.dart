@@ -329,6 +329,25 @@ class TasksNotifier extends StateNotifier<List<TaskModel>> {
     ApiClient.instance.toggleTask(id).catchError((_) => false);
   }
 
+  void updateTask(TaskModel updated) {
+    state = [
+      for (final t in state)
+        if (t.id == updated.id) updated else t,
+    ];
+    LocalStorageService.instance.saveTasks(state);
+  }
+
+  void setTaskCompleted(String id, bool completed) {
+    state = [
+      for (final t in state)
+        if (t.id == id) t.copyWith(isCompleted: completed) else t,
+    ];
+    LocalStorageService.instance.saveTasks(state);
+    if (completed) {
+      ApiClient.instance.toggleTask(id).catchError((_) => false);
+    }
+  }
+
   void deleteTask(String id) {
     state = state.where((t) => t.id != id).toList();
     LocalStorageService.instance.saveTasks(state);
@@ -436,6 +455,11 @@ class ProjectsNotifier extends StateNotifier<List<ProjectModel>> {
       for (final p in state)
         if (p.id == updated.id) updated else p,
     ];
+    LocalStorageService.instance.saveProjects(state);
+  }
+
+  void deleteProject(String id) {
+    state = state.where((p) => p.id != id).toList();
     LocalStorageService.instance.saveProjects(state);
   }
 }

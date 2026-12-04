@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/models/note_model.dart';
@@ -50,6 +51,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
 
     final isTesting = WidgetsBinding.instance.runtimeType.toString().contains('Test');
     if (!isTesting) {
+      WakelockPlus.enable().catchError((_) {});
       _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted && _isRecording) {
           setState(() {
@@ -140,6 +142,10 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
     _limitSub?.cancel();
     _streamClient?.dispose();
     AudioRecordingService.instance.stopRecording();
+    final isTesting = WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (!isTesting) {
+      WakelockPlus.disable().catchError((_) {});
+    }
     super.dispose();
   }
 

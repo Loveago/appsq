@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
@@ -78,6 +79,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
       duration: const Duration(milliseconds: 1400),
     );
     if (!isTesting) {
+      WakelockPlus.enable().catchError((_) {});
       _animController.repeat(reverse: true);
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (!_isPaused && mounted) {
@@ -196,6 +198,10 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     _streamClient?.dispose();
     _transcriptScrollController.dispose();
     AudioRecordingService.instance.stopRecording();
+    final isTesting = WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (!isTesting) {
+      WakelockPlus.disable().catchError((_) {});
+    }
     super.dispose();
   }
 

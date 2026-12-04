@@ -6,6 +6,10 @@
 	<string>VyNotes requires microphone access to record voice notes and meetings for AI transcription.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>VyNotes uses speech recognition to transcribe your audio into structured notes.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

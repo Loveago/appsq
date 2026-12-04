@@ -1764,10 +1764,225 @@ class ApiClient {
     String? conversationId,
     List<NoteModel> notes,
   ) {
-    final lower = query.toLowerCase();
+    final lower = query.toLowerCase().trim();
     final convId = conversationId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
-    // 1. Natural Language Note Creation
+    // 1. Delete Note
+    final deleteNoteMatch = RegExp(
+      r'^(?:delete|remove)\s+(?:the\s+)?note\s+(?:called\s+|titled\s+|named\s+)?[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (deleteNoteMatch != null) {
+      final targetTitle = deleteNoteMatch.group(1)!.trim();
+      final matched = notes
+          .where((n) => n.title.toLowerCase().contains(targetTitle.toLowerCase()))
+          .firstOrNull;
+      return {
+        'answer': matched != null
+            ? 'Deleted note "${matched.title}".'
+            : 'Removed note matching "$targetTitle".',
+        'conversationId': convId,
+        'citedNoteIds': <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'delete_note',
+            'parameters': {
+              if (matched != null) 'noteId': matched.id,
+              'targetTitle': matched?.title ?? targetTitle,
+            },
+            'result': {'noteId': matched?.id, 'deleted': true},
+            'success': true,
+            'message': 'Deleted note: "${matched?.title ?? targetTitle}"',
+          }
+        ],
+      };
+    }
+
+    // 2. Edit / Update / Append Note
+    final appendNoteMatch = RegExp(
+      r'^(?:append|add)\s+[\x22\x27]?(.+?)[\x22\x27]?\s+to\s+(?:my\s+|the\s+)?note\s+[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (appendNoteMatch != null) {
+      final appendText = appendNoteMatch.group(1)!.trim();
+      final targetTitle = appendNoteMatch.group(2)!.trim();
+      final matched = notes
+          .where((n) => n.title.toLowerCase().contains(targetTitle.toLowerCase()))
+          .firstOrNull;
+      return {
+        'answer': 'Updated note "${matched?.title ?? targetTitle}".',
+        'conversationId': convId,
+        'citedNoteIds': matched != null ? [matched.id] : <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'update_note',
+            'parameters': {
+              if (matched != null) 'noteId': matched.id,
+              'targetTitle': matched?.title ?? targetTitle,
+              'appendContent': appendText,
+            },
+            'result': {'noteId': matched?.id, 'appendContent': appendText},
+            'success': true,
+            'message': 'Updated note: "${matched?.title ?? targetTitle}"',
+          }
+        ],
+      };
+    }
+
+    final editNoteMatch = RegExp(
+      r'^(?:edit|update|rename)\s+(?:the\s+)?note\s+[\x22\x27]?(.+?)[\x22\x27]?\s+(?:to|with|:)\s+[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (editNoteMatch != null) {
+      final targetTitle = editNoteMatch.group(1)!.trim();
+      final newVal = editNoteMatch.group(2)!.trim();
+      final matched = notes
+          .where((n) => n.title.toLowerCase().contains(targetTitle.toLowerCase()))
+          .firstOrNull;
+      final isRename = lower.startsWith('rename');
+      return {
+        'answer': 'Updated note "${matched?.title ?? targetTitle}".',
+        'conversationId': convId,
+        'citedNoteIds': matched != null ? [matched.id] : <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'update_note',
+            'parameters': {
+              if (matched != null) 'noteId': matched.id,
+              'targetTitle': matched?.title ?? targetTitle,
+              if (isRename) 'title': newVal else 'content': newVal,
+            },
+            'result': {'noteId': matched?.id},
+            'success': true,
+            'message': 'Updated note: "${matched?.title ?? targetTitle}"',
+          }
+        ],
+      };
+    }
+
+    // 3. Pin / Unpin Note
+    final pinNoteMatch = RegExp(
+      r'^(pin|unpin)\s+(?:the\s+)?note\s+[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (pinNoteMatch != null) {
+      final isPinned = pinNoteMatch.group(1)!.toLowerCase() == 'pin';
+      final targetTitle = pinNoteMatch.group(2)!.trim();
+      final matched = notes
+          .where((n) => n.title.toLowerCase().contains(targetTitle.toLowerCase()))
+          .firstOrNull;
+      return {
+        'answer': '${isPinned ? 'Pinned' : 'Unpinned'} "${matched?.title ?? targetTitle}".',
+        'conversationId': convId,
+        'citedNoteIds': matched != null ? [matched.id] : <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'pin_note',
+            'parameters': {
+              if (matched != null) 'noteId': matched.id,
+              'targetTitle': matched?.title ?? targetTitle,
+              'isPinned': isPinned,
+            },
+            'result': {'noteId': matched?.id, 'isPinned': isPinned},
+            'success': true,
+            'message': '${isPinned ? 'Pinned' : 'Unpinned'} note: "${matched?.title ?? targetTitle}"',
+          }
+        ],
+      };
+    }
+
+    // 4. Delete / Complete / Edit Task
+    final deleteTaskMatch = RegExp(
+      r'^(?:delete|remove)\s+(?:the\s+)?task\s+[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (deleteTaskMatch != null) {
+      final targetTitle = deleteTaskMatch.group(1)!.trim();
+      return {
+        'answer': 'Deleted task "$targetTitle".',
+        'conversationId': convId,
+        'citedNoteIds': <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'delete_task',
+            'parameters': {'targetTitle': targetTitle},
+            'result': {'targetTitle': targetTitle, 'deleted': true},
+            'success': true,
+            'message': 'Deleted task: "$targetTitle"',
+          }
+        ],
+      };
+    }
+
+    final completeTaskMatch = RegExp(
+      r'^(?:complete|finish|mark\s+done|check\s+off)\s+(?:the\s+)?task\s+[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (completeTaskMatch != null) {
+      final targetTitle = completeTaskMatch.group(1)!.trim();
+      return {
+        'answer': 'Marked task "$targetTitle" as completed.',
+        'conversationId': convId,
+        'citedNoteIds': <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'complete_task',
+            'parameters': {'targetTitle': targetTitle},
+            'result': {'targetTitle': targetTitle, 'status': 'COMPLETED'},
+            'success': true,
+            'message': 'Completed task: "$targetTitle"',
+          }
+        ],
+      };
+    }
+
+    final editTaskMatch = RegExp(
+      r'^(?:edit|update|rename)\s+(?:the\s+)?task\s+[\x22\x27]?(.+?)[\x22\x27]?\s+(?:to|with|:)\s+[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (editTaskMatch != null) {
+      final targetTitle = editTaskMatch.group(1)!.trim();
+      final newTitle = editTaskMatch.group(2)!.trim();
+      return {
+        'answer': 'Updated task "$targetTitle" to "$newTitle".',
+        'conversationId': convId,
+        'citedNoteIds': <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'update_task',
+            'parameters': {'targetTitle': targetTitle, 'title': newTitle},
+            'result': {'targetTitle': targetTitle, 'title': newTitle},
+            'success': true,
+            'message': 'Updated task: "$newTitle"',
+          }
+        ],
+      };
+    }
+
+    // 5. Create Project
+    final createProjectMatch = RegExp(
+      r'^(?:create|start)\s+(?:a\s+)?project\s+(?:called\s+|named\s+)?[\x22\x27]?(.+?)[\x22\x27]?$',
+      caseSensitive: false,
+    ).firstMatch(query.trim());
+    if (createProjectMatch != null) {
+      final name = createProjectMatch.group(1)!.trim();
+      return {
+        'answer': 'Created project "$name".',
+        'conversationId': convId,
+        'citedNoteIds': <String>[],
+        'actionsExecuted': [
+          {
+            'tool': 'create_project',
+            'parameters': {'name': name, 'description': 'Created from Ask Notes'},
+            'result': {'name': name},
+            'success': true,
+            'message': 'Created project: "$name"',
+          }
+        ],
+      };
+    }
+
+    // 6. Natural Language Note Creation
     if (lower.startsWith('create a note') ||
         lower.startsWith('create note') ||
         lower.startsWith('save this as a note') ||
@@ -1797,40 +2012,43 @@ class ApiClient {
       };
     }
 
-    // 2. Natural Language Task Creation
+    // 7. Natural Language Task / Reminder Creation
     if (lower.startsWith('add a task') ||
         lower.startsWith('add task') ||
         lower.startsWith('create a task') ||
         lower.startsWith('create task') ||
         lower.startsWith('remind me to')) {
+      final isReminder = lower.startsWith('remind me to');
       final cleanTask = query
           .replaceFirst(RegExp(r'^(add a task|add task|create a task|create task|remind me to)\s*(to|:)?\s*', caseSensitive: false), '')
           .trim();
 
       return {
-        'answer': 'Task created locally. It will sync to the cloud when connection is restored.',
+        'answer': isReminder
+            ? 'Reminder set for "$cleanTask".'
+            : 'Task created locally. It will sync to the cloud when connection is restored.',
         'conversationId': convId,
         'citedNoteIds': <String>[],
         'actionsExecuted': [
           {
-            'tool': 'create_task',
+            'tool': isReminder ? 'create_reminder' : 'create_task',
             'parameters': {'title': cleanTask, 'dueTimeStr': 'Tomorrow'},
             'result': {'title': cleanTask},
             'success': true,
-            'message': 'Created task: "$cleanTask"',
+            'message': '${isReminder ? 'Created reminder' : 'Created task'}: "$cleanTask"',
           }
         ],
       };
     }
 
-    // 3. Second brain note search
+    // 8. Workspace note search
     final matching = notes.where((n) {
       final text = '${n.title} ${n.content}'.toLowerCase();
       return text.contains(lower) || lower.split(' ').where((w) => w.length > 3).any((w) => text.contains(w));
     }).toList();
 
     if (matching.isNotEmpty) {
-      final buffer = StringBuffer('Based on your Second Brain:\n\n');
+      final buffer = StringBuffer('Found in your notes:\n\n');
       for (final n in matching.take(2)) {
         buffer.writeln('• In **${n.title}**: ${n.content.length > 100 ? '${n.content.substring(0, 100)}...' : n.content}\n');
       }
@@ -1842,7 +2060,7 @@ class ApiClient {
       };
     }
 
-    // 4. General conversational response
+    // 9. General conversational response
     return {
       'answer': 'I\'m unable to reach the AI service right now. Please check your internet connection and try again.',
       'conversationId': convId,

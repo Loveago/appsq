@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 enum RecordingStatus {
   idle,
@@ -106,6 +107,19 @@ class AudioRecordingService {
     _status = newStatus;
     _statusController.add(newStatus);
     _log('Status transitioned to: $newStatus');
+
+    final isTest =
+        WidgetsBinding.instance.runtimeType.toString().contains('Test');
+    if (!kIsWeb && !isTest) {
+      if (newStatus == RecordingStatus.recording) {
+        WakelockPlus.enable().catchError((_) {});
+      } else if (newStatus == RecordingStatus.paused ||
+          newStatus == RecordingStatus.completed ||
+          newStatus == RecordingStatus.idle ||
+          newStatus == RecordingStatus.error) {
+        WakelockPlus.disable().catchError((_) {});
+      }
+    }
   }
 
   Future<bool> checkPermission() async {
@@ -203,6 +217,17 @@ class AudioRecordingService {
           bitRate: 128000,
           sampleRate: 44100,
           numChannels: 1,
+          androidConfig: AndroidRecordConfig(
+            audioSource: AndroidAudioSource.mic,
+          ),
+          iosConfig: IosRecordConfig(
+            allowHapticsAndSystemSoundsDuringRecording: true,
+            categoryOptions: [
+              IosAudioCategoryOption.defaultToSpeaker,
+              IosAudioCategoryOption.allowBluetooth,
+              IosAudioCategoryOption.allowBluetoothA2DP,
+            ],
+          ),
         ),
         path: savePath,
       );
@@ -320,6 +345,17 @@ class AudioRecordingService {
           encoder: AudioEncoder.pcm16bits,
           sampleRate: 16000,
           numChannels: 1,
+          androidConfig: AndroidRecordConfig(
+            audioSource: AndroidAudioSource.mic,
+          ),
+          iosConfig: IosRecordConfig(
+            allowHapticsAndSystemSoundsDuringRecording: true,
+            categoryOptions: [
+              IosAudioCategoryOption.defaultToSpeaker,
+              IosAudioCategoryOption.allowBluetooth,
+              IosAudioCategoryOption.allowBluetoothA2DP,
+            ],
+          ),
         ),
       );
 

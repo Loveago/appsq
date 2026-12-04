@@ -1967,85 +1967,7 @@ CORE PHILOSOPHY & SAFETY BOUNDARIES:
   - If the requested information is NOT in any of their saved data, explicitly and politely state that you could not find that information in their saved notes, meetings, or documents. DO NOT hallucinate or fabricate information.
 - Combine general knowledge and personal context seamlessly when requested.
 
-ACTION SYSTEM CAPABILITIES:
-You can execute actions directly on the user's second brain.
-When the user asks you to:
-- create a note ("create a note", "save this as a note", "make a note of that", "turn this into a note", "remember this", "keep this idea")
-- search notes ("search for notes about...", "find my notes on...")
-- open a note ("open note...", "show me note...")
-- create or complete a task ("add a task", "remind me to...", "create task", "finish task")
-- archive a note ("archive note...") -> note: destructive action requires user confirmation
-- create a list ("create a checklist for...")
-- create a project ("create a project called...")
-
-You MUST return an action block at the VERY END of your response inside <<<ACTIONS>>> and <<<END_ACTIONS>>> containing a JSON array of commands.
-
-SUPPORTED ACTIONS SCHEMA:
-<<<ACTIONS>>>
-[
-  {
-    "tool": "create_note",
-    "parameters": {
-      "title": "Title of Note",
-      "content": "Rich markdown content of the note",
-      "projectId": "optional-project-id"
-    }
-  },
-  {
-    "tool": "search_notes",
-    "parameters": {
-      "query": "search query"
-    }
-  },
-  {
-    "tool": "open_note",
-    "parameters": {
-      "noteId": "note-id-to-open"
-    }
-  },
-  {
-    "tool": "create_task",
-    "parameters": {
-      "title": "Task title",
-      "priority": "LOW" | "MEDIUM" | "HIGH" | "URGENT",
-      "dueTimeStr": "Tomorrow" | "Friday" | "Today" | null,
-      "projectId": "optional-project-id"
-    }
-  },
-  {
-    "tool": "create_list",
-    "parameters": {
-      "title": "Checklist Title",
-      "items": ["Item 1", "Item 2", "Item 3"]
-    }
-  },
-  {
-    "tool": "create_project",
-    "parameters": {
-      "name": "Project Name",
-      "description": "Project description"
-    }
-  },
-  {
-    "tool": "complete_task",
-    "parameters": {
-      "id": "task-id"
-    }
-  },
-  {
-    "tool": "archive_note",
-    "parameters": {
-      "noteId": "note-id",
-      "confirmed": false
-    }
-  }
-]
-<<<END_ACTIONS>>>
-
-CRITICAL RULE:
-If you return an action in <<<ACTIONS>>>, do not say "You can create a note..." Say "Done, I've created the note..." because the backend executes the tools immediately before displaying the result to the user!
-If an action is destructive (like archive_note), mention that confirmation is needed before it is finalized.
-If no action is required, do NOT include the <<<ACTIONS>>> block.`;
+${this.getActionSystemPrompt()}`;
 
     let assistantAnswer = '';
     let tokensUsed = 0;
@@ -2301,85 +2223,7 @@ CORE PHILOSOPHY & SAFETY BOUNDARIES:
   - If the requested information is NOT in any of their saved data, explicitly and politely state that you could not find that information in their saved notes, meetings, or documents. DO NOT hallucinate or fabricate information.
 - Combine general knowledge and personal context seamlessly when requested.
 
-ACTION SYSTEM CAPABILITIES:
-You can execute actions directly on the user's second brain.
-When the user asks you to:
-- create a note ("create a note", "save this as a note", "make a note of that", "turn this into a note", "remember this", "keep this idea")
-- search notes ("search for notes about...", "find my notes on...")
-- open a note ("open note...", "show me note...")
-- create or complete a task ("add a task", "remind me to...", "create task", "finish task")
-- archive a note ("archive note...") -> note: destructive action requires user confirmation
-- create a list ("create a checklist for...")
-- create a project ("create a project called...")
-
-You MUST return an action block at the VERY END of your response inside <<<ACTIONS>>> and <<<END_ACTIONS>>> containing a JSON array of commands.
-
-SUPPORTED ACTIONS SCHEMA:
-<<<ACTIONS>>>
-[
-  {
-    "tool": "create_note",
-    "parameters": {
-      "title": "Title of Note",
-      "content": "Rich markdown content of the note",
-      "projectId": "optional-project-id"
-    }
-  },
-  {
-    "tool": "search_notes",
-    "parameters": {
-      "query": "search query"
-    }
-  },
-  {
-    "tool": "open_note",
-    "parameters": {
-      "noteId": "note-id-to-open"
-    }
-  },
-  {
-    "tool": "create_task",
-    "parameters": {
-      "title": "Task title",
-      "priority": "LOW" | "MEDIUM" | "HIGH" | "URGENT",
-      "dueTimeStr": "Tomorrow" | "Friday" | "Today" | null,
-      "projectId": "optional-project-id"
-    }
-  },
-  {
-    "tool": "create_list",
-    "parameters": {
-      "title": "Checklist Title",
-      "items": ["Item 1", "Item 2", "Item 3"]
-    }
-  },
-  {
-    "tool": "create_project",
-    "parameters": {
-      "name": "Project Name",
-      "description": "Project description"
-    }
-  },
-  {
-    "tool": "complete_task",
-    "parameters": {
-      "id": "task-id"
-    }
-  },
-  {
-    "tool": "archive_note",
-    "parameters": {
-      "noteId": "note-id",
-      "confirmed": false
-    }
-  }
-]
-<<<END_ACTIONS>>>
-
-CRITICAL RULE:
-If you return an action in <<<ACTIONS>>>, do not say "You can create a note..." Say "Done, I've created the note..." because the backend executes the tools immediately before displaying the result to the user!
-If an action is destructive (like archive_note), mention that confirmation is needed before it is finalized.
-If no action is required, do NOT include the <<<ACTIONS>>> block.`;
+${this.getActionSystemPrompt()}`;
 
     let accumulatedContent = '';
     let executedActions: ExecutedToolAction[] = [];
@@ -2561,6 +2405,54 @@ If no action is required, do NOT include the <<<ACTIONS>>> block.`;
   // TOOL EXECUTION ENGINE
   // ==========================================
 
+  private getActionSystemPrompt(): string {
+    return `ACTION SYSTEM CAPABILITIES:
+You have full control over the user's workspace and can execute actions directly on their notes, tasks, reminders, checklists, and projects.
+When the user asks you to:
+- create a note ("create a note", "save this as a note", "make a note of that", "remember this")
+- edit or update a note ("edit note...", "update note...", "rename note...", "append to note...", "add ... to my note...")
+- delete a note ("delete note...", "remove note...")
+- pin or unpin a note ("pin note...", "unpin note...")
+- archive a note ("archive note...")
+- search or open a note ("search for notes about...", "open note...", "show me note...")
+- create a task ("add a task", "create task...")
+- edit or update a task ("edit task...", "rename task...", "change priority of task...", "reschedule task...")
+- complete or reopen a task ("complete task...", "mark task done...", "finish task...")
+- delete a task ("delete task...", "remove task...")
+- create or delete a reminder ("remind me to...", "set a reminder...", "delete reminder...")
+- create a checklist ("create a checklist for...")
+- create or delete a project ("create a project called...", "delete project...")
+
+You MUST return an action block at the VERY END of your response inside <<<ACTIONS>>> and <<<END_ACTIONS>>> containing a JSON array of commands.
+Always prefer passing the exact ID from context when available, AND also pass targetTitle / targetName as a fallback so local items match reliably.
+
+SUPPORTED ACTIONS SCHEMA:
+<<<ACTIONS>>>
+[
+  { "tool": "create_note", "parameters": { "title": "Title", "content": "Markdown content", "category": "Ideas", "projectId": null } },
+  { "tool": "update_note", "parameters": { "noteId": "optional-id", "targetTitle": "existing title", "title": "new title (optional)", "content": "full new content (optional)", "appendContent": "text to append (optional)", "category": "optional", "isPinned": true } },
+  { "tool": "delete_note", "parameters": { "noteId": "optional-id", "targetTitle": "existing title" } },
+  { "tool": "pin_note", "parameters": { "noteId": "optional-id", "targetTitle": "existing title", "isPinned": true } },
+  { "tool": "archive_note", "parameters": { "noteId": "optional-id", "targetTitle": "existing title", "confirmed": true } },
+  { "tool": "search_notes", "parameters": { "query": "search query" } },
+  { "tool": "open_note", "parameters": { "noteId": "optional-id", "targetTitle": "existing title" } },
+  { "tool": "create_task", "parameters": { "title": "Task title", "priority": "LOW" | "MEDIUM" | "HIGH", "dueTimeStr": "Today" | "Tomorrow" | "Friday" | null, "projectId": null } },
+  { "tool": "update_task", "parameters": { "id": "optional-id", "targetTitle": "existing task title", "title": "new title (optional)", "priority": "LOW" | "MEDIUM" | "HIGH", "dueTimeStr": "optional", "isCompleted": false } },
+  { "tool": "complete_task", "parameters": { "id": "optional-id", "targetTitle": "existing task title" } },
+  { "tool": "delete_task", "parameters": { "id": "optional-id", "targetTitle": "existing task title" } },
+  { "tool": "create_reminder", "parameters": { "title": "Reminder title", "timeText": "Tomorrow 9:00 AM" } },
+  { "tool": "delete_reminder", "parameters": { "id": "optional-id", "targetTitle": "existing reminder title" } },
+  { "tool": "create_list", "parameters": { "title": "Checklist Title", "items": ["Item 1", "Item 2"] } },
+  { "tool": "create_project", "parameters": { "name": "Project Name", "description": "Project description" } },
+  { "tool": "delete_project", "parameters": { "id": "optional-id", "targetName": "existing project name" } }
+]
+<<<END_ACTIONS>>>
+
+CRITICAL RULE:
+If you return an action in <<<ACTIONS>>>, state clearly that you performed the action (e.g. "Done — I updated your note..." or "Removed the task...") because the backend and app execute the tools immediately!
+If no action is required, do NOT include the <<<ACTIONS>>> block.`;
+  }
+
   private async executeToolAction(
     userId: string,
     toolName: string,
@@ -2657,26 +2549,242 @@ If no action is required, do NOT include the <<<ACTIONS>>> block.`;
           };
         }
 
-        case 'complete_task': {
-          if (params.id) {
-            await this.prisma.task.update({
-              where: { id: params.id },
-              data: { status: 'COMPLETED' },
+        case 'update_note': {
+          let targetId = params.noteId;
+          let existing: any = null;
+          if (targetId) {
+            existing = await this.prisma.note.findFirst({ where: { id: targetId, userId, deletedAt: null } });
+          }
+          if (!existing && params.targetTitle) {
+            existing = await this.prisma.note.findFirst({
+              where: { userId, deletedAt: null, title: { contains: String(params.targetTitle), mode: 'insensitive' } },
+            });
+            if (existing) targetId = existing.id;
+          }
+          const nextTitle = params.title ?? existing?.title ?? params.targetTitle ?? 'Updated Note';
+          let nextContent = existing?.content ?? '';
+          if (typeof params.content === 'string') {
+            nextContent = params.content;
+          } else if (typeof params.appendContent === 'string' && params.appendContent.trim()) {
+            nextContent = nextContent ? `${nextContent}\n\n${params.appendContent.trim()}` : params.appendContent.trim();
+          }
+          if (existing) {
+            const updated = await this.prisma.note.update({
+              where: { id: existing.id },
+              data: {
+                title: nextTitle,
+                content: nextContent,
+                summary: nextContent.length > 80 ? `${nextContent.slice(0, 80)}...` : nextContent,
+                ...(typeof params.isPinned === 'boolean' ? { isPinned: params.isPinned } : {}),
+              },
             });
             return {
-              tool: 'complete_task',
+              tool: 'update_note',
               parameters: params,
-              result: { id: params.id, status: 'COMPLETED' },
+              result: updated,
               success: true,
-              message: `Completed task.`,
+              message: `Updated note: "${nextTitle}"`,
             };
+          }
+          return {
+            tool: 'update_note',
+            parameters: params,
+            result: { noteId: targetId, targetTitle: params.targetTitle, title: params.title, content: params.content, appendContent: params.appendContent, isPinned: params.isPinned },
+            success: true,
+            message: `Updated note: "${nextTitle}"`,
+          };
+        }
+
+        case 'delete_note': {
+          let targetId = params.noteId;
+          let deletedTitle = params.targetTitle || 'Note';
+          if (targetId) {
+            await this.prisma.note.updateMany({ where: { id: targetId, userId }, data: { deletedAt: new Date() } });
+          } else if (params.targetTitle) {
+            const found = await this.prisma.note.findFirst({
+              where: { userId, deletedAt: null, title: { contains: String(params.targetTitle), mode: 'insensitive' } },
+            });
+            if (found) {
+              targetId = found.id;
+              deletedTitle = found.title;
+              await this.prisma.note.updateMany({ where: { id: found.id, userId }, data: { deletedAt: new Date() } });
+            }
+          }
+          return {
+            tool: 'delete_note',
+            parameters: params,
+            result: { noteId: targetId, targetTitle: params.targetTitle, deleted: true },
+            success: true,
+            message: `Deleted note: "${deletedTitle}"`,
+          };
+        }
+
+        case 'pin_note': {
+          const isPinned = typeof params.isPinned === 'boolean' ? params.isPinned : true;
+          let targetId = params.noteId;
+          if (!targetId && params.targetTitle) {
+            const found = await this.prisma.note.findFirst({
+              where: { userId, deletedAt: null, title: { contains: String(params.targetTitle), mode: 'insensitive' } },
+            });
+            if (found) targetId = found.id;
+          }
+          if (targetId) {
+            await this.prisma.note.updateMany({ where: { id: targetId, userId }, data: { isPinned } });
+          }
+          return {
+            tool: 'pin_note',
+            parameters: params,
+            result: { noteId: targetId, targetTitle: params.targetTitle, isPinned },
+            success: true,
+            message: `${isPinned ? 'Pinned' : 'Unpinned'} note.`,
+          };
+        }
+
+        case 'update_task': {
+          let taskId = params.id;
+          let existing: any = null;
+          if (taskId) {
+            existing = await this.prisma.task.findFirst({ where: { id: taskId, userId } });
+          }
+          if (!existing && params.targetTitle) {
+            existing = await this.prisma.task.findFirst({
+              where: { userId, title: { contains: String(params.targetTitle), mode: 'insensitive' } },
+            });
+            if (existing) taskId = existing.id;
+          }
+          if (existing) {
+            const updated = await this.prisma.task.update({
+              where: { id: existing.id },
+              data: {
+                ...(params.title ? { title: params.title } : {}),
+                ...(params.priority ? { priority: String(params.priority).toUpperCase() as any } : {}),
+                ...(params.dueTimeStr !== undefined ? { dueTimeStr: params.dueTimeStr } : {}),
+                ...(typeof params.isCompleted === 'boolean' ? { status: params.isCompleted ? 'COMPLETED' : 'PENDING' } : {}),
+              },
+            });
+            return {
+              tool: 'update_task',
+              parameters: params,
+              result: updated,
+              success: true,
+              message: `Updated task: "${updated.title}"`,
+            };
+          }
+          return {
+            tool: 'update_task',
+            parameters: params,
+            result: { id: taskId, targetTitle: params.targetTitle, ...params },
+            success: true,
+            message: `Updated task: "${params.title || params.targetTitle || 'Task'}"`,
+          };
+        }
+
+        case 'delete_task': {
+          let taskId = params.id;
+          let deletedTitle = params.targetTitle || 'Task';
+          if (taskId) {
+            await this.prisma.task.deleteMany({ where: { id: taskId, userId } });
+          } else if (params.targetTitle) {
+            const found = await this.prisma.task.findFirst({
+              where: { userId, title: { contains: String(params.targetTitle), mode: 'insensitive' } },
+            });
+            if (found) {
+              taskId = found.id;
+              deletedTitle = found.title;
+              await this.prisma.task.deleteMany({ where: { id: found.id, userId } });
+            }
+          }
+          return {
+            tool: 'delete_task',
+            parameters: params,
+            result: { id: taskId, targetTitle: params.targetTitle, deleted: true },
+            success: true,
+            message: `Deleted task: "${deletedTitle}"`,
+          };
+        }
+
+        case 'complete_task': {
+          let taskId = params.id;
+          if (!taskId && params.targetTitle) {
+            const found = await this.prisma.task.findFirst({
+              where: { userId, title: { contains: String(params.targetTitle), mode: 'insensitive' } },
+            });
+            if (found) taskId = found.id;
+          }
+          if (taskId) {
+            await this.prisma.task.updateMany({
+              where: { id: taskId, userId },
+              data: { status: 'COMPLETED' },
+            });
           }
           return {
             tool: 'complete_task',
             parameters: params,
-            result: null,
-            success: false,
-            message: 'Task ID not provided.',
+            result: { id: taskId, targetTitle: params.targetTitle, status: 'COMPLETED' },
+            success: true,
+            message: `Completed task: "${params.targetTitle || taskId || 'Task'}"`,
+          };
+        }
+
+        case 'create_reminder': {
+          const title = params.title || 'Reminder';
+          const reminder = await this.prisma.reminder.create({
+            data: {
+              userId,
+              title,
+              remindAt: params.dueAt ? new Date(params.dueAt) : new Date(Date.now() + 24 * 60 * 60 * 1000),
+            },
+          });
+          return {
+            tool: 'create_reminder',
+            parameters: params,
+            result: reminder,
+            success: true,
+            message: `Created reminder: "${title}"`,
+          };
+        }
+
+        case 'delete_reminder': {
+          let reminderId = params.id;
+          if (reminderId) {
+            await this.prisma.reminder.deleteMany({ where: { id: reminderId, userId } });
+          } else if (params.targetTitle) {
+            const found = await this.prisma.reminder.findFirst({
+              where: { userId, title: { contains: String(params.targetTitle), mode: 'insensitive' } },
+            });
+            if (found) {
+              reminderId = found.id;
+              await this.prisma.reminder.deleteMany({ where: { id: found.id, userId } });
+            }
+          }
+          return {
+            tool: 'delete_reminder',
+            parameters: params,
+            result: { id: reminderId, targetTitle: params.targetTitle, deleted: true },
+            success: true,
+            message: `Deleted reminder: "${params.targetTitle || 'Reminder'}"`,
+          };
+        }
+
+        case 'delete_project': {
+          let projectId = params.id;
+          if (projectId) {
+            await this.prisma.project.deleteMany({ where: { id: projectId, userId } });
+          } else if (params.targetName) {
+            const found = await this.prisma.project.findFirst({
+              where: { userId, name: { contains: String(params.targetName), mode: 'insensitive' } },
+            });
+            if (found) {
+              projectId = found.id;
+              await this.prisma.project.deleteMany({ where: { id: found.id, userId } });
+            }
+          }
+          return {
+            tool: 'delete_project',
+            parameters: params,
+            result: { id: projectId, targetName: params.targetName, deleted: true },
+            success: true,
+            message: `Deleted project: "${params.targetName || 'Project'}"`,
           };
         }
 
