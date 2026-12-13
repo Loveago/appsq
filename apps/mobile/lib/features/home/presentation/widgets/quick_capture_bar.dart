@@ -20,6 +20,18 @@ class QuickCaptureBar extends StatelessWidget {
         accent: isDark ? AppColors.pillWriteTextDark : AppColors.pillWriteTextLight,
       ),
       (
+        id: 'today',
+        icon: Icons.today_rounded,
+        label: "Today's Note",
+        accent: isDark ? AppColors.pillWriteTextDark : AppColors.pillWriteTextLight,
+      ),
+      (
+        id: 'templates',
+        icon: Icons.dashboard_customize_outlined,
+        label: 'Templates',
+        accent: isDark ? AppColors.pillVoiceTextDark : AppColors.pillVoiceTextLight,
+      ),
+      (
         id: 'voice',
         icon: Icons.mic_rounded,
         label: 'Voice',

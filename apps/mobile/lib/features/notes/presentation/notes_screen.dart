@@ -35,7 +35,8 @@ class _NotesScreenView extends ConsumerStatefulWidget {
 }
 
 class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
-  int _selectedCategoryIndex = 0; // 0: All, 1: Meetings, 2: Ideas, 3: Architecture
+  int _selectedCategoryIndex = 0; // 0: All, 1: Meetings, 2: Ideas, 3: Architecture, 4: Pinned
+  String _sortMode = 'newest'; // 'newest', 'pinned', 'az'
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -46,7 +47,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
 
   List<NoteModel> _filterNotes(List<NoteModel> notes) {
     final query = _searchController.text.toLowerCase();
-    return notes.where((note) {
+    final filtered = notes.where((note) {
       final matchesSearch = note.title.toLowerCase().contains(query) ||
           note.snippet.toLowerCase().contains(query) ||
           note.content.toLowerCase().contains(query);
@@ -61,8 +62,44 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
       if (_selectedCategoryIndex == 3) {
         return note.category.toLowerCase() == 'architecture';
       }
+      if (_selectedCategoryIndex == 4) {
+        return note.isPinned;
+      }
       return true;
     }).toList();
+
+    if (_sortMode == 'pinned') {
+      filtered.sort((a, b) {
+        if (a.isPinned == b.isPinned) return 0;
+        return a.isPinned ? -1 : 1;
+      });
+    } else if (_sortMode == 'az') {
+      filtered.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    }
+    return filtered;
+  }
+
+  void _deleteWithUndo(NoteModel note) {
+    try {
+      ref.read(notesProvider.notifier).deleteNote(note.id);
+    } catch (_) {}
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 5),
+          content: Text('Deleted "${note.title}"'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              try {
+                ref.read(notesProvider.notifier).addNote(note);
+              } catch (_) {}
+            },
+          ),
+        ),
+      );
   }
 
   void _confirmDeleteNote(NoteModel note) {
@@ -76,7 +113,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'Are you sure you want to delete "${note.title}"? This cannot be undone.',
+          'Are you sure you want to delete "${note.title}"?',
         ),
         actions: [
           TextButton(
@@ -93,9 +130,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
             ),
             onPressed: () {
               Navigator.of(ctx).pop();
-              try {
-                ref.read(notesProvider.notifier).deleteNote(note.id);
-              } catch (_) {}
+              _deleteWithUndo(note);
             },
             child: const Text('Delete'),
           ),
@@ -180,6 +215,47 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
           ],
         ),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Sort Notes',
+            icon: Icon(Icons.sort_rounded, size: 20, color: colors.textSecondary),
+            color: colors.surface,
+            onSelected: (val) {
+              HapticFeedback.selectionClick();
+              setState(() => _sortMode = val);
+            },
+            itemBuilder: (ctx) => [
+              PopupMenuItem(
+                value: 'newest',
+                child: Text(
+                  'Newest',
+                  style: TextStyle(
+                    fontWeight: _sortMode == 'newest' ? FontWeight.w700 : FontWeight.w400,
+                    color: _sortMode == 'newest' ? colors.accent : colors.textPrimary,
+                  ),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'pinned',
+                child: Text(
+                  'Pinned First',
+                  style: TextStyle(
+                    fontWeight: _sortMode == 'pinned' ? FontWeight.w700 : FontWeight.w400,
+                    color: _sortMode == 'pinned' ? colors.accent : colors.textPrimary,
+                  ),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'az',
+                child: Text(
+                  'A–Z',
+                  style: TextStyle(
+                    fontWeight: _sortMode == 'az' ? FontWeight.w700 : FontWeight.w400,
+                    color: _sortMode == 'az' ? colors.accent : colors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
           IconButton(
             onPressed: () {
               Navigator.push(
@@ -275,6 +351,7 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
               physics: const BouncingScrollPhysics(),
               children: [
                 _buildCategoryPill(0, 'All Notes', colors),
+                _buildCategoryPill(4, 'Pinned', colors),
                 _buildCategoryPill(1, '🎙️ Meetings', colors),
                 _buildCategoryPill(2, '💡 Ideas', colors),
                 _buildCategoryPill(3, '⚙️ Architecture', colors),
@@ -488,6 +565,14 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                             ),
                           ],
                           const Spacer(),
+                          if (note.isPinned) ...[
+                            Icon(
+                              Icons.push_pin_rounded,
+                              size: 12,
+                              color: colors.accent,
+                            ),
+                            const SizedBox(width: 5),
+                          ],
                           Text(
                             note.date,
                             style: TextStyle(
@@ -552,11 +637,37 @@ class _NotesScreenViewState extends ConsumerState<_NotesScreenView> {
                     color: colors.textMuted,
                   ),
                   onSelected: (val) {
-                    if (val == 'delete') {
-                      _confirmDeleteNote(note);
+                    if (val == 'pin') {
+                      HapticFeedback.lightImpact();
+                      try {
+                        ref.read(notesProvider.notifier).togglePin(note.id);
+                      } catch (_) {}
+                    } else if (val == 'delete') {
+                      _deleteWithUndo(note);
                     }
                   },
                   itemBuilder: (ctx) => [
+                    PopupMenuItem(
+                      value: 'pin',
+                      child: Row(
+                        children: [
+                          Icon(
+                            note.isPinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
+                            color: colors.textPrimary,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            note.isPinned ? 'Unpin Note' : 'Pin Note',
+                            style: TextStyle(
+                              color: colors.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     PopupMenuItem(
                       value: 'delete',
                       child: Row(

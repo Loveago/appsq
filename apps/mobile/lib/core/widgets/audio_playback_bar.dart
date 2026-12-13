@@ -45,6 +45,8 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
   PlayerState _playerState = PlayerState.stopped;
   Duration _duration = Duration.zero;
   Duration _position = Duration.zero;
+  double _playbackSpeed = 1.0;
+  static const List<double> _speeds = [1.0, 1.25, 1.5, 2.0];
   String _effectivePath = '';
 
   Duration get currentPosition => _position;
@@ -99,6 +101,28 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
     if (_playerState == PlayerState.playing) {
       await _player.pause();
     }
+  }
+
+  Future<void> _cyclePlaybackSpeed() async {
+    HapticFeedback.selectionClick();
+    final idx = _speeds.indexOf(_playbackSpeed);
+    final nextSpeed = _speeds[(idx + 1) % _speeds.length];
+    setState(() => _playbackSpeed = nextSpeed);
+    try {
+      await _player.setPlaybackRate(nextSpeed);
+    } catch (_) {}
+  }
+
+  Future<void> _seekRelative(Duration delta) async {
+    HapticFeedback.selectionClick();
+    final targetMs = _position.inMilliseconds + delta.inMilliseconds;
+    final maxMs = _duration.inMilliseconds > 0 ? _duration.inMilliseconds : targetMs;
+    final clampedMs = targetMs.clamp(0, maxMs);
+    final target = Duration(milliseconds: clampedMs);
+    setState(() => _position = target);
+    try {
+      await _player.seek(target);
+    } catch (_) {}
   }
 
   void _loadInitialDuration(String path) {
@@ -322,6 +346,44 @@ class _AudioPlaybackBarState extends State<AudioPlaybackBar> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              // -15s / +15s Skip & Speed Pill
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                tooltip: 'Back 15s',
+                onPressed: () => _seekRelative(const Duration(seconds: -15)),
+                icon: Icon(Icons.replay_10_rounded, size: 17, color: colors.textSecondary),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                tooltip: 'Forward 15s',
+                onPressed: () => _seekRelative(const Duration(seconds: 15)),
+                icon: Icon(Icons.forward_10_rounded, size: 17, color: colors.textSecondary),
+              ),
+              const SizedBox(width: 4),
+              GestureDetector(
+                onTap: _cyclePlaybackSpeed,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: colors.border, width: 0.8),
+                  ),
+                  child: Text(
+                    '$_playbackSpeed×',
+                    style: AppTheme.monoStyle(
+                      context,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: _playbackSpeed != 1.0 ? colors.accent : colors.textSecondary,
+                    ),
+                  ),
                 ),
               ),
               // Native Export Popover

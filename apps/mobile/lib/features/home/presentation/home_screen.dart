@@ -30,7 +30,9 @@ import '../../reminders/presentation/reminders_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../ads/presentation/ad_banner_widget.dart';
 import '../../../../core/services/ocr_service.dart';
+import '../../../../core/services/cloud_sync_service.dart';
 import '../../../../core/network/api_client.dart';
+import '../../notes/presentation/note_templates.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   final VoidCallback? onOpenSearch;
@@ -229,31 +231,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ),
                               const SizedBox(height: 1),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 5,
-                                    height: 5,
-                                    decoration: BoxDecoration(
-                                      color: colors.success,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Flexible(
-                                    child: Text(
-                                      'Workspace synchronized',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 10.5,
-                                        color: colors.textMuted,
-                                        fontWeight: FontWeight.w500,
+                              Consumer(
+                                builder: (context, ref, _) {
+                                  final sync = ref.watch(cloudSyncProvider);
+                                  final isOffline = sync.errorMessage != null;
+                                  final statusLabel = sync.isSyncing
+                                      ? 'Syncing...'
+                                      : isOffline
+                                          ? 'Offline mode'
+                                          : sync.cloudSyncEnabled
+                                              ? 'Local-first • Synced'
+                                              : 'Local-first • Saved';
+                                  final dotColor = sync.isSyncing
+                                      ? colors.accent
+                                      : isOffline
+                                          ? colors.warning
+                                          : colors.success;
+                                  return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          color: dotColor,
+                                          shape: BoxShape.circle,
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                ],
+                                      const SizedBox(width: 5),
+                                      Flexible(
+                                        child: Text(
+                                          statusLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            color: colors.textMuted,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
                             ],
                           ),
@@ -894,6 +914,77 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _showTemplatesSheet(BuildContext context) {
+    final colors = AppColors.of(context);
+    final templates = getBuiltInNoteTemplates();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border.all(color: colors.borderHighlight, width: 0.8),
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.borderHighlight,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'NOTE TEMPLATES',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  color: colors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final tpl in templates) ...[
+                _buildCaptureTile(
+                  icon: Icons.article_outlined,
+                  title: tpl.title,
+                  subtitle: tpl.subtitle,
+                  colors: colors,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      EditorialPageRoute(
+                        builder: (context) => NoteEditorScreen(
+                          noteId: 'new',
+                          initialTitle: tpl.defaultTitle,
+                          initialContent: tpl.body,
+                          tag: tpl.tag,
+                          tagColor: colors.accent,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _handleCaptureMode(BuildContext context, String mode) async {
     if (mode == 'write') {
       Navigator.push(
@@ -910,6 +1001,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       );
+    } else if (mode == 'today') {
+      final tpl = getBuiltInNoteTemplates().first;
+      Navigator.push(
+        context,
+        EditorialPageRoute(
+          builder: (context) => NoteEditorScreen(
+            noteId: 'new',
+            initialTitle: tpl.defaultTitle,
+            initialContent: tpl.body,
+            tag: tpl.tag,
+            tagColor: AppColors.of(context).accent,
+          ),
+        ),
+      );
+    } else if (mode == 'templates') {
+      _showTemplatesSheet(context);
     } else if (mode == 'voice') {
       showModalBottomSheet(
         context: context,

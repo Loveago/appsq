@@ -52,6 +52,16 @@ class KnowledgeGraphScreen extends ConsumerStatefulWidget {
 class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
   GraphNode? _selectedNode;
   String _selectedFilter = 'all'; // 'all', 'person', 'project', 'note', 'task'
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  final TransformationController _transformController = TransformationController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _transformController.dispose();
+    super.dispose();
+  }
 
   ({List<GraphNode> nodes, List<GraphEdge> edges}) _buildGraphData(
     List<NoteModel> notes,
@@ -208,6 +218,14 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
           IconButton(
             onPressed: () {
               HapticFeedback.selectionClick();
+              _transformController.value = Matrix4.identity();
+            },
+            icon: Icon(Icons.center_focus_strong_outlined, size: 18, color: colors.textSecondary),
+            tooltip: 'Reset View',
+          ),
+          IconButton(
+            onPressed: () {
+              HapticFeedback.selectionClick();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Updated note connections.')),
               );
@@ -220,57 +238,105 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
       ),
       body: Stack(
         children: [
-          // Filter Chips at Top
+          // Search Bar & Filter Chips at Top
           Positioned(
-            top: 10,
+            top: 8,
             left: 20,
             right: 20,
-            child: SizedBox(
-              height: 32,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                children: [
-                  _buildFilterPill('all', 'All Nodes', colors),
-                  _buildFilterPill('person', 'People', colors),
-                  _buildFilterPill('project', 'Projects', colors),
-                  _buildFilterPill('task', 'Tasks', colors),
-                  _buildFilterPill('note', 'Notes', colors),
-                ],
-              ),
+            child: Column(
+              children: [
+                Container(
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: colors.border, width: 0.8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.search_rounded, size: 15, color: colors.textMuted),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          style: TextStyle(fontSize: 12.5, color: colors.textPrimary),
+                          decoration: InputDecoration(
+                            hintText: 'Search nodes...',
+                            hintStyle: TextStyle(fontSize: 12, color: colors.textMuted),
+                            border: InputBorder.none,
+                            isDense: true,
+                          ),
+                          onChanged: (val) => setState(() => _searchQuery = val),
+                        ),
+                      ),
+                      if (_searchQuery.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                          child: Icon(Icons.close_rounded, size: 15, color: colors.textMuted),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 32,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    children: [
+                      _buildFilterPill('all', 'All Nodes', colors),
+                      _buildFilterPill('person', 'People', colors),
+                      _buildFilterPill('project', 'Projects', colors),
+                      _buildFilterPill('task', 'Tasks', colors),
+                      _buildFilterPill('note', 'Notes', colors),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
 
           // Interactive 2D Canvas Area
           Positioned.fill(
-            top: 50,
-            bottom: _selectedNode != null ? 140 : 20,
-            child: GestureDetector(
-              onTapUp: (details) {
-                final tapPos = details.localPosition;
-                GraphNode? tapped;
-                for (final node in currentNodes) {
-                  final dist = (node.position - tapPos).distance;
-                  if (dist < 40) {
-                    tapped = node;
-                    break;
+            top: 94,
+            bottom: _selectedNode != null ? 170 : 20,
+            child: InteractiveViewer(
+              transformationController: _transformController,
+              minScale: 0.6,
+              maxScale: 2.5,
+              boundaryMargin: const EdgeInsets.all(100),
+              child: GestureDetector(
+                onTapUp: (details) {
+                  final tapPos = details.localPosition;
+                  GraphNode? tapped;
+                  for (final node in currentNodes) {
+                    final dist = (node.position - tapPos).distance;
+                    if (dist < 40) {
+                      tapped = node;
+                      break;
+                    }
                   }
-                }
-                if (tapped != null) {
-                  HapticFeedback.selectionClick();
-                }
-                setState(() => _selectedNode = tapped);
-              },
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  painter: _GraphPainter(
-                    nodes: currentNodes,
-                    edges: currentEdges,
-                    selectedNode: _selectedNode,
-                    filter: _selectedFilter,
-                    colors: colors,
+                  if (tapped != null) {
+                    HapticFeedback.selectionClick();
+                  }
+                  setState(() => _selectedNode = tapped);
+                },
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _GraphPainter(
+                      nodes: currentNodes,
+                      edges: currentEdges,
+                      selectedNode: _selectedNode,
+                      filter: _selectedFilter,
+                      searchQuery: _searchQuery,
+                      colors: colors,
+                    ),
+                    child: Container(),
                   ),
-                  child: Container(),
                 ),
               ),
             ),
@@ -293,70 +359,113 @@ class _KnowledgeGraphScreenState extends ConsumerState<KnowledgeGraphScreen> {
                       width: 1.0,
                     ),
                   ),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: _selectedNode!.color.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(Icons.hub_outlined, color: _selectedNode!.color, size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              _selectedNode!.label,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: colors.textPrimary,
-                              ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: _selectedNode!.color.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Type: ${_selectedNode!.type.toUpperCase()} • Connected notes',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: colors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (_selectedNode!.noteId != null)
-                        ElevatedButton(
-                          onPressed: () {
-                            final notes = ref.read(notesProvider);
-                            final matchedNote = notes.where((n) => n.id == _selectedNode!.noteId).firstOrNull;
-                            Navigator.push(
-                              context,
-                              EditorialPageRoute(
-                                builder: (context) => NoteEditorScreen(
-                                  noteId: _selectedNode!.noteId!,
-                                  initialTitle: matchedNote?.title ?? _selectedNode!.label,
-                                  initialContent: matchedNote?.content ?? 'Connected note in your workspace.',
-                                  tag: matchedNote?.tag ?? 'NOTE',
-                                  tagColor: matchedNote?.tagColor ?? colors.accent,
-                                  initialImagePaths: matchedNote?.imagePaths ?? const [],
-                                  initialAudioPath: matchedNote?.audioPath,
-                                ),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: colors.accent,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            minimumSize: Size.zero,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            child: Icon(Icons.hub_outlined, color: _selectedNode!.color, size: 20),
                           ),
-                          child: const Text('Open Note', style: TextStyle(fontSize: 11, color: Colors.white)),
-                        ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _selectedNode!.label,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Type: ${_selectedNode!.type.toUpperCase()} • Connected notes',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (_selectedNode!.noteId != null)
+                            ElevatedButton(
+                              onPressed: () {
+                                final notes = ref.read(notesProvider);
+                                final matchedNote = notes.where((n) => n.id == _selectedNode!.noteId).firstOrNull;
+                                Navigator.push(
+                                  context,
+                                  EditorialPageRoute(
+                                    builder: (context) => NoteEditorScreen(
+                                      noteId: _selectedNode!.noteId!,
+                                      initialTitle: matchedNote?.title ?? _selectedNode!.label,
+                                      initialContent: matchedNote?.content ?? 'Connected note in your workspace.',
+                                      tag: matchedNote?.tag ?? 'NOTE',
+                                      tagColor: matchedNote?.tagColor ?? colors.accent,
+                                      initialImagePaths: matchedNote?.imagePaths ?? const [],
+                                      initialAudioPath: matchedNote?.audioPath,
+                                    ),
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: colors.accent,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                minimumSize: Size.zero,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              ),
+                              child: const Text('Open Note', style: TextStyle(fontSize: 11, color: Colors.white)),
+                            ),
+                        ],
+                      ),
+                      Builder(
+                        builder: (context) {
+                          final neighborIds = <String>{
+                            for (final e in currentEdges)
+                              if (e.fromId == _selectedNode!.id)
+                                e.toId
+                              else if (e.toId == _selectedNode!.id)
+                                e.fromId,
+                          };
+                          final neighbors = currentNodes.where((n) => neighborIds.contains(n.id)).toList();
+                          if (neighbors.isEmpty) return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: neighbors
+                                  .map(
+                                    (neighbor) => ActionChip(
+                                      label: Text(
+                                        neighbor.label,
+                                        style: TextStyle(fontSize: 10.5, color: colors.textPrimary),
+                                      ),
+                                      backgroundColor: colors.surfaceElevated,
+                                      side: BorderSide(color: colors.border),
+                                      visualDensity: VisualDensity.compact,
+                                      onPressed: () {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => _selectedNode = neighbor);
+                                      },
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -403,6 +512,7 @@ class _GraphPainter extends CustomPainter {
   final List<GraphEdge> edges;
   final GraphNode? selectedNode;
   final String filter;
+  final String searchQuery;
   final AppColorPalette colors;
 
   _GraphPainter({
@@ -410,6 +520,7 @@ class _GraphPainter extends CustomPainter {
     required this.edges,
     required this.selectedNode,
     required this.filter,
+    required this.searchQuery,
     required this.colors,
   });
 
@@ -438,8 +549,11 @@ class _GraphPainter extends CustomPainter {
     }
 
     // Draw Nodes
+    final q = searchQuery.trim().toLowerCase();
     for (final node in nodes) {
-      final isFilteredOut = filter != 'all' && node.type != filter;
+      final matchesFilter = filter == 'all' || node.type == filter;
+      final matchesSearch = q.isEmpty || node.label.toLowerCase().contains(q);
+      final isFilteredOut = !matchesFilter || !matchesSearch;
       final isSelected = selectedNode?.id == node.id;
 
       final nodePaint = Paint()
@@ -483,6 +597,7 @@ class _GraphPainter extends CustomPainter {
   bool shouldRepaint(covariant _GraphPainter oldDelegate) {
     return oldDelegate.selectedNode != selectedNode ||
         oldDelegate.filter != filter ||
+        oldDelegate.searchQuery != searchQuery ||
         oldDelegate.colors != colors;
   }
 }

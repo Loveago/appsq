@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
 import '../../../../core/models/note_model.dart';
@@ -33,6 +35,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
   int _secondsElapsed = 0;
   bool _isPaused = false;
   int _bookmarkCount = 0;
+  final List<Duration> _bookmarkOffsets = [];
   bool _isSynthesizing = false;
   String _liveTranscript = '';
   String? _recordedAudioPath;
@@ -51,6 +54,11 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
   // Multi-speaker diarization state
   List<MeetingSpeakerSegment> _liveSegments = [];
   Map<String, String>? _pendingIntroSuggestion;
+
+  // Rolling synthesis state for multi-hour meetings
+  final List<String> _rollingSummaries = [];
+  int _lastRollingCharIndex = 0;
+  bool _isRollingDistilling = false;
 
   // Speaker Palette
   final List<Color> _speakerColors = [
@@ -86,6 +94,13 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
           setState(() {
             _secondsElapsed++;
           });
+          // Every 3 minutes, pre-distill new transcript delta in the background
+          if (_secondsElapsed > 0 &&
+              _secondsElapsed % 180 == 0 &&
+              !_isRollingDistilling &&
+              _liveTranscript.length - _lastRollingCharIndex >= 600) {
+            _distillRollingChunk();
+          }
         }
       });
     } else {
@@ -205,6 +220,28 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     super.dispose();
   }
 
+  Future<void> _distillRollingChunk() async {
+    final full = _liveTranscript.trim();
+    if (full.length <= _lastRollingCharIndex) return;
+    final delta = full.substring(_lastRollingCharIndex).trim();
+    if (delta.length < 300) return;
+
+    _isRollingDistilling = true;
+    final checkpointIndex = full.length;
+    try {
+      final res = await ApiClient.instance.distillMeeting(delta);
+      final chunkSummary = res['summary']?.toString().trim() ?? '';
+      if (chunkSummary.isNotEmpty) {
+        _rollingSummaries.add(chunkSummary);
+        _lastRollingCharIndex = checkpointIndex;
+      }
+    } catch (_) {
+      // Non-fatal: full transcript remains intact for final pass
+    } finally {
+      _isRollingDistilling = false;
+    }
+  }
+
   String _formatTimer() {
     final mins = (_secondsElapsed ~/ 60).toString().padLeft(2, '0');
     final secs = (_secondsElapsed % 60).toString().padLeft(2, '0');
@@ -261,29 +298,34 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     });
 
     try {
-      final RecordingResult? result = await AudioRecordingService.instance.stopRecording();
+      // Stop hardware recording and live WebSocket stream in parallel
+      RecordingResult? result;
+      Map<String, dynamic>? streamRes;
+
+      await Future.wait([
+        AudioRecordingService.instance.stopRecording().then((r) => result = r),
+        if (_streamClient != null)
+          _streamClient!.stop().then((s) => streamRes = s).catchError((_) => <String, dynamic>{}),
+      ]);
+
       _recordedAudioPath = result?.filePath;
 
-      // Check streaming transcription result first (instant!)
       String meetingTranscript = '';
       List<MeetingSpeaker> meetingSpeakers = _streamClient?.speakers ?? [];
       List<MeetingSpeakerSegment> meetingSegments = _liveSegments;
 
-      if (_streamClient != null) {
-        try {
-          final streamRes = await _streamClient!.stop();
-          meetingTranscript = (streamRes['transcript'] as String?)?.trim() ?? '';
-          if (streamRes['speakers'] is List) {
-            meetingSpeakers = (streamRes['speakers'] as List)
-                .map((s) => MeetingSpeaker.fromJson(Map<String, dynamic>.from(s as Map)))
-                .toList();
-          }
-          if (streamRes['segments'] is List) {
-            meetingSegments = (streamRes['segments'] as List)
-                .map((s) => MeetingSpeakerSegment.fromJson(Map<String, dynamic>.from(s as Map)))
-                .toList();
-          }
-        } catch (_) {}
+      if (streamRes != null) {
+        meetingTranscript = (streamRes!['transcript'] as String?)?.trim() ?? '';
+        if (streamRes!['speakers'] is List) {
+          meetingSpeakers = (streamRes!['speakers'] as List)
+              .map((s) => MeetingSpeaker.fromJson(Map<String, dynamic>.from(s as Map)))
+              .toList();
+        }
+        if (streamRes!['segments'] is List) {
+          meetingSegments = (streamRes!['segments'] as List)
+              .map((s) => MeetingSpeakerSegment.fromJson(Map<String, dynamic>.from(s as Map)))
+              .toList();
+        }
       }
 
       if (meetingTranscript.isEmpty && _liveTranscript.trim().isNotEmpty) {
@@ -303,7 +345,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
         ).catchError((_) => <String, dynamic>{});
       }
 
-      // Transcribe finalized recording using fallback only if live streaming was unavailable
+      // Transcribe finalized recording only if live streaming was unavailable
       if (meetingTranscript.isEmpty && _recordedAudioPath != null && File(_recordedAudioPath!).existsSync()) {
         final transcribeRes = await ApiClient.instance.transcribeAudio(_recordedAudioPath!);
         meetingTranscript = (transcribeRes['transcript'] as String?)?.trim() ?? '';
@@ -313,45 +355,92 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
         meetingTranscript = 'Recorded meeting session lasting $durationStr with $_bookmarkCount key bookmarked timestamps.';
       }
 
-      // Call live distillation engine with multi-speaker awareness
-      final distillation = await ApiClient.instance.distillMeeting(meetingTranscript);
+      // Build instant optimistic preview (< 50ms) so the user never waits on a blocking spinner
+      final instantDistillation = ApiClient.instance.distillMeetingLocal(meetingTranscript);
+      final initialSummary = _rollingSummaries.isNotEmpty
+          ? '${_rollingSummaries.join(' ')} ${instantDistillation['summary'] ?? ''}'.trim()
+          : (instantDistillation['summary'] as String? ?? 'Meeting synchronization completed.');
 
-      final summary = distillation['summary'] as String? ?? 'Meeting synchronization completed.';
-      final decisions = (distillation['decisions'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [
-        'Reviewed agenda and aligned on execution steps.',
-      ];
-      final actionItems = (distillation['actionItems'] as List<dynamic>?)?.map((item) {
-        if (item is Map) {
-          return {
-            'assignee': item['assignee']?.toString() ?? 'Self',
-            'task': item['task']?.toString() ?? 'Follow up on meeting items',
-          };
-        }
-        return {'assignee': 'Self', 'task': item.toString()};
-      }).toList() ?? [
-        {'assignee': 'Self', 'task': 'Review meeting discussion & finalize action points'},
-      ];
+      List<Map<String, String>> parseActions(dynamic raw) {
+        if (raw is! List) return [];
+        return raw.map((item) {
+          if (item is Map) {
+            return {
+              'assignee': item['assignee']?.toString() ?? 'Self',
+              'task': item['task']?.toString() ?? 'Follow up on meeting items',
+            };
+          }
+          return {'assignee': 'Self', 'task': item.toString()};
+        }).toList();
+      }
 
-      final keyPoints = (distillation['keyPoints'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
-      final openQuestions = (distillation['openQuestions'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
+      final initialDecisions = (instantDistillation['decisions'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          <String>[];
+      final initialActions = parseActions(instantDistillation['actionItems']);
+      final initialKeyPoints = (instantDistillation['keyPoints'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          <String>[];
+      final initialQuestions = (instantDistillation['openQuestions'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          <String>[];
+
+      final liveNotifier = ValueNotifier<Map<String, dynamic>>({
+        'isRefining': true,
+        'summary': initialSummary,
+        'decisions': initialDecisions,
+        'actionItems': initialActions,
+        'keyPoints': initialKeyPoints,
+        'openQuestions': initialQuestions,
+      });
 
       widget.onStopRecording?.call();
 
       if (mounted) {
+        setState(() {
+          _isSynthesizing = false;
+        });
         _showSummaryModal(
           context,
           duration: durationStr,
-          summary: summary,
-          decisions: decisions,
-          actionItems: actionItems,
-          keyPoints: keyPoints,
-          openQuestions: openQuestions,
+          summary: initialSummary,
+          decisions: initialDecisions,
+          actionItems: initialActions,
+          keyPoints: initialKeyPoints,
+          openQuestions: initialQuestions,
           transcript: meetingTranscript,
           speakers: meetingSpeakers,
           segments: meetingSegments,
           audioPath: _recordedAudioPath,
+          liveSummaryNotifier: liveNotifier,
         );
       }
+
+      // Refine in the background via parallel Map-Reduce backend distillation
+      final synthesisInput = _rollingSummaries.isNotEmpty &&
+              meetingTranscript.length > _lastRollingCharIndex
+          ? 'Earlier meeting segments summary:\n${_rollingSummaries.join('\n')}\n\nFinal segment transcript:\n${meetingTranscript.substring(_lastRollingCharIndex)}'
+          : meetingTranscript;
+
+      ApiClient.instance.distillMeeting(synthesisInput).then((distillation) {
+        final refinedActions = parseActions(distillation['actionItems']);
+        liveNotifier.value = {
+          'isRefining': false,
+          'summary': distillation['summary']?.toString() ?? initialSummary,
+          'decisions': (distillation['decisions'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? initialDecisions,
+          'actionItems': refinedActions.isNotEmpty ? refinedActions : initialActions,
+          'keyPoints': (distillation['keyPoints'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? initialKeyPoints,
+          'openQuestions': (distillation['openQuestions'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? initialQuestions,
+        };
+      }).catchError((_) {
+        liveNotifier.value = {
+          ...liveNotifier.value,
+          'isRefining': false,
+        };
+      });
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -492,6 +581,12 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     );
   }
 
+  String _formatOffset(Duration d) {
+    final mins = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final secs = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
   void _showSummaryModal(
     BuildContext context, {
     required String duration,
@@ -504,14 +599,43 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
     List<MeetingSpeakerSegment> segments = const [],
     String? transcript,
     String? audioPath,
+    ValueNotifier<Map<String, dynamic>>? liveSummaryNotifier,
   }) {
+    final effectiveNotifier = liveSummaryNotifier ??
+        ValueNotifier<Map<String, dynamic>>({
+          'isRefining': false,
+          'summary': summary,
+          'decisions': decisions,
+          'actionItems': actionItems,
+          'keyPoints': keyPoints,
+          'openQuestions': openQuestions,
+        });
+
+    String transcriptQuery = '';
+    String? selectedSpeakerKey;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (modalContext) {
         final colors = AppColors.of(modalContext);
-        return Container(
+        return StatefulBuilder(
+          builder: (modalCtx, setModalState) {
+            final filteredSegments = segments.where((seg) {
+              if (selectedSpeakerKey != null &&
+                  seg.speakerKey.toUpperCase() != selectedSpeakerKey!.toUpperCase()) {
+                return false;
+              }
+              if (transcriptQuery.trim().isNotEmpty &&
+                  !seg.text.toLowerCase().contains(transcriptQuery.trim().toLowerCase()) &&
+                  !seg.speakerName.toLowerCase().contains(transcriptQuery.trim().toLowerCase())) {
+                return false;
+              }
+              return true;
+            }).toList();
+
+            return Container(
           height: MediaQuery.of(modalContext).size.height * 0.88,
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
           decoration: BoxDecoration(
@@ -523,8 +647,30 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
             ),
           ),
           child: SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
+            child: ValueListenableBuilder<Map<String, dynamic>>(
+              valueListenable: effectiveNotifier,
+              builder: (_, liveData, __) {
+                final isRefining = liveData['isRefining'] == true;
+                final summary = liveData['summary']?.toString() ?? '';
+                final decisions = (liveData['decisions'] as List<dynamic>?)
+                        ?.map((e) => e.toString())
+                        .toList() ??
+                    const <String>[];
+                final actionItems = (liveData['actionItems'] as List<dynamic>?)
+                        ?.map((e) => Map<String, String>.from(e as Map))
+                        .toList() ??
+                    const <Map<String, String>>[];
+                final keyPoints = (liveData['keyPoints'] as List<dynamic>?)
+                        ?.map((e) => e.toString())
+                        .toList() ??
+                    const <String>[];
+                final openQuestions = (liveData['openQuestions'] as List<dynamic>?)
+                        ?.map((e) => e.toString())
+                        .toList() ??
+                    const <String>[];
+
+                return SingleChildScrollView(
+                  child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -559,6 +705,38 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                           letterSpacing: 1.2,
                         ),
                       ),
+                      const Spacer(),
+                      if (isRefining)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: colors.accent.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: colors.accent.withValues(alpha: 0.3)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 10,
+                                height: 10,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.5,
+                                  color: colors.accent,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Refining',
+                                style: TextStyle(
+                                  color: colors.accent,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
 
@@ -782,6 +960,47 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     ),
                   ],
 
+                  // Interactive Timestamped Bookmarks
+                  if (_bookmarkOffsets.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'BOOKMARKED MOMENTS (${_bookmarkOffsets.length})',
+                      style: TextStyle(
+                        color: colors.textPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: List.generate(_bookmarkOffsets.length, (i) {
+                        final offset = _bookmarkOffsets[i];
+                        return ActionChip(
+                          avatar: Icon(Icons.bookmark_rounded, size: 14, color: colors.accent),
+                          label: Text(
+                            _formatOffset(offset),
+                            style: AppTheme.monoStyle(modalCtx, fontSize: 11, color: colors.textPrimary),
+                          ),
+                          backgroundColor: colors.surfaceElevated,
+                          side: BorderSide(color: colors.border, width: 0.8),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            if (audioPath != null && audioPath.isNotEmpty) {
+                              _audioPlaybackController.seekTo(offset);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Bookmarked at ${_formatOffset(offset)}')),
+                              );
+                            }
+                          },
+                        );
+                      }),
+                    ),
+                  ],
+
                   // Synchronized Audio Transcript (tap to jump)
                   if (segments.isNotEmpty) ...[
                     const SizedBox(height: 20),
@@ -808,72 +1027,140 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                       ],
                     ),
                     const SizedBox(height: 8),
+                    // Transcript Search & Speaker Filter
+                    TextField(
+                      style: TextStyle(color: colors.textPrimary, fontSize: 12.5),
+                      onChanged: (val) => setModalState(() => transcriptQuery = val),
+                      decoration: InputDecoration(
+                        hintText: 'Search transcript...',
+                        hintStyle: TextStyle(color: colors.textMuted, fontSize: 12.5),
+                        prefixIcon: Icon(Icons.search_rounded, size: 16, color: colors.textMuted),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        filled: true,
+                        fillColor: colors.surfaceElevated,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: colors.border, width: 0.8),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: colors.border, width: 0.8),
+                        ),
+                      ),
+                    ),
+                    if (speakers.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            ChoiceChip(
+                              label: const Text('All Speakers', style: TextStyle(fontSize: 11)),
+                              selected: selectedSpeakerKey == null,
+                              onSelected: (_) {
+                                HapticFeedback.selectionClick();
+                                setModalState(() => selectedSpeakerKey = null);
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                            for (final spk in speakers) ...[
+                              ChoiceChip(
+                                label: Text(spk.displayName, style: const TextStyle(fontSize: 11)),
+                                selected: selectedSpeakerKey?.toUpperCase() == spk.key.toUpperCase(),
+                                onSelected: (_) {
+                                  HapticFeedback.selectionClick();
+                                  setModalState(() {
+                                    selectedSpeakerKey =
+                                        selectedSpeakerKey?.toUpperCase() == spk.key.toUpperCase()
+                                            ? null
+                                            : spk.key;
+                                  });
+                                },
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
                         color: colors.surfaceElevated,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: colors.border, width: 0.8),
                       ),
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: segments.length,
-                        separatorBuilder: (_, __) => Divider(color: colors.border, height: 1),
-                        itemBuilder: (ctx, idx) {
-                          final seg = segments[idx];
-                          final color = _getSpeakerColor(seg.speakerKey);
-                          return InkWell(
-                            onTap: () {
-                              if (audioPath != null && audioPath.isNotEmpty) {
-                                _audioPlaybackController.seekTo(Duration(milliseconds: seg.startMs));
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        seg.speakerName,
-                                        style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.bold),
-                                      ),
-                                      const Spacer(),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: colors.surface,
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          '${seg.formattedStartTime} → ${seg.formattedEndTime}',
-                                          style: TextStyle(
-                                            color: colors.textMuted,
-                                            fontSize: 9.5,
-                                            fontFamily: 'monospace',
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    seg.text,
-                                    style: TextStyle(color: colors.textPrimary, fontSize: 13, height: 1.4),
-                                  ),
-                                ],
+                      child: filteredSegments.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Center(
+                                child: Text(
+                                  'No matching transcript lines.',
+                                  style: TextStyle(color: colors.textMuted, fontSize: 12),
+                                ),
                               ),
+                            )
+                          : ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: filteredSegments.length,
+                              separatorBuilder: (_, __) => Divider(color: colors.border, height: 1),
+                              itemBuilder: (ctx, idx) {
+                                final seg = filteredSegments[idx];
+                                final color = _getSpeakerColor(seg.speakerKey);
+                                return InkWell(
+                                  onTap: () {
+                                    if (audioPath != null && audioPath.isNotEmpty) {
+                                      _audioPlaybackController.seekTo(Duration(milliseconds: seg.startMs));
+                                    }
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Container(
+                                              width: 8,
+                                              height: 8,
+                                              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              seg.speakerName,
+                                              style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.bold),
+                                            ),
+                                            const Spacer(),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: colors.surface,
+                                                borderRadius: BorderRadius.circular(6),
+                                              ),
+                                              child: Text(
+                                                '${seg.formattedStartTime} → ${seg.formattedEndTime}',
+                                                style: TextStyle(
+                                                  color: colors.textMuted,
+                                                  fontSize: 9.5,
+                                                  fontFamily: 'monospace',
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          seg.text,
+                                          style: TextStyle(color: colors.textPrimary, fontSize: 13, height: 1.4),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
                     ),
                   ],
 
@@ -884,6 +1171,59 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                     spacing: 8,
                     runSpacing: 8,
                     children: [
+                      ActionChip(
+                        avatar: Icon(Icons.ios_share_rounded, size: 14, color: colors.accent),
+                        label: const Text('Share Minutes (.md)', style: TextStyle(fontSize: 11)),
+                        backgroundColor: colors.surfaceElevated,
+                        side: BorderSide(color: colors.border, width: 0.8),
+                        onPressed: () async {
+                          final md = StringBuffer();
+                          md.writeln('# Meeting Minutes ($duration)');
+                          md.writeln('**Date:** ${DateFormat('MMM d, yyyy').format(DateTime.now())}');
+                          if (speakers.isNotEmpty) {
+                            md.writeln('**Participants:** ${speakers.map((s) => s.displayName).join(', ')}');
+                          }
+                          md.writeln('\n## Summary\n$summary\n');
+                          if (decisions.isNotEmpty) {
+                            md.writeln('## Decisions');
+                            for (final d in decisions) {
+                              md.writeln('- $d');
+                            }
+                            md.writeln();
+                          }
+                          if (actionItems.isNotEmpty) {
+                            md.writeln('## Action Items');
+                            for (final item in actionItems) {
+                              md.writeln('- [ ] **${item['assignee'] ?? 'Self'}:** ${item['task']}');
+                            }
+                            md.writeln();
+                          }
+                          if (_bookmarkOffsets.isNotEmpty) {
+                            md.writeln('## Bookmarks');
+                            for (final b in _bookmarkOffsets) {
+                              md.writeln('- ${_formatOffset(b)}');
+                            }
+                            md.writeln();
+                          }
+                          if (segments.isNotEmpty) {
+                            md.writeln('## Transcript');
+                            for (final seg in segments) {
+                              md.writeln('**[${seg.formattedStartTime}] ${seg.speakerName}:** ${seg.text}\n');
+                            }
+                          } else if (transcript != null && transcript.isNotEmpty) {
+                            md.writeln('## Transcript\n$transcript\n');
+                          }
+                          try {
+                            final box = modalCtx.findRenderObject() as RenderBox?;
+                            await Share.share(
+                              md.toString(),
+                              subject: 'Meeting Minutes ($duration)',
+                              sharePositionOrigin:
+                                  box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+                            );
+                          } catch (_) {}
+                        },
+                      ),
                       ActionChip(
                         avatar: Icon(Icons.email_outlined, size: 14, color: colors.accent),
                         label: const Text('Follow-up Email', style: TextStyle(fontSize: 11)),
@@ -1011,8 +1351,12 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
                   ),
                 ],
               ),
+            );
+              },
             ),
           ),
+        );
+          },
         );
       },
     );
@@ -1733,6 +2077,7 @@ class _MeetingModeScreenState extends State<MeetingModeScreen>
               onPressed: () {
                 setState(() {
                   _bookmarkCount++;
+                  _bookmarkOffsets.add(Duration(seconds: _secondsElapsed));
                 });
                 HapticFeedback.mediumImpact();
                 ScaffoldMessenger.of(context).showSnackBar(

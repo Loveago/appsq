@@ -13,6 +13,7 @@ import '../../../../main.dart';
 import '../../paywall/presentation/paywall_screen.dart';
 import 'account_profile_screen.dart';
 import 'cloud_sync_screen.dart';
+import 'markdown_export_helper.dart';
 import '../../../../core/services/cloud_sync_service.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -690,7 +691,7 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       subtitle: Text(
-                        'Export local notes, tasks & graph in JSON / Markdown',
+                        'Export local notes, tasks & graph in JSON',
                         style: TextStyle(
                           fontSize: 11,
                           color: colors.textMuted,
@@ -699,6 +700,36 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () {
                         final notes = ref.read(notesProvider);
                         ref.read(cloudSyncProvider.notifier).exportNotes(notes);
+                      },
+                    ),
+                    Divider(
+                      height: 1,
+                      color: colors.border,
+                    ),
+                    ListTile(
+                      leading: Icon(
+                        Icons.description_outlined,
+                        size: 20,
+                        color: colors.accent,
+                      ),
+                      title: Text(
+                        'Export All Notes (.md)',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Plain-text Markdown bundle for portable backup',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: colors.textMuted,
+                        ),
+                      ),
+                      onTap: () {
+                        final notes = ref.read(notesProvider);
+                        exportAllNotesAsMarkdown(context, notes);
                       },
                     ),
                     Divider(

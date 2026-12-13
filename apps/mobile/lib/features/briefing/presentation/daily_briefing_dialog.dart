@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/app_state_providers.dart';
+import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/editorial_badge.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
+import '../../notes/presentation/note_editor_screen.dart';
 
 class DailyBriefingDialog extends ConsumerWidget {
   const DailyBriefingDialog({super.key});
@@ -92,9 +95,36 @@ class DailyBriefingDialog extends ConsumerWidget {
                   ),
                 ],
               ),
-              IconButton(
-                icon: Icon(Icons.close_rounded, size: 18, color: colors.textSecondary),
-                onPressed: () => Navigator.pop(context),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.copy_rounded, size: 17, color: colors.textSecondary),
+                    tooltip: 'Copy Brief',
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      final buffer = StringBuffer('Daily Briefing\n');
+                      if (pendingTasks.isEmpty) {
+                        buffer.writeln('No pending priorities right now.');
+                      } else {
+                        for (final t in pendingTasks) {
+                          buffer.writeln('- [ ] ${t.title} (${t.project} • ${t.dueTime})');
+                        }
+                      }
+                      Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Daily briefing copied to clipboard'),
+                          duration: Duration(milliseconds: 1300),
+                        ),
+                      );
+                    },
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.close_rounded, size: 18, color: colors.textSecondary),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ],
               ),
             ],
           ),
@@ -174,7 +204,17 @@ class DailyBriefingDialog extends ConsumerWidget {
           const SizedBox(height: 8),
 
           if (pendingTasks.isNotEmpty)
-            ...pendingTasks.map((t) => _buildPriorityItem(t.title, '${t.project} • ${t.dueTime}', colors))
+            ...pendingTasks.map(
+              (t) => _buildPriorityItem(
+                t.title,
+                '${t.project} • ${t.dueTime}',
+                colors,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  ref.read(tasksProvider.notifier).toggleTask(t.id);
+                },
+              ),
+            )
           else
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -231,6 +271,32 @@ class DailyBriefingDialog extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // CTA
+          if (notes.isEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  HapticFeedback.selectionClick();
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    EditorialPageRoute(builder: (_) => const NoteEditorScreen()),
+                  );
+                },
+                icon: Icon(Icons.edit_note_rounded, size: 18, color: colors.accent),
+                label: Text(
+                  'Start Morning Note',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.accent),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: colors.accent.withValues(alpha: 0.4)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -252,42 +318,51 @@ class DailyBriefingDialog extends ConsumerWidget {
     );
   }
 
-  Widget _buildPriorityItem(String title, String subtitle, AppColorPalette colors) {
+  Widget _buildPriorityItem(
+    String title,
+    String subtitle,
+    AppColorPalette colors, {
+    VoidCallback? onTap,
+  }) {
     return FadeSlideIn(
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: colors.surfaceElevated,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.check_circle_outline_rounded, size: 16, color: colors.success),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: colors.textPrimary,
+      child: PressableScale(
+        enableHaptic: false,
+        onTap: onTap,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: colors.surfaceElevated,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.check_circle_outline_rounded, size: 16, color: colors.success),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textPrimary,
+                      ),
                     ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      color: colors.textMuted,
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        color: colors.textMuted,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -8,6 +8,7 @@ import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/editorial_badge.dart';
 import '../../../../core/widgets/skeleton_loader.dart';
 import 'devices_screen.dart';
+import 'markdown_export_helper.dart';
 
 class CloudSyncScreen extends ConsumerStatefulWidget {
   const CloudSyncScreen({super.key});
@@ -294,6 +295,11 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 10),
+                Text(
+                  'Local edits are always saved on your device first and queued safely until your next sync.',
+                  style: TextStyle(fontSize: 11, height: 1.35, color: colors.textMuted),
+                ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -438,6 +444,14 @@ class _CloudSyncScreenState extends ConsumerState<CloudSyncScreen> {
                     subtitle: const Text('Available for Free & Pro accounts for local data sovereignty', style: TextStyle(fontSize: 12)),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => ref.read(cloudSyncProvider.notifier).exportNotes(localNotes),
+                  ),
+                  Divider(color: colors.border, height: 1),
+                  ListTile(
+                    leading: Icon(Icons.description_outlined, color: colors.accent, size: 22),
+                    title: const Text('Export All Notes (.md)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    subtitle: const Text('Plain-text Markdown bundle with zero lock-in', style: TextStyle(fontSize: 12)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => exportAllNotesAsMarkdown(context, localNotes),
                   ),
                   Divider(color: colors.border, height: 1),
                   ListTile(

@@ -706,15 +706,41 @@ Is Handwritten: ${imageHint?.isHandwritten ?? false}`;
     return `Structured Overview:\n\n${content}`;
   }
 
-  async distillMeeting(transcript: string, userId?: string): Promise<MeetingDistillationResult> {
-    if (userId) {
-      await this.checkAndTrackQuota(userId, 1500);
+  private splitTranscriptIntoChunks(transcript: string, maxChunkChars = 4500): string[] {
+    const lines = transcript.split('\n');
+    const chunks: string[] = [];
+    let current = '';
+
+    for (const line of lines) {
+      if (current.length + line.length + 1 > maxChunkChars && current.trim().length > 0) {
+        chunks.push(current.trim());
+        current = line;
+      } else {
+        current = current ? `${current}\n${line}` : line;
+      }
+    }
+    if (current.trim().length > 0) {
+      chunks.push(current.trim());
     }
 
-    const { client, model } = await this.getAiClient();
-    if (client) {
-      try {
-        const prompt = `You are Mindora AI, an executive meeting intelligence system.
+    // If a single line was huge without newlines, slice by sentence/char
+    if (chunks.length === 1 && chunks[0].length > maxChunkChars) {
+      const text = chunks[0];
+      const splitChunks: string[] = [];
+      for (let i = 0; i < text.length; i += maxChunkChars) {
+        splitChunks.push(text.slice(i, i + maxChunkChars));
+      }
+      return splitChunks;
+    }
+    return chunks;
+  }
+
+  private async distillSingleChunk(
+    client: any,
+    model: string,
+    transcriptChunk: string,
+  ): Promise<MeetingDistillationResult | null> {
+    const prompt = `You are VyNotes AI, an executive meeting intelligence system.
 Analyze the following meeting transcript where multiple speakers are identified.
 Extract the structured insights and return a pure JSON object adhering strictly to this schema:
 {
@@ -734,25 +760,79 @@ Extract the structured insights and return a pure JSON object adhering strictly 
 }
 
 Transcript:
-"""${transcript}"""
+"""${transcriptChunk}"""
 
 CRITICAL INSTRUCTIONS:
 - Attribute action items strictly to the actual person or speaker who agreed to perform them.
 - Do NOT hallucinate people's names. If someone is labeled "Speaker A", keep "Speaker A" unless their name was explicitly stated in speech.
 - Return ONLY valid JSON without markdown formatting or codeblocks.`;
 
-        const completion = await client.chat.completions.create({
-          model,
-          messages: [{ role: 'user', content: prompt }],
-          temperature: 0.25,
-          max_tokens: 1200,
-        });
+    const completion = await client.chat.completions.create({
+      model,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.2,
+      max_tokens: 900,
+    });
 
-        const raw = completion.choices[0]?.message?.content?.trim();
-        if (raw) {
-          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-          const parsed = JSON.parse(cleaned);
-          return MeetingDistillationSchema.parse(parsed) as unknown as MeetingDistillationResult;
+    const raw = completion.choices[0]?.message?.content?.trim();
+    if (!raw) return null;
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+    const parsed = JSON.parse(cleaned);
+    return MeetingDistillationSchema.parse(parsed) as unknown as MeetingDistillationResult;
+  }
+
+  async distillMeeting(transcript: string, userId?: string): Promise<MeetingDistillationResult> {
+    if (userId) {
+      await this.checkAndTrackQuota(userId, 1500);
+    }
+
+    const { client, model } = await this.getAiClient();
+    if (client) {
+      try {
+        if (transcript.length <= 6000) {
+          const single = await this.distillSingleChunk(client, model, transcript);
+          if (single) return single;
+        } else {
+          // Parallel Map-Reduce distillation for multi-hour meetings
+          const chunks = this.splitTranscriptIntoChunks(transcript, 4500);
+          const chunkResults: MeetingDistillationResult[] = [];
+          const concurrency = 4;
+          for (let i = 0; i < chunks.length; i += concurrency) {
+            const batch = chunks.slice(i, i + concurrency);
+            const settled = await Promise.all(
+              batch.map((chunk) =>
+                this.distillSingleChunk(client, model, chunk).catch(() => null),
+              ),
+            );
+            for (const res of settled) {
+              if (res) chunkResults.push(res);
+            }
+          }
+
+          if (chunkResults.length > 0) {
+            const dedupe = (arr: string[]) => Array.from(new Set(arr.map((s) => s.trim()).filter(Boolean)));
+            const seenTasks = new Set<string>();
+            const mergedActions: any[] = [];
+            for (const r of chunkResults) {
+              for (const item of r.actionItems || []) {
+                const key = `${item.assignee}:${item.task}`.toLowerCase();
+                if (!seenTasks.has(key)) {
+                  seenTasks.add(key);
+                  mergedActions.push(item);
+                }
+              }
+            }
+
+            return {
+              summary: chunkResults.map((r) => r.summary).filter(Boolean).join(' '),
+              keyPoints: dedupe(chunkResults.flatMap((r) => r.keyPoints || [])).slice(0, 12),
+              decisions: dedupe(chunkResults.flatMap((r) => r.decisions || [])).slice(0, 10),
+              actionItems: mergedActions.slice(0, 20),
+              openQuestions: dedupe(chunkResults.flatMap((r) => r.openQuestions || [])).slice(0, 8),
+              participants: dedupe(chunkResults.flatMap((r) => r.participants || [])),
+              sentiment: chunkResults[chunkResults.length - 1].sentiment || 'Productive',
+            };
+          }
         }
       } catch (err) {
         console.warn('LLM distillMeeting failed, falling back to heuristic parsing:', err);

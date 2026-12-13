@@ -99,14 +99,37 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> with SingleTi
         controller: _tabController,
         children: [
           _buildReminderList(upcoming, 'No upcoming reminders. Set a reminder for notes, tasks, or follow-ups.', colors),
-          _buildReminderList(overdue, 'No overdue reminders! You are completely on track.', colors),
+          _buildReminderList(overdue, 'No overdue reminders! You are completely on track.', colors, isOverdueTab: true),
           _buildReminderList(completed, 'No completed reminders yet.', colors),
         ],
       ),
     );
   }
 
-  Widget _buildReminderList(List<ReminderModel> items, String emptyMessage, AppColorPalette colors) {
+  Future<void> _moveAllOverdueToToday(List<ReminderModel> overdue) async {
+    HapticFeedback.lightImpact();
+    final now = DateTime.now();
+    final target = DateTime(now.year, now.month, now.day, 18, 0).isAfter(now)
+        ? DateTime(now.year, now.month, now.day, 18, 0)
+        : now.add(const Duration(hours: 1));
+
+    for (final item in overdue) {
+      await ref.read(remindersProvider.notifier).snoozeReminder(item.id, customUntil: target);
+    }
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Moved ${overdue.length} overdue reminder(s) to Today')),
+      );
+    }
+  }
+
+  Widget _buildReminderList(
+    List<ReminderModel> items,
+    String emptyMessage,
+    AppColorPalette colors, {
+    bool isOverdueTab = false,
+  }) {
     if (items.isEmpty) {
       return Center(
         child: Padding(
@@ -146,10 +169,48 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> with SingleTi
       onRefresh: () => ref.read(remindersProvider.notifier).loadReminders(),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
-        itemCount: items.length,
+        itemCount: items.length + (isOverdueTab ? 1 : 0),
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (context, index) {
-          final item = items[index];
+          if (isOverdueTab && index == 0) {
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: colors.warning.withValues(alpha: colors.isDark ? 0.14 : 0.08),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: colors.warning.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.schedule_rounded, size: 16, color: colors.warning),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${items.length} overdue ${items.length == 1 ? 'item' : 'items'}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _moveAllOverdueToToday(items),
+                    style: TextButton.styleFrom(
+                      foregroundColor: colors.accent,
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    ),
+                    child: const Text(
+                      'Move all to Today',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+          final item = items[isOverdueTab ? index - 1 : index];
           return _buildReminderCard(item, colors);
         },
       ),
@@ -549,7 +610,64 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> with SingleTi
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+
+                  // Quick-tap time chips
+                  SizedBox(
+                    height: 32,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final chip in [
+                          (
+                            'In 30m',
+                            DateTime.now().add(const Duration(minutes: 30)),
+                          ),
+                          (
+                            'Tonight 6 PM',
+                            () {
+                              final n = DateTime.now();
+                              final t = DateTime(n.year, n.month, n.day, 18, 0);
+                              return t.isAfter(n) ? t : t.add(const Duration(days: 1));
+                            }(),
+                          ),
+                          (
+                            'Tomorrow 9 AM',
+                            () {
+                              final t = DateTime.now().add(const Duration(days: 1));
+                              return DateTime(t.year, t.month, t.day, 9, 0);
+                            }(),
+                          ),
+                          (
+                            'Next Monday',
+                            () {
+                              final n = DateTime.now();
+                              final daysUntilMon = (DateTime.monday - n.weekday + 7) % 7;
+                              final addDays = daysUntilMon == 0 ? 7 : daysUntilMon;
+                              final m = n.add(Duration(days: addDays));
+                              return DateTime(m.year, m.month, m.day, 9, 0);
+                            }(),
+                          ),
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ActionChip(
+                              label: Text(
+                                chip.$1,
+                                style: TextStyle(fontSize: 11.5, color: colors.textPrimary),
+                              ),
+                              backgroundColor: colors.surfaceElevated,
+                              side: BorderSide(color: colors.border),
+                              onPressed: () {
+                                HapticFeedback.selectionClick();
+                                setModalState(() => selectedDateTime = chip.$2);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
 
                   // Date and time picker
                   Row(

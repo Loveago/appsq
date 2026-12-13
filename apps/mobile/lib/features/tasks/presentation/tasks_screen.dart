@@ -58,8 +58,13 @@ class _TasksScreenView extends ConsumerStatefulWidget {
 
 class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
   late int _mainTab; // 0: Tasks, 1: Smart Lists
-  int _selectedFilterIndex = 0; // 0: All, 1: Urgent, 2: AI Extracted, 3: Completed
+  int _selectedFilterIndex = 0; // 0: All, 1: Urgent, 2: From Notes, 3: Completed
+  bool _showSearch = false;
+  String _searchQuery = '';
+  String _newTaskPriority = 'medium';
+  String _newTaskDue = 'Today';
   final TextEditingController _newTaskController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -70,30 +75,47 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
   @override
   void dispose() {
     _newTaskController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
   List<TaskModel> _filterTasks(List<TaskModel> tasks) {
+    Iterable<TaskModel> result;
     switch (_selectedFilterIndex) {
       case 1:
-        return tasks.where((t) => t.priority == 'high' && !t.isCompleted).toList();
+        result = tasks.where((t) => t.priority == 'high' && !t.isCompleted);
+        break;
       case 2:
-        return tasks.where((t) => t.isAiExtracted && !t.isCompleted).toList();
+        result = tasks.where((t) => t.isAiExtracted && !t.isCompleted);
+        break;
       case 3:
-        return tasks.where((t) => t.isCompleted).toList();
+        result = tasks.where((t) => t.isCompleted);
+        break;
       default:
-        return tasks;
+        result = tasks;
     }
+
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      result = result.where(
+        (t) =>
+            t.title.toLowerCase().contains(q) ||
+            t.project.toLowerCase().contains(q) ||
+            (t.description?.toLowerCase().contains(q) ?? false),
+      );
+    }
+    return result.toList();
   }
 
   void _addNewTask(String text) {
     if (text.trim().isEmpty) return;
+    HapticFeedback.lightImpact();
     final newTask = TaskModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       title: text.trim(),
       project: 'Quick Capture',
-      priority: 'medium',
-      dueTime: 'Today',
+      priority: _newTaskPriority,
+      dueTime: _newTaskDue,
       isAiExtracted: false,
       isCompleted: false,
     );
@@ -180,6 +202,35 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
           ],
         ),
         actions: [
+          if (_mainTab == 0)
+            IconButton(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                setState(() {
+                  _showSearch = !_showSearch;
+                  if (!_showSearch) {
+                    _searchQuery = '';
+                    _searchController.clear();
+                  }
+                });
+              },
+              icon: Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: _showSearch ? colors.accentMuted : colors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(
+                    color: _showSearch ? colors.accent : colors.border,
+                  ),
+                ),
+                child: Icon(
+                  _showSearch ? Icons.close_rounded : Icons.search_rounded,
+                  color: _showSearch ? colors.accent : colors.textSecondary,
+                  size: 15,
+                ),
+              ),
+              tooltip: _showSearch ? 'Close Search' : 'Search Tasks',
+            ),
           IconButton(
             onPressed: () {
               HapticFeedback.selectionClick();
@@ -314,6 +365,40 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
               ),
             ),
 
+            // Optional Search Bar
+            if (_showSearch)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: colors.accent.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.search_rounded, size: 16, color: colors.textMuted),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          autofocus: true,
+                          style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                          decoration: InputDecoration(
+                            hintText: 'Search tasks or projects...',
+                            hintStyle: TextStyle(fontSize: 12.5, color: colors.textMuted),
+                            border: InputBorder.none,
+                            isDense: true,
+                          ),
+                          onChanged: (val) => setState(() => _searchQuery = val),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
             // Quick Add Input Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
@@ -367,6 +452,72 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
                     ),
                   ],
                 ),
+              ),
+            ),
+
+            // Inline Priority & Due Date Chips for Quick Add
+            SizedBox(
+              height: 30,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  for (final p in const [('low', 'Low'), ('medium', 'Medium'), ('high', 'High')])
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _newTaskPriority = p.$1);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 6, top: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: _newTaskPriority == p.$1 ? colors.accentMuted : colors.surface,
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: _newTaskPriority == p.$1 ? colors.accent : colors.border,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Text(
+                          p.$2,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: _newTaskPriority == p.$1 ? FontWeight.w700 : FontWeight.w500,
+                            color: _newTaskPriority == p.$1 ? colors.accent : colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(width: 6),
+                  for (final d in const ['Today', 'Tomorrow', 'This Week'])
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _newTaskDue = d);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 6, top: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: _newTaskDue == d ? colors.surfaceElevated : colors.surface,
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: _newTaskDue == d ? colors.textPrimary : colors.border,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Text(
+                          d,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: _newTaskDue == d ? FontWeight.w700 : FontWeight.w500,
+                            color: _newTaskDue == d ? colors.textPrimary : colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
 
@@ -444,13 +595,58 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
     }
 
     return FadeSlideIn(
-      child: PressableScale(
-        enableHaptic: false,
-        onTap: () {
-          HapticFeedback.lightImpact();
-          ref.read(tasksProvider.notifier).toggleTask(task.id);
+      child: Dismissible(
+        key: ValueKey('task_${task.id}'),
+        background: Container(
+          alignment: Alignment.centerLeft,
+          padding: const EdgeInsets.only(left: 20),
+          decoration: BoxDecoration(
+            color: colors.success.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(Icons.check_rounded, color: colors.success, size: 22),
+        ),
+        secondaryBackground: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 20),
+          decoration: BoxDecoration(
+            color: colors.danger.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(Icons.delete_outline_rounded, color: colors.danger, size: 22),
+        ),
+        confirmDismiss: (direction) async {
+          if (direction == DismissDirection.startToEnd) {
+            HapticFeedback.lightImpact();
+            ref.read(tasksProvider.notifier).toggleTask(task.id);
+            return false;
+          }
+          return true;
         },
-        child: Container(
+        onDismissed: (_) {
+          HapticFeedback.mediumImpact();
+          ref.read(tasksProvider.notifier).deleteTask(task.id);
+          ScaffoldMessenger.of(context).clearSnackBars();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Deleted "${task.title}"'),
+              duration: const Duration(seconds: 5),
+              action: SnackBarAction(
+                label: 'Undo',
+                onPressed: () {
+                  ref.read(tasksProvider.notifier).addTask(task);
+                },
+              ),
+            ),
+          );
+        },
+        child: PressableScale(
+          enableHaptic: false,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            ref.read(tasksProvider.notifier).toggleTask(task.id);
+          },
+          child: Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
             color: colors.surface,
@@ -639,6 +835,7 @@ class _TasksScreenViewState extends ConsumerState<_TasksScreenView> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

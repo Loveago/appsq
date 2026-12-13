@@ -412,7 +412,11 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
         isAudio: isAudio,
         audioPath: audioPath,
         audioDurationSec: audioDurationSec,
-        groundedAccuracy: (!isUser && sources.isNotEmpty) ? '97.8% GROUNDED' : null,
+        groundedAccuracy: !isUser
+            ? (sources.isNotEmpty
+                ? 'Grounded in ${sources.length} ${sources.length == 1 ? 'note' : 'notes'}'
+                : 'General response')
+            : null,
         sources: sources.isNotEmpty ? sources : null,
         toolCalls: toolCalls,
       ));
@@ -1088,7 +1092,9 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
         _ChatMessage(
           text: answer,
           isUser: false,
-          groundedAccuracy: sources.isNotEmpty ? '97.8% GROUNDED' : 'AI ASSISTANT',
+          groundedAccuracy: sources.isNotEmpty
+              ? 'Grounded in ${sources.length} ${sources.length == 1 ? 'note' : 'notes'}'
+              : 'General response',
           sources: sources,
           toolCalls: actionsExecuted.isNotEmpty ? actionsExecuted : null,
           createdNoteId: createdNoteId,
@@ -1353,6 +1359,31 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                               height: 1.4,
                             ),
                           ),
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final preset in const [
+                              'Summarize my week',
+                              'Open action items',
+                              'Recent decisions',
+                            ])
+                              ActionChip(
+                                label: Text(
+                                  preset,
+                                  style: TextStyle(fontSize: 11.5, color: colors.textPrimary),
+                                ),
+                                backgroundColor: colors.surface,
+                                side: BorderSide(color: colors.border),
+                                onPressed: () {
+                                  HapticFeedback.selectionClick();
+                                  _sendMessage(preset);
+                                },
+                              ),
+                          ],
                         ),
                         const SizedBox(height: 12),
                         Container(
@@ -2023,6 +2054,16 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
                 const Spacer(),
                 IconButton(
                   onPressed: () {
+                    HapticFeedback.lightImpact();
+                    _saveResponseAsNote(message.text, colors);
+                  },
+                  icon: const Icon(Icons.note_add_outlined, size: 15),
+                  color: colors.textMuted,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'Save to Notes',
+                ),
+                IconButton(
+                  onPressed: () {
                     Clipboard.setData(ClipboardData(text: message.text));
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
@@ -2215,6 +2256,26 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
     );
   }
 
+  void _saveResponseAsNote(String text, AppColorPalette colors) {
+    final words = text.split(' ');
+    final title = words.length > 5 ? '${words.take(5).join(' ')}...' : 'Saved Note';
+    final note = NoteModel(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      title: title,
+      content: text,
+      snippet: text.length > 80 ? '${text.substring(0, 80)}...' : text,
+      date: 'Just now',
+      category: 'Ideas',
+      tag: 'NOTE',
+      tagColor: colors.accent,
+      icon: Icons.sticky_note_2_rounded,
+    );
+    ref.read(notesProvider.notifier).addNote(note);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Saved response as a new note!')),
+    );
+  }
+
   Widget _buildResponseActionRow(String text, AppColorPalette colors) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -2224,25 +2285,7 @@ class _AskNotesScreenViewState extends ConsumerState<_AskNotesScreenView> {
             icon: Icons.note_add_outlined,
             label: 'Save as Note',
             colors: colors,
-            onTap: () {
-              final words = text.split(' ');
-              final title = words.length > 5 ? '${words.take(5).join(' ')}...' : 'Saved Note';
-              final note = NoteModel(
-                id: DateTime.now().millisecondsSinceEpoch.toString(),
-                title: title,
-                content: text,
-                snippet: text.length > 80 ? '${text.substring(0, 80)}...' : text,
-                date: 'Just now',
-                category: 'Ideas',
-                tag: 'NOTE',
-                tagColor: colors.accent,
-                icon: Icons.sticky_note_2_rounded,
-              );
-              ref.read(notesProvider.notifier).addNote(note);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Saved response as a new note!')),
-              );
-            },
+            onTap: () => _saveResponseAsNote(text, colors),
           ),
           const SizedBox(width: 8),
           _buildActionPill(

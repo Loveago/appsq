@@ -26,6 +26,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final colors = AppColors.of(context);
     final notifications = ref.watch(notificationsProvider);
     final unreadCount = ref.watch(unreadNotificationCountProvider);
+    final hasRead = notifications.any((n) => n.isRead);
 
     final filteredList = notifications.where((n) {
       if (_selectedFilter == 'UNREAD') return !n.isRead;
@@ -71,6 +72,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ],
         ),
         actions: [
+          if (hasRead)
+            TextButton(
+              onPressed: () async {
+                HapticFeedback.selectionClick();
+                final notifier = ref.read(notificationsProvider.notifier);
+                final readItems =
+                    notifications.where((n) => n.isRead).toList();
+                for (final item in readItems) {
+                  await notifier.deleteNotification(item.id);
+                }
+              },
+              child: Text(
+                'Clear Read',
+                style: TextStyle(
+                  color: colors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           if (unreadCount > 0)
             IconButton(
               icon: Icon(Icons.done_all_rounded, color: colors.accent, size: 20),

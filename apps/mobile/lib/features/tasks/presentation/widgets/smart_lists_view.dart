@@ -72,6 +72,44 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
     });
   }
 
+  void _generateFromPreset(String presetKey) {
+    HapticFeedback.selectionClick();
+    final allTasks = ref.read(tasksProvider);
+    List<String> items;
+    String title;
+
+    if (presetKey == 'high') {
+      title = 'High Priority Focus';
+      items = allTasks
+          .where((t) => t.priority == 'high' && !t.isCompleted)
+          .map((t) => t.title)
+          .toList();
+      if (items.isEmpty) {
+        items = ['Review urgent deliverables', 'Clear top blocker before noon'];
+      }
+    } else if (presetKey == 'today') {
+      title = 'Due Today Checklist';
+      items = allTasks
+          .where((t) => t.dueTime.toLowerCase().contains('today') && !t.isCompleted)
+          .map((t) => t.title)
+          .toList();
+      if (items.isEmpty) {
+        items = ['Plan today\'s top 3 outcomes', 'Review daily notes & follow-ups'];
+      }
+    } else {
+      title = 'From Recent Notes';
+      items = allTasks
+          .where((t) => t.isAiExtracted && !t.isCompleted)
+          .map((t) => t.title)
+          .toList();
+      if (items.isEmpty) {
+        items = ['Capture meeting action items', 'Convert voice memo tasks'];
+      }
+    }
+
+    ref.read(smartListsProvider.notifier).generateAiList(title, items);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -81,6 +119,50 @@ class _SmartListsViewState extends ConsumerState<SmartListsView> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
       physics: const BouncingScrollPhysics(),
       children: [
+        // 1-Tap Preset Chips
+        SizedBox(
+          height: 34,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final preset in const [
+                ('high', 'High Priority', Icons.flag_outlined),
+                ('today', 'Due Today', Icons.today_outlined),
+                ('ai', 'AI Extracted', Icons.auto_awesome_outlined),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: PressableScale(
+                    onTap: () => _generateFromPreset(preset.$1),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: colors.border),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(preset.$3, size: 13, color: colors.accent),
+                          const SizedBox(width: 5),
+                          Text(
+                            preset.$2,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         // Natural Language List Creator Bar
         Container(
           padding: const EdgeInsets.all(14),

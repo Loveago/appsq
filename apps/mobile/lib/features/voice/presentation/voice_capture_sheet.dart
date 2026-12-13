@@ -24,6 +24,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
   Timer? _recordTimer;
   int _elapsedSeconds = 0;
   bool _isRecording = true;
+  bool _isPaused = false;
   bool _isProcessing = false;
   String _transcript = '';
   String? _audioPath;
@@ -53,7 +54,7 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
     if (!isTesting) {
       WakelockPlus.enable().catchError((_) {});
       _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-        if (mounted && _isRecording) {
+        if (mounted && _isRecording && !_isPaused) {
           setState(() {
             _elapsedSeconds++;
           });
@@ -155,6 +156,17 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
     return '$mins:$secs';
   }
 
+  Future<void> _togglePauseResume() async {
+    HapticFeedback.selectionClick();
+    if (_isPaused) {
+      await AudioRecordingService.instance.resumeRecording();
+      if (mounted) setState(() => _isPaused = false);
+    } else {
+      await AudioRecordingService.instance.pauseRecording();
+      if (mounted) setState(() => _isPaused = true);
+    }
+  }
+
   Future<void> _stopRecording() async {
     if (_isProcessing || !_isRecording) return;
     HapticFeedback.mediumImpact();
@@ -201,9 +213,11 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
     // Fallback batch transcribe ONLY if live streaming was unavailable and no transcript was captured
     if (streamTranscript.isEmpty && !_transcriptionLimitReached) {
       if (_audioPath != null) {
-        res = await ApiClient.instance.transcribeAudio(
-          _audioPath!,
-        );
+        try {
+          res = await ApiClient.instance.transcribeAudio(
+            _audioPath!,
+          );
+        } catch (_) {}
       }
     } else if (streamTranscript.isNotEmpty) {
       _transcript = streamTranscript;
@@ -431,11 +445,11 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
             ),
             const SizedBox(height: 4),
             Text(
-              'Listening...',
+              _isPaused ? 'Paused' : 'Listening...',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: colors.accent,
+                color: _isPaused ? colors.warning : colors.accent,
               ),
             ),
             const SizedBox(height: 16),
@@ -472,21 +486,38 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
               ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _stopRecording,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.danger,
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.stop_rounded, size: 16, color: Colors.white),
-                  SizedBox(width: 6),
-                  Text('Stop Recording', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
-                ],
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _togglePauseResume,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: colors.textPrimary,
+                    side: BorderSide(color: colors.border),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                  ),
+                  icon: Icon(_isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 16),
+                  label: Text(_isPaused ? 'Resume' : 'Pause', style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
+                const SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: _stopRecording,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colors.danger,
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.stop_rounded, size: 16, color: Colors.white),
+                      SizedBox(width: 6),
+                      Text('Stop Recording', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ] else if (_isProcessing) ...[
             const SkeletonBox(width: 200, height: 14, borderRadius: 6),
@@ -496,6 +527,14 @@ class _VoiceCaptureSheetState extends ConsumerState<VoiceCaptureSheet> with Sing
             Text(
               'Transcribing audio & extracting tasks...',
               style: TextStyle(fontSize: 12, color: colors.textMuted),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: _saveEverything,
+              child: Text(
+                'Save Raw Audio Offline',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: colors.accent),
+              ),
             ),
           ] else ...[
             // Recorded Audio Playback Bar

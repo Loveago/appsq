@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/models/project_model.dart';
+import '../../../../core/models/task_model.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/routing/editorial_page_route.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
@@ -57,6 +59,9 @@ class ProjectDetailScreen extends ConsumerWidget {
 
     final projectNotes = notes.where((n) => n.projectId == project.id).toList();
     final projectTasks = tasks.where((t) => t.project == project.name || t.project.contains(project.name)).toList();
+    final totalTasks = projectTasks.isNotEmpty ? projectTasks.length : project.taskCount;
+    final completedTasks = projectTasks.where((t) => t.isCompleted).length;
+    final progress = totalTasks > 0 ? (completedTasks / totalTasks).clamp(0.0, 1.0) : 0.0;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -170,13 +175,122 @@ class ProjectDetailScreen extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _buildMetricCol('${project.noteCount} Notes', Icons.description_rounded, colors.accent, colors),
-                    _buildMetricCol('${projectTasks.isNotEmpty ? projectTasks.length : project.taskCount} Tasks', Icons.check_circle_rounded, colors.success, colors),
+                    _buildMetricCol('$totalTasks Tasks', Icons.check_circle_rounded, colors.success, colors),
                     _buildMetricCol('${project.meetingCount} Audio', Icons.graphic_eq_rounded, colors.accent, colors),
                     _buildMetricCol('${project.people.length} People', Icons.people_alt_rounded, colors.warning, colors),
                   ],
                 ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'COMPLETION',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.7,
+                        color: colors.textMuted,
+                      ),
+                    ),
+                    Text(
+                      '$completedTasks of $totalTasks tasks done',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 6,
+                    backgroundColor: colors.surfaceElevated,
+                    valueColor: AlwaysStoppedAnimation<Color>(colors.success),
+                  ),
+                ),
               ],
             ),
+          ),
+
+          const SizedBox(height: 12),
+
+          // Scoped Quick Actions
+          Row(
+            children: [
+              Expanded(
+                child: PressableScale(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.push(
+                      context,
+                      EditorialPageRoute(
+                        builder: (_) => const NoteEditorScreen(),
+                      ),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.note_add_outlined, size: 15, color: colors.accent),
+                        const SizedBox(width: 6),
+                        Text(
+                          'New Note in Project',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PressableScale(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    _showNewProjectTaskDialog(context, ref, project.name, colors);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add_task_rounded, size: 15, color: colors.success),
+                        const SizedBox(width: 6),
+                        Text(
+                          'New Task in Project',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 16),
@@ -354,6 +468,61 @@ class ProjectDetailScreen extends ConsumerWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  void _showNewProjectTaskDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String projectName,
+    AppColorPalette colors,
+  ) {
+    final controller = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: colors.surface,
+        title: Text(
+          'New Task in $projectName',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: colors.textPrimary),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: TextStyle(color: colors.textPrimary, fontSize: 14),
+          decoration: InputDecoration(
+            hintText: 'What needs to be done?',
+            hintStyle: TextStyle(color: colors.textMuted),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text('Cancel', style: TextStyle(color: colors.textSecondary)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: colors.accent),
+            onPressed: () {
+              final title = controller.text.trim();
+              if (title.isEmpty) return;
+              HapticFeedback.lightImpact();
+              ref.read(tasksProvider.notifier).addTask(
+                    TaskModel(
+                      id: DateTime.now().millisecondsSinceEpoch.toString(),
+                      title: title,
+                      project: projectName,
+                      priority: 'medium',
+                      dueTime: 'Today',
+                      isAiExtracted: false,
+                      isCompleted: false,
+                    ),
+                  );
+              Navigator.pop(dialogCtx);
+            },
+            child: const Text('Add Task', style: TextStyle(color: Colors.white)),
+          ),
         ],
       ),
     );

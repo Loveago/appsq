@@ -4,6 +4,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../../../core/providers/app_state_providers.dart';
 import '../../../../core/services/ad_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loader.dart';
 import 'native_ad_card.dart';
 
 /// Banner Ad Widget connected authoritatively to backend AdMob configuration
@@ -143,6 +144,7 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
         if (_isLoaded && _bannerAd != null) {
           final colors = AppColors.of(context);
           return Container(
+            height: _bannerAd!.size.height.toDouble(),
             margin: widget.margin,
             alignment: Alignment.center,
             decoration: BoxDecoration(
@@ -176,7 +178,10 @@ class _AdBannerWidgetState extends ConsumerState<AdBannerWidget> {
           },
         );
       },
-      loading: () => const SizedBox.shrink(),
+      loading: () => Padding(
+        padding: widget.margin,
+        child: const SkeletonBox(height: 50, borderRadius: 16),
+      ),
       error: (_, __) => const SizedBox.shrink(),
     );
   }

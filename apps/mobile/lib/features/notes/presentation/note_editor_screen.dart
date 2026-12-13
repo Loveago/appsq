@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
 import '../../../../core/widgets/skeleton_loader.dart';
 import '../../../../core/models/note_model.dart';
@@ -14,6 +16,7 @@ import '../../../../core/widgets/audio_playback_bar.dart';
 import '../../../../core/services/audio_service.dart';
 import 'package:intl/intl.dart';
 import 'ai_extract_sheet.dart';
+import 'note_templates.dart';
 
 class NoteEditorScreen extends StatelessWidget {
   final String noteId;
@@ -102,6 +105,7 @@ class _NoteEditorScreenView extends ConsumerStatefulWidget {
 class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
   late TextEditingController _titleController;
   late TextEditingController _contentController;
+  final UndoHistoryController _undoController = UndoHistoryController();
   late List<String> _imagePaths;
   String? _audioPath;
   bool _isProcessingAi = false;
@@ -179,7 +183,132 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
     _contentController.removeListener(_onTextChanged);
     _titleController.dispose();
     _contentController.dispose();
+    _undoController.dispose();
     super.dispose();
+  }
+
+  void _insertMarkdown(String prefix, {String suffix = '', bool atLineStart = false}) {
+    HapticFeedback.selectionClick();
+    final text = _contentController.text;
+    final selection = _contentController.selection;
+    final start = selection.isValid ? selection.start : text.length;
+    final end = selection.isValid ? selection.end : text.length;
+
+    if (atLineStart) {
+      final lineStart = start == 0 ? 0 : text.lastIndexOf('\n', start - 1) + 1;
+      final updated = text.replaceRange(lineStart, lineStart, prefix);
+      _contentController.value = TextEditingValue(
+        text: updated,
+        selection: TextSelection.collapsed(offset: start + prefix.length),
+      );
+      return;
+    }
+
+    final selected = text.substring(start, end);
+    final replacement = '$prefix$selected$suffix';
+    final updated = text.replaceRange(start, end, replacement);
+    final newCursor = selected.isEmpty ? start + prefix.length : start + replacement.length;
+    _contentController.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: newCursor),
+    );
+  }
+
+  Future<void> _exportMarkdown() async {
+    final title = _titleController.text.trim().isEmpty
+        ? 'Untitled Note'
+        : _titleController.text.trim();
+    final body = _contentController.text.trim();
+    final dateStr = DateFormat('MMM d, yyyy').format(DateTime.now());
+    final md = '# $title\n\n**Tag:** ${widget.tag} | **Date:** $dateStr\n\n$body\n';
+    try {
+      final box = context.findRenderObject() as RenderBox?;
+      await Share.share(
+        md,
+        subject: '$title.md',
+        sharePositionOrigin: box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not export Markdown: $e')),
+        );
+      }
+    }
+  }
+
+  void _showTemplatesSheet() {
+    final colors = AppColors.of(context);
+    final templates = getBuiltInNoteTemplates();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border.all(color: colors.borderHighlight, width: 0.8),
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colors.borderHighlight,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'APPLY TEMPLATE',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  color: colors.textMuted,
+                ),
+              ),
+              const SizedBox(height: 12),
+              for (final tpl in templates)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.article_outlined, color: colors.accent),
+                  title: Text(tpl.title, style: TextStyle(fontWeight: FontWeight.w600, color: colors.textPrimary)),
+                  subtitle: Text(tpl.subtitle, style: TextStyle(fontSize: 12, color: colors.textSecondary)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    if (_titleController.text.trim().isEmpty) {
+                      _titleController.text = tpl.defaultTitle;
+                    }
+                    if (_contentController.text.trim().isEmpty) {
+                      _contentController.text = tpl.body;
+                    } else {
+                      _contentController.text = '${_contentController.text.trim()}\n\n${tpl.body}';
+                    }
+                    _saveNote();
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _wordAndReadTimeLabel() {
+    final trimmed = _contentController.text.trim();
+    if (trimmed.isEmpty) return '0 words · 0 min read';
+    final words = trimmed.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    final mins = (words / 200).ceil().clamp(1, 999);
+    return '$words ${words == 1 ? 'word' : 'words'} · $mins min read';
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -656,25 +785,95 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
             ),
           ),
           actions: [
-            // Set Reminder button
-            IconButton(
-              tooltip: 'Set Reminder',
-              icon: Icon(
-                Icons.alarm_add_rounded,
-                size: 20,
-                color: colors.textSecondary,
-              ),
-              onPressed: _openSetReminderDialog,
+            // Undo / Redo
+            ValueListenableBuilder<UndoHistoryValue>(
+              valueListenable: _undoController,
+              builder: (context, value, _) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Undo',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        Icons.undo_rounded,
+                        size: 19,
+                        color: value.canUndo ? colors.textPrimary : colors.textMuted.withValues(alpha: 0.4),
+                      ),
+                      onPressed: value.canUndo ? () => _undoController.undo() : null,
+                    ),
+                    IconButton(
+                      tooltip: 'Redo',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        Icons.redo_rounded,
+                        size: 19,
+                        color: value.canRedo ? colors.textPrimary : colors.textMuted.withValues(alpha: 0.4),
+                      ),
+                      onPressed: value.canRedo ? () => _undoController.redo() : null,
+                    ),
+                  ],
+                );
+              },
             ),
-            // Delete Note button
-            IconButton(
-              tooltip: 'Delete Note',
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                size: 20,
-                color: colors.textSecondary,
-              ),
-              onPressed: _confirmDeleteNote,
+            // More Menu (Templates, Export Markdown, Reminder, Delete)
+            PopupMenuButton<String>(
+              tooltip: 'More options',
+              icon: Icon(Icons.more_horiz_rounded, size: 20, color: colors.textSecondary),
+              color: colors.surface,
+              onSelected: (val) {
+                if (val == 'templates') {
+                  _showTemplatesSheet();
+                } else if (val == 'export_md') {
+                  _exportMarkdown();
+                } else if (val == 'reminder') {
+                  _openSetReminderDialog();
+                } else if (val == 'delete') {
+                  _confirmDeleteNote();
+                }
+              },
+              itemBuilder: (ctx) => [
+                PopupMenuItem(
+                  value: 'templates',
+                  child: Row(
+                    children: [
+                      Icon(Icons.dashboard_customize_outlined, size: 17, color: colors.textPrimary),
+                      const SizedBox(width: 8),
+                      Text('Templates', style: TextStyle(color: colors.textPrimary, fontSize: 13)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'export_md',
+                  child: Row(
+                    children: [
+                      Icon(Icons.ios_share_rounded, size: 17, color: colors.textPrimary),
+                      const SizedBox(width: 8),
+                      Text('Export as Markdown (.md)', style: TextStyle(color: colors.textPrimary, fontSize: 13)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'reminder',
+                  child: Row(
+                    children: [
+                      Icon(Icons.alarm_add_rounded, size: 17, color: colors.textPrimary),
+                      const SizedBox(width: 8),
+                      Text('Set Reminder', style: TextStyle(color: colors.textPrimary, fontSize: 13)),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline_rounded, size: 17, color: colors.danger),
+                      const SizedBox(width: 8),
+                      Text('Delete Note', style: TextStyle(color: colors.danger, fontSize: 13)),
+                    ],
+                  ),
+                ),
+              ],
             ),
             // Save & Status Button
             IconButton(
@@ -810,6 +1009,20 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                           ),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _contentController,
+                      builder: (context, _, __) {
+                        return Text(
+                          _wordAndReadTimeLabel(),
+                          style: AppTheme.monoStyle(
+                            context,
+                            fontSize: 11,
+                            color: colors.textMuted,
+                          ),
+                        );
+                      },
                     ),
                     // Images Gallery Strip
                     if (_imagePaths.isNotEmpty) ...[
@@ -1000,6 +1213,7 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                     // Content Input
                     TextField(
                       controller: _contentController,
+                      undoController: _undoController,
                       maxLines: null,
                       style: TextStyle(
                         fontSize: 14.5,
@@ -1016,6 +1230,29 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Quick Markdown Formatting Strip
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.surfaceElevated,
+                border: Border(
+                  top: BorderSide(color: colors.border, width: 0.8),
+                ),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildFormatChip('H1', () => _insertMarkdown('# ', atLineStart: true), colors),
+                    _buildFormatChip('Bold', () => _insertMarkdown('**', suffix: '**'), colors),
+                    _buildFormatChip('Bullet', () => _insertMarkdown('- ', atLineStart: true), colors),
+                    _buildFormatChip('Checklist', () => _insertMarkdown('- [ ] ', atLineStart: true), colors),
+                    _buildFormatChip('Code', () => _insertMarkdown('`', suffix: '`'), colors),
                   ],
                 ),
               ),
@@ -1135,6 +1372,32 @@ class _NoteEditorScreenViewState extends ConsumerState<_NoteEditorScreenView> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFormatChip(String label, VoidCallback onTap, AppColorPalette colors) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: colors.border, width: 0.8),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+            ),
+          ),
         ),
       ),
     );

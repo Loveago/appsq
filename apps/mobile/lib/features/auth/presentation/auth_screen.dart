@@ -747,6 +747,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'Your notes stay stored locally on your device. Sign in only when you want cloud sync.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            height: 1.4,
+                            color: isDark ? AppColors.darkTextMuted : AppColors.textMuted,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -780,6 +793,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         controller: controller,
         obscureText: obscureText,
         keyboardType: keyboardType,
+        onChanged: (_) {
+          if (_errorMessage != null) {
+            setState(() => _errorMessage = null);
+          }
+        },
         style: TextStyle(
           fontSize: 13,
           color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,

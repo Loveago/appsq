@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/providers/app_state_providers.dart';
+import '../../../../core/widgets/editorial_badge.dart';
 import '../../../../core/widgets/fade_slide_in.dart';
 
 class NativeAdCard extends ConsumerWidget {
@@ -70,21 +71,10 @@ class NativeAdCard extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: colors.textMuted.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          'Sponsored',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.4,
-                            color: colors.textMuted,
-                          ),
-                        ),
+                      EditorialBadge(
+                        label: 'Sponsored',
+                        color: colors.textMuted,
+                        compact: true,
                       ),
                       const Spacer(),
                       Text(
